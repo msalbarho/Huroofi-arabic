@@ -1,0 +1,404 @@
+<resources>
+    <string name="parent_dashboard_title">Ouderdashboard</string>
+    <string name="parent_back">Terug</string>
+    <string name="parent_close">Sluiten</string>
+    <string name="parent_save">Opslaan</string>
+    <string name="parent_cancel">Annuleren</string>
+    <string name="parent_edit">Bewerken</string>
+    <string name="parent_change">Wijzigen</string>
+    <string name="parent_set">Instellen</string>
+    <string name="parent_remove">Verwijderen</string>
+    <string name="parent_unlimited">Onbeperkt</string>
+    <string name="parent_not_available">Nog geen</string>
+    <string name="parent_child_selector_label">Bekeken kind:</string>
+    <string name="parent_inspecting_note">Toont alleen gegevens van dit kind zonder het actieve speelprofiel te wisselen</string>
+
+    <string name="parent_sec_overview">Overzicht</string>
+    <string name="parent_sec_skills">Vaardigheden (13)</string>
+    <string name="parent_sec_letters">Letters &amp; schrijven</string>
+    <string name="parent_sec_reading">Woordenschat &amp; kasteel</string>
+    <string name="parent_sec_stories_games">Verhalen &amp; spellen</string>
+    <string name="parent_sec_activity_recs">Activiteit &amp; advies</string>
+    <string name="parent_sec_time_audio">Tijd &amp; audio</string>
+    <string name="parent_sec_settings">Instellingen &amp; taal</string>
+
+    <string name="parent_overview_no_data">Dit kind is nog geen leeractiviteit gestart (0 pogingen).</string>
+    <string name="parent_overview_stats_line">Sterren: %1$d | Munten: %2$d | Niveau: %3$d</string>
+    <string name="parent_overview_mastered_letters">Beheerste letters (≥ 80%%)</string>
+    <string name="parent_overview_overall_mastery">Totale beheersing</string>
+    <string name="parent_overview_active_today">Vandaag</string>
+    <string name="parent_overview_active_7d">7 dagen</string>
+    <string name="parent_overview_active_30d">30 dagen</string>
+    <string name="parent_overview_active_days">Actieve dagen</string>
+    <string name="parent_overview_attempts_breakdown">Zelfstandig: %1$d | Met hulp: %2$d | Goed: %3$d / %4$d</string>
+    <string name="parent_overview_last_practiced">Laatst geoefend: %1$s</string>
+    <string name="parent_overview_challenges_done">Voltooide opdrachten: %1$d</string>
+
+    <string name="skill_visual_recognition">Visuele herkenning</string>
+    <string name="skill_phonetic_recognition">Klankherkenning</string>
+    <string name="skill_writing">Letters schrijven</string>
+    <string name="skill_similar_letters">Vergelijkbare letters</string>
+    <string name="skill_letter_forms">Lettervormen per positie</string>
+    <string name="skill_harakat">Korte klinkers (Harakat)</string>
+    <string name="skill_madd">Lange klinkers (Madd)</string>
+    <string name="skill_syllables">Lettergrepen lezen</string>
+    <string name="skill_word_knowledge">Woordkennis</string>
+    <string name="skill_word_comprehension">Woordbegrip</string>
+    <string name="skill_sentence_reading">Zinnen lezen</string>
+    <string name="skill_reading_comprehension">Begrijpend lezen</string>
+    <string name="skill_listening_comprehension">Luisterbegrip</string>
+
+    <string name="status_not_started">Niet gestart</string>
+    <string name="status_insufficient_data">Onvoldoende data</string>
+    <string name="status_learning">Aan het leren</string>
+    <string name="status_needs_review">Herhaling nodig</string>
+    <string name="status_mastered">Beheerst</string>
+    <string name="parent_skill_metrics_row">Pogingen: %1$d (Zelfst.: %2$d | Hulp: %3$d) • Score: %4$d%%</string>
+    <string name="parent_skill_review_targets">Te herhalen items: %1$d</string>
+
+    <string name="parent_letters_map_title">Interactieve 28-letterkaart</string>
+    <string name="parent_letters_map_hint">Tik op een Arabische letter om voortgang en schrijfnotities te bekijken</string>
+    <string name="parent_letter_detail_title">Letter %1$s (%2$s)</string>
+    <string name="parent_letter_detail_scores">Beheersing: %1$d%% | Visueel: %2$d | Klank: %3$d | Schrijven: %4$d%%</string>
+    <string name="parent_letter_detail_attempts">Pogingen: %1$d (Zelfst.: %2$d) | Verwarringen: %3$d</string>
+    <string name="parent_letter_forms_practiced">Geoefende vormen: %1$s</string>
+    <string name="parent_hw_title">Handschriftanalyse</string>
+    <string name="parent_hw_summary">Totaal pogingen: %1$d | Vrij schrijven: %2$d/%3$d | Gemiddeld: %4$d%%</string>
+    <string name="parent_hw_no_attempts">Nog geen schrijfpogingen geregistreerd voor dit kind.</string>
+    <string name="parent_hw_err_direction">Streekrichting</string>
+    <string name="parent_hw_err_order">Streekvolgorde</string>
+    <string name="parent_hw_err_parts">Onvolledige delen</string>
+    <string name="parent_hw_err_dots">Punten &amp; plaatsing</string>
+    <string name="parent_hw_err_deviation">Padafwijking</string>
+    <string name="parent_hw_letters_focus">Letters om te oefenen: %1$s</string>
+
+    <string name="parent_vocab_title">Woordenschat &amp; Leeskasteel (6 kamers)</string>
+    <string name="parent_vocab_counts">Beheerste woorden: %1$d / %2$d | Categorieën: %3$d / %4$d | Herhalen: %5$d</string>
+    <string name="parent_reading_outputs">Lettergrepen: %1$d | Zinnen: %2$d | Begrip: %3$d</string>
+    <string name="parent_room_recommended_badge">Aanbevolen</string>
+    <string name="parent_room_stats">Voortgang: %1$d%% (%2$d/%3$d) • Fouten: %4$d • Hints: %5$d</string>
+    <string name="room_harakat">Harakat-kamer</string>
+    <string name="room_madd">Madd-kamer</string>
+    <string name="room_syllables">Lettergreepkamer</string>
+    <string name="room_words">Woordenkamer</string>
+    <string name="room_sentences">Zinnenkamer</string>
+    <string name="room_comprehension">Leesbegripkamer</string>
+
+    <string name="parent_stories_title">Interactieve verhalenbibliotheek (20 verhalen)</string>
+    <string name="parent_stories_summary">Voltooid: %1$d/20 | Zelfstandig: %2$d | Alleen luisteren: %3$d | Begeleid: %4$d</string>
+    <string name="parent_stories_comprehension">Goede begripsvragen: %1$d / %2$d | Woordhints: %3$d | Badges: %4$d</string>
+    <string name="parent_story_mode_read_to_me">Luisteren (Lees voor)</string>
+    <string name="parent_story_mode_read_with_me">Begeleid (Lees mee)</string>
+    <string name="parent_story_mode_read_myself">Zelfstandig lezen</string>
+    <string name="parent_games_title">Educatieve spellen (12 spellen)</string>
+    <string name="parent_games_summary">Sessies: %1$d | Gespeelde spellen: %2$d/12 | Spelsterren: %3$d</string>
+    <string name="parent_games_collectibles_note">Verzamelobjecten en decor (%1$d stuks) staan los van leerresultaten</string>
+    <string name="parent_game_row_stats">Sessies: %1$d | Beste score: %2$d | Opdrachten: %3$d/%4$d</string>
+
+    <string name="game_car_racing">Letter-autorace</string>
+    <string name="game_balloon_pop">Letterballonnen</string>
+    <string name="game_word_train">Woordentrein</string>
+    <string name="game_letter_adventure">Letteravontuur</string>
+    <string name="game_little_supermarket">Kleine supermarkt</string>
+    <string name="game_space_adventure">Ruimteavontuur</string>
+    <string name="game_animal_rescue">Dierenredding</string>
+    <string name="game_magic_memory">Magisch memory</string>
+    <string name="game_letter_fishing">Lettervissen</string>
+    <string name="game_city_builder">Stedenbouwer</string>
+    <string name="game_ice_cream_shop">IJssalon</string>
+    <string name="game_robot_lab">Robotlaboratorium</string>
+
+    <string name="parent_activity_title">Werkelijke leertijd &amp; grafieken</string>
+    <string name="parent_range_today">Vandaag</string>
+    <string name="parent_range_7d">7 dagen</string>
+    <string name="parent_range_30d">30 dagen</string>
+    <string name="parent_range_all">Alles</string>
+    <string name="parent_chart_total_summary">Actieve tijd: %1$d min | Pogingen: %2$d | Gem. actieve dag: %3$d min</string>
+    <string name="parent_chart_no_activity">Nog geen actieve leertijd geregistreerd in deze periode.</string>
+
+    <string name="parent_recs_title">Persoonlijke leeradviezen</string>
+    <string name="rec_start_first_letters_title">Begin met letter Alif (أ)</string>
+    <string name="rec_start_first_letters_body">Een rustige start met luisteren, spreken en overtrekken geeft zelfvertrouwen.</string>
+    <string name="rec_review_due_letters_title">Korte herhaling voor lastige letters</string>
+    <string name="rec_review_due_letters_body">De letters (%1$s) hebben baat bij een korte beeld- en klankherhaling.</string>
+    <string name="rec_hw_dots_title">Let op de punten bij (%1$s)</string>
+    <string name="rec_hw_dots_body">Er zijn %2$s aandachtspunten bij de puntplaatsing; eerst overtrekken helpt.</string>
+    <string name="rec_hw_direction_title">Oefen de schrijf­richting voor (%1$s)</string>
+    <string name="rec_hw_direction_body">%2$s pogingen gingen tegen de pijlrichting in; bekijk eerst de voorbeeldanimatie.</string>
+    <string name="rec_confused_pair_title">Klankverschil (%1$s)</string>
+    <string name="rec_confused_pair_body">Dit paar werd herhaaldelijk verward; probeer een gerichte luisteroefening.</string>
+    <string name="rec_weak_skill_title">Versterk %1$s</string>
+    <string name="rec_weak_skill_body">Huidige beheersing is %2$s%%; rustig oefenen zonder tijdsdruk helpt vooruit.</string>
+    <string name="rec_next_room_title">Volgende stap in het Leeskasteel: %1$s</string>
+    <string name="rec_next_room_body">Voortgang is %2$s%% en sluit goed aan bij de gekende letters.</string>
+    <string name="rec_try_guided_story_title">Lees een passend verhaal</string>
+    <string name="rec_try_guided_story_body">%1$s van %2$s verhalen voltooid; de modus Lees mee bevordert leesbegrip.</string>
+    <string name="rec_keep_momentum_title">Geweldig leerproces!</string>
+    <string name="rec_keep_momentum_body">%1$s letters beheerst; adaptieve spellen houden de kennis speels levend.</string>
+    <string name="rec_action_open_letter">Open letter</string>
+    <string name="rec_action_practice_writing">Oefen schrijven</string>
+    <string name="rec_action_practice_phonetics">Klankoefening</string>
+    <string name="rec_action_open_reading_room">Open kamer</string>
+    <string name="rec_action_open_stories">Open verhalen</string>
+    <string name="rec_action_open_games">Open spellen</string>
+
+    <string name="parent_screentime_title">Schermtijd &amp; pauzes</string>
+    <string name="parent_screentime_enable">Optionele tijdslimieten inschakelen</string>
+    <string name="parent_screentime_enable_desc">Standaard uit. Toont een rustige pauzemelding pas nadat de huidige opdracht klaar is.</string>
+    <string name="parent_screentime_session_label">Aanbevolen sessieduur:</string>
+    <string name="parent_screentime_daily_label">Dagelijkse limiet:</string>
+    <string name="parent_screentime_break_switch">Rustige pauzeherinnering tonen</string>
+    <string name="parent_screentime_today_usage">Actieve leertijd vandaag: %1$d min</string>
+    <string name="parent_screentime_extend_today">Vandaag verlengen (+15 min)</string>
+
+    <string name="parent_audio_status_title">Offline audiobibliotheek &amp; TTS-status</string>
+    <string name="parent_audio_inventory">Lokale clips inbegrepen: %1$d / %2$d</string>
+    <string name="parent_audio_speech_coverage">Ingebouwde Arabische spraakclips: %1$d / %2$d (%3$d%%)</string>
+    <string name="parent_audio_review_breakdown">Gecontroleerd (%1$d) • In afwachting (%2$d) • Eigen SFX/muziek (%3$d)</string>
+    <string name="parent_audio_sources_breakdown">Bronnen: Google Cloud TTS (%1$d) • Menselijke studio (%2$d) • Ontbrekend (%3$d)</string>
+    <string name="parent_audio_p0_storage_detail">Ontbrekende kritieke P0-spraak: %1$d • Inbegrepen grootte: %2$s</string>
+    <string name="parent_audio_mic_status_enabled">Lokale microfoonopname: Goedgekeurd door ouder</string>
+    <string name="parent_audio_mic_status_locked">Lokale microfoonopname: Vergrendeld (oudertoestemming vereist)</string>
+    <string name="parent_audio_missing_detail">Ontbrekend: kritisch (%1$d) • woorden (%2$d) • overig (%3$d)</string>
+    <string name="parent_tts_status_label">Arabische spraakengine (TTS):</string>
+    <string name="parent_tts_ready">Offline gereed</string>
+    <string name="parent_tts_checking">Controleren</string>
+    <string name="parent_tts_unavailable">Niet beschikbaar (tekstkaarten getoond)</string>
+    <string name="parent_audio_instructional">Leerinstructies &amp; aanwijzingen</string>
+    <string name="parent_audio_character">Stem van Robo &amp; personages</string>
+    <string name="parent_audio_sfx">Geluidseffecten</string>
+    <string name="parent_audio_music">Rustige achtergrondmuziek</string>
+    <string name="parent_reduce_motion">Beweging &amp; animaties verminderen</string>
+    <string name="parent_reduce_motion_desc">Pauzeert zwevende animaties voor een rustiger scherm.</string>
+    <string name="parent_mic_consent">Lokale stemopname toestaan (ter vergelijking)</string>
+    <string name="parent_mic_consent_desc">Opnames blijven alleen op het apparaat en worden bij verlaten gewist.</string>
+
+    <string name="parent_profiles_title">Kindprofielen (%1$d)</string>
+    <string name="parent_manage_profiles">Profielen beheren</string>
+    <string name="parent_switch_profile">Kind wisselen</string>
+    <string name="parent_language_title">Taal van het Ouderdashboard</string>
+    <string name="parent_language_subtitle">Wijzigt alleen het oudergedeelte. Alle kinderschermen blijven Arabisch.</string>
+    <string name="parent_language_choose_btn">Taal kiezen (%1$s)</string>
+    <string name="parent_language_picker_title">Kies taal voor oudergedeelte</string>
+    <string name="parent_language_picker_desc">Lokaal opgeslagen en direct toegepast op de ouderschermen.</string>
+    <string name="parent_language_active_badge">Actief</string>
+    <string name="parent_pin_enabled">Ouder-pincode: Ingeschakeld</string>
+    <string name="parent_pin_optional">Ouder-pincode (Optioneel)</string>
+    <string name="parent_pin_security_note">Lokaal opgeslagen met PBKDF2-hash en wachttijd na foutieve pogingen.</string>
+    <string name="parent_pin_dialog_create">Ouder-pincode instellen</string>
+    <string name="parent_pin_dialog_change">Ouder-pincode wijzigen</string>
+    <string name="parent_pin_dialog_prompt">Voer 4 tot 6 cijfers in (alleen lokaal versleuteld):</string>
+    <string name="parent_pin_dialog_label">Pincode (4–6 cijfers)</string>
+    <string name="parent_pin_dialog_error">Voer 4 tot 6 geldige cijfers in</string>
+    <string name="parent_pin_save">Pincode opslaan</string>
+
+    <string name="gate_title">Ouderpoort</string>
+    <string name="gate_prompt_pin">Voer uw 4–6-cijferige ouder-pincode in om door te gaan:</string>
+    <string name="gate_prompt_math">Los deze som op en druk op OK om instellingen te beschermen:</string>
+    <string name="gate_error_pin">Onjuiste pincode. Resterende pogingen: %1$d</string>
+    <string name="gate_error_math">Onjuist antwoord, vraag vernieuwd</string>
+    <string name="gate_locked_out">Te veel pogingen. Wacht %1$d seconden.</string>
+
+    <string name="break_title">Tijd voor een rustige pauze!</string>
+    <string name="break_message">Knap geleerd vandaag! Laat je ogen even rusten en drink wat water voordat je later verder gaat.</string>
+    <string name="break_close_button">Pauze nemen</string>
+    <string name="break_extend_button">Tijd verlengen (Oudertoestemming)</string>
+
+    <plurals name="parent_minutes_count">
+        <item quantity="one">%1$d minuut</item>
+        <item quantity="other">%1$d minuten</item>
+    </plurals>
+    <plurals name="parent_days_count">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
+
+    <!-- Phase 09C: Audio Volumes, Comfort Controls & Parent Accessibility -->
+    <string name="parent_audio_vol_instructional">Volume instructies &amp; uitspraak: %1$d%%</string>
+    <string name="parent_audio_vol_character">Volume figuurstem: %1$d%%</string>
+    <string name="parent_audio_vol_sfx">Volume geluidseffecten: %1$d%%</string>
+    <string name="parent_audio_vol_music">Volume achtergrondmuziek: %1$d%%</string>
+    <string name="parent_gentle_sound_mode">Zachte geluidsmodus</string>
+    <string name="parent_gentle_sound_mode_desc">Verlaagt het maximale volume en verzacht geluiden voor gevoelige oren.</string>
+    <string name="parent_reduce_visual_effects">Visuele effecten &amp; gloed verminderen</string>
+    <string name="parent_reduce_visual_effects_desc">Vermindert confetti en lichtgloed terwijl Arabische letters scherp blijven.</string>
+    <string name="parent_text_scale_title">Tekstgrootte alleen in oudergedeelte</string>
+    <string name="parent_text_scale_desc">Schaalt tekst in ouderscherms zonder de Arabische kinderschermen te wijzigen.</string>
+    <string name="parent_text_scale_normal" formatted="false">Normaal (100%)</string>
+    <string name="parent_text_scale_large" formatted="false">Groot (115%)</string>
+    <string name="parent_text_scale_xlarge" formatted="false">Extra groot (130%)</string>
+
+    <!-- Phase 09C: Parents Corner Data, PDF & Privacy Hub -->
+    <string name="parent_data_privacy_hub_title">Back-up, rapporten &amp; privacy</string>
+    <string name="parent_open_data_center_btn">Gegevens- &amp; back-upcentrum</string>
+    <string name="parent_open_pdf_export_btn">PDF-rapport exporteren</string>
+    <string name="parent_open_privacy_center_btn">Privacycentrum</string>
+
+    <!-- Phase 09C: Data Management, Storage, Backup & Restore -->
+    <string name="parent_data_center_title">Gegevensbeheer &amp; back-up</string>
+    <string name="parent_storage_title">Lokale opslagruimte op het apparaat</string>
+    <string name="parent_storage_db_label">Database voor leervoortgang: %1$s</string>
+    <string name="parent_storage_prefs_label">Kindvoorkeuren, verhalen &amp; spellen: %1$s</string>
+    <string name="parent_storage_voice_label">Opgeslagen lokale spraakopnames: %1$s</string>
+    <string name="parent_storage_temp_label">Tijdelijke bestanden &amp; PDF-voorbeelden: %1$s</string>
+    <string name="parent_clean_temp_btn">Alleen tijdelijke bestanden &amp; cache opschonen</string>
+    <string name="parent_clean_temp_done">Tijdelijke bestanden veilig opgeschoond (%1$s vrijgemaakt) zonder leervoortgang aan te raken.</string>
+    <string name="parent_voice_per_child_title">Opgeslagen spraakopnames per kind</string>
+    <string name="parent_voice_child_row">%1$s: %2$d opnames (%3$s)</string>
+    <string name="parent_voice_delete_btn">Opnames verwijderen</string>
+    <string name="parent_voice_deleted_done">Opgeslagen spraakopnames alleen voor het geselecteerde kind verwijderd.</string>
+
+    <string name="parent_backup_title">Versleutelde back-up maken (.huroofi)</string>
+    <string name="parent_backup_scope_all">Alle kindprofielen</string>
+    <string name="parent_backup_scope_single">Alleen geselecteerd kind</string>
+    <string name="parent_backup_included">Inbegrepen: Profielen, sterren, 28 letters, 13 vaardigheden, handschrift, Leeskasteel, 20 verhalen, 12 spellen, schermtijd en oudertaal.</string>
+    <string name="parent_backup_excluded">Uitgesloten voor veiligheid: Ouder-PIN, blokkeertellers, lokale spraakopnames en tijdelijke cache.</string>
+    <string name="parent_backup_password_warning">Belangrijk: Versleuteling is 100% lokaal en de back-up kan zonder dit wachtwoord niet worden hersteld.</string>
+    <string name="parent_backup_password_label">Back-upwachtwoord (min. 6 tekens)</string>
+    <string name="parent_backup_confirm_label">Bevestig wachtwoord</string>
+    <string name="parent_backup_export_btn">Versleutelde back-up exporteren</string>
+    <string name="parent_backup_err_short_pw">Voer een wachtwoord van minimaal 6 tekens in.</string>
+    <string name="parent_backup_err_mismatch">Wachtwoorden komen niet overeen.</string>
+    <string name="parent_backup_export_success">Versleutelde back-up opgeslagen en geverifieerd (%1$s • %2$d profiel(en)).</string>
+
+    <string name="parent_restore_title">Versleutelde back-up terugzetten</string>
+    <string name="parent_restore_password_label">Voer het ontsleutelwachtwoord in</string>
+    <string name="parent_restore_pick_file_btn">Kies &amp; inspecteer (.huroofi)-bestand</string>
+    <string name="parent_restore_preview_header">Voorbeeld: %1$s | %2$d profielen | %3$s</string>
+    <string name="parent_restore_preview_child">%1$s — Niveau %2$d | %3$d sterren | %4$d beheerste letters | %5$d verhalen</string>
+    <string name="parent_restore_mode_new">Herstellen als nieuw kindprofiel (behoudt huidig)</string>
+    <string name="parent_restore_mode_replace_one">Eén geselecteerd kindprofiel vervangen</string>
+    <string name="parent_restore_mode_full">Volledig app-herstel (met automatische terugdraaiing bij fout)</string>
+    <string name="parent_restore_source_child">Kind in back-upbestand:</string>
+    <string name="parent_restore_target_child">Doelkind op dit apparaat:</string>
+    <string name="parent_restore_apply_btn">Herstel nu toepassen</string>
+    <string name="parent_restore_confirm_title">Gegevensherstel bevestigen</string>
+    <string name="parent_restore_confirm_msg">De back-up wordt eerst ontsleuteld en gecontroleerd, terwijl een versleuteld terugdraai-logboek bestaande gegevens beschermt.</string>
+    <string name="parent_restore_success">Back-up succesvol hersteld en geverifieerd.</string>
+
+    <string name="parent_backup_err_wrong_pw">Onjuist wachtwoord of het back-upbestand is gewijzigd/beschadigd.</string>
+    <string name="parent_backup_err_corrupt">Back-upbestand is beschadigd of ongeldig.</string>
+    <string name="parent_backup_err_version">Deze versie van het back-upformaat wordt niet ondersteund.</string>
+    <string name="parent_backup_err_integrity">Integriteitscontrole mislukt; er zijn geen wijzigingen aangebracht.</string>
+    <string name="parent_backup_err_rollback">Herstel kon niet worden voltooid; alle oorspronkelijke gegevens zijn veilig hersteld.</string>
+
+    <string name="parent_delete_reset_title">Kindgegevens verwijderen of resetten</string>
+    <string name="parent_delete_child_btn">Gegevens van geselecteerd kind definitief verwijderen</string>
+    <string name="parent_delete_child_confirm_title">Verwijderen van kindgegevens bevestigen</string>
+    <string name="parent_delete_child_confirm_msg">Alle voortgang, voorkeuren en spraakopnames van \"%1$s\" worden definitief gewist zonder andere kinderen te raken.</string>
+    <string name="parent_delete_child_done">Gegevens van geselecteerd kindprofiel geïsoleerd verwijderd.</string>
+    <string name="parent_factory_reset_btn">Volledige fabrieksreset</string>
+    <string name="parent_factory_reset_confirm_title">Volledige reset bevestigen</string>
+    <string name="parent_factory_reset_confirm_msg">Alle kindprofielen, leervoortgang, spraakopnames en de ouder-PIN worden definitief gewist.</string>
+    <string name="parent_factory_reset_done">Volledige fabrieksreset succesvol uitgevoerd.</string>
+
+    <!-- Phase 09C: PDF Educational Report Screen & Renderer -->
+    <string name="parent_pdf_screen_title">Voortgangsrapport (PDF)</string>
+    <string name="parent_pdf_select_child">Kies kind voor rapport:</string>
+    <string name="parent_pdf_select_range">Tijdsbestek van rapport:</string>
+    <string name="parent_pdf_select_lang">Taal van geëxporteerde PDF (8 talen):</string>
+    <string name="parent_pdf_generate_btn">Rapport maken &amp; bekijken</string>
+    <string name="parent_pdf_preview_meta">Pagina\'s: %1$d • Bestandsgrootte: %2$s</string>
+    <string name="parent_pdf_page_label">Pagina %1$d</string>
+    <string name="parent_pdf_save_btn">PDF-bestand opslaan</string>
+    <string name="parent_pdf_share_btn">Delen</string>
+    <string name="parent_pdf_saved_done">PDF-rapport opgeslagen op gekozen locatie.</string>
+    <string name="parent_pdf_share_notice">Let op: Het PDF-rapport bevat leergegevens van het gekozen kind; deel alleen met vertrouwde ontvangers.</string>
+    <string name="parent_pdf_error">Kon het PDF-rapport niet maken of opslaan.</string>
+
+    <string name="pdf_report_title">Voortgangsrapport — Huroofi</string>
+    <string name="pdf_header_meta_format">Kind: %1$s | Niveau: %2$d | Sterren: %3$d | Periode: %4$s | Datum: %5$s</string>
+    <string name="pdf_kpi_mastery_format">Algehele beheersing: %1$d%%</string>
+    <string name="pdf_kpi_letters_format">Beheerste letters: %1$d / 28 | In oefening: %2$d</string>
+    <string name="pdf_kpi_attempts_format">Totaal pogingen: %1$d (Zelfstandig: %2$d | Met hulp: %3$d)</string>
+    <string name="pdf_kpi_accuracy_format">Goede antwoorden: %1$d | Foute pogingen: %2$d</string>
+    <string name="pdf_kpi_time_format">Leertijd — Vandaag: %1$d m | 7 dagen: %2$d m | Totaal: %3$d m | Actieve dagen: %4$d</string>
+    <string name="pdf_handwriting_summary_format">Handschrift — Pogingen: %1$d | Vrij schrijven geslaagd: %2$d/%3$d | Gem.: %4$d%%</string>
+    <string name="pdf_vocab_summary_format">Woordenschat: %1$d/%2$d | Lettergrepen: %3$d | Zinnen: %4$d | Leesbegrip: %5$d</string>
+    <string name="pdf_stories_summary_format">Verhalen: %1$d/%2$d voltooid (Zelf: %3$d | Luisteren: %4$d) | Vragen: %5$d/%6$d</string>
+    <string name="pdf_games_summary_format">Leerspellen: %1$d sessies | %2$d/12 spellen | Spelsterren: %3$d | Verzamelitems: %4$d</string>
+    <string name="pdf_activity_summary_format">Periode (%1$s): %2$d actieve min | %3$d pogingen | Gem. actieve dag: %4$d min</string>
+    <string name="pdf_due_reviews_format">Onderdelen klaar voor lichte herhaling: %1$d</string>
+    <string name="pdf_no_recommendations">De voortgang is in balans; nu geen dringende aanbevelingen.</string>
+    <string name="pdf_footer_offline_notice">Huroofi-app — 100% lokaal zonder internet gegenereerd</string>
+    <string name="pdf_page_number_format">Pagina %1$d</string>
+
+    <string name="parent_section_overview">1. Overzicht &amp; kerncijfers</string>
+    <string name="parent_section_skills">2. De 13 leervaardigheden</string>
+    <string name="parent_section_letters_hw">3. Alle 28 letters &amp; handschrift</string>
+    <string name="parent_hw_error_breakdown">Verdeling van schrijffouten</string>
+    <string name="parent_section_vocab_reading">4. Woordenschat &amp; Leeskasteel (6 kamers)</string>
+    <string name="parent_section_stories_games">5. Verhalenbibliotheek (20) &amp; spellen (12)</string>
+    <string name="parent_section_activity_time">6. Logboek actieve leertijd</string>
+    <string name="parent_section_recommendations">7. Adaptieve aanbevelingen</string>
+
+    <!-- Phase 09C: Privacy Center -->
+    <string name="parent_privacy_title">Privacy- &amp; kindveiligheidscentrum</string>
+    <string name="parent_privacy_offline_title">100% offline, zonder advertenties of tracking</string>
+    <string name="parent_privacy_offline_body">Er zijn geen advertenties, abonnementen, cloudaccounts, trackers of gegevensdeling met derden. Automatische Android-cloudback-up is uitgeschakeld.</string>
+    <string name="parent_privacy_mic_title">Microfoon &amp; lokale spraakopnames</string>
+    <string name="parent_privacy_mic_body">Microfoontoestemming wordt alleen gevraagd in de Uitspraakstudio na uitdrukkelijke ouderlijke toestemming. Opnames blijven lokaal en buiten back-ups.</string>
+    <string name="parent_privacy_mic_status">Oudertoestemming: %1$s • Grootte opgeslagen opnames: %2$s</string>
+    <string name="parent_privacy_status_enabled">Ingeschakeld</string>
+    <string name="parent_privacy_status_disabled">Uitgeschakeld</string>
+    <string name="parent_privacy_backup_title">Met wachtwoord versleutelde back-ups &amp; rollback</string>
+    <string name="parent_privacy_backup_body">Back-upbestanden (.huroofi) worden lokaal versleuteld met wachtwoord (PBKDF2 + AES-GCM), sluiten ouder-PIN en spraak uit en bieden atomische rollback.</string>
+    <string name="parent_privacy_pdf_title">Offline PDF-rapporten &amp; beveiligd delen</string>
+    <string name="parent_privacy_pdf_body">PDF-rapporten worden lokaal op het apparaat gemaakt. Voorbeeldcache wordt bij sluiten gewist en delen vereist de ouderpoort.</string>
+    <string name="parent_privacy_rights_title">Volledige oudercontrole over gegevens</string>
+    <string name="parent_privacy_rights_body">Ouders kunnen gegevens op elk moment exporteren, herstellen, cache wissen, opnames of profiel van één kind verwijderen of alles resetten.</string>
+
+    <!-- Phase 10A: Localized Child Profile Management & Attributes -->
+    <string name="parent_profile_mgmt_title">Kinderprofielen beheren</string>
+    <string name="parent_profile_add_cd">Kind toevoegen</string>
+    <string name="parent_profile_privacy_banner">Elk profiel staat volledig geïsoleerd op dit apparaat met eigen sterren, letters, spellen en verhalen — gratis en zonder limiet.</string>
+    <string name="parent_profile_add_btn">Nieuw kinderprofiel toevoegen</string>
+    <string name="parent_profile_active_badge">Actief</string>
+    <string name="parent_profile_meta_format">%1$s • %2$s • Niveau %3$d • %4$d sterren</string>
+    <string name="parent_profile_enter_btn">Openen</string>
+    <string name="parent_profile_switch_btn">Wisselen</string>
+    <string name="parent_profile_edit_cd">%1$s bewerken</string>
+    <string name="parent_profile_delete_cd">%1$s verwijderen</string>
+    <string name="parent_profile_delete_title">Profielverwijdering bevestigen</string>
+    <string name="parent_profile_delete_last_msg">De voortgang en lokale opnames van %1$s worden gewist en er wordt een leeg profiel aangemaakt.</string>
+    <string name="parent_profile_delete_multi_msg">Weet u zeker dat u «%1$s» wilt verwijderen? Alleen de voortgang van dit kind wordt gewist; andere profielen blijven intact.</string>
+    <string name="parent_profile_delete_confirm_btn">Ja, verwijderen</string>
+    <string name="parent_profile_editor_create_title">Nieuw kind toevoegen</string>
+    <string name="parent_profile_editor_edit_title">Kinderprofiel bewerken</string>
+    <string name="parent_profile_nickname_label">Naam of bijnaam (optioneel)</string>
+    <string name="parent_profile_nickname_hint">Bijvoorbeeld: Sarah of Held</string>
+    <string name="parent_profile_nickname_privacy">Om de privacy van het kind te beschermen zijn een volledige naam, geboortedatum of echte foto nooit nodig.</string>
+    <string name="parent_profile_section_age">Leeftijdsgroep:</string>
+    <string name="parent_profile_section_companion">Leermaatje:</string>
+    <string name="parent_profile_section_color">Avatarkleur:</string>
+    <string name="parent_profile_section_outfit">Outfit &amp; badge:</string>
+    <string name="parent_profile_section_start_level">Startniveau:</string>
+    <string name="parent_profile_create_btn">Profiel aanmaken</string>
+    <string name="parent_profile_save_btn">Wijzigingen opslaan</string>
+
+    <string name="profile_age_3_4">3–4 jaar</string>
+    <string name="profile_age_5_6">5–6 jaar</string>
+    <string name="profile_age_7_plus">7+ jaar</string>
+    <string name="profile_companion_boy">Zaid</string>
+    <string name="profile_companion_girl">Sarah</string>
+    <string name="profile_companion_robot">Robo</string>
+    <string name="profile_color_sky">Hemelsblauw</string>
+    <string name="profile_color_meadow">Weidegroen</string>
+    <string name="profile_color_coral">Felroze</string>
+    <string name="profile_color_gold">Zonnegoud</string>
+    <string name="profile_color_purple">Koninklijk paars</string>
+    <string name="profile_outfit_adventurer">Avonturierspak</string>
+    <string name="profile_outfit_explorer">Ontdekkerspak</string>
+    <string name="profile_outfit_scholar">Kleine geleerde</string>
+    <string name="profile_outfit_astronaut">Astronautenpak</string>
+    <string name="profile_acc_classic">Eenvoudig kader</string>
+    <string name="profile_acc_crown">Sterrenkroon</string>
+    <string name="profile_acc_glasses">Slimme bril</string>
+    <string name="profile_acc_cape">Heldenbadge</string>
+    <string name="profile_level_beginner_title">Echte beginner</string>
+    <string name="profile_level_beginner_sub">We beginnen stap voor stap bij de eerste letter</string>
+    <string name="profile_level_basic_title">Kent enkele letters</string>
+    <string name="profile_level_basic_sub">Focus op beheersing, klinkertekens en onderscheid</string>
+    <string name="profile_level_ready_title">Klaar om te lezen</string>
+    <string name="profile_level_ready_sub">Door naar woorden, het Leeskasteel en verhalen</string>
+</resources>

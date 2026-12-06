@@ -1,0 +1,404 @@
+<resources>
+    <string name="parent_dashboard_title">Föräldrapanel</string>
+    <string name="parent_back">Tillbaka</string>
+    <string name="parent_close">Stäng</string>
+    <string name="parent_save">Spara</string>
+    <string name="parent_cancel">Avbryt</string>
+    <string name="parent_edit">Redigera</string>
+    <string name="parent_change">Ändra</string>
+    <string name="parent_set">Ange</string>
+    <string name="parent_remove">Ta bort</string>
+    <string name="parent_unlimited">Obegränsad</string>
+    <string name="parent_not_available">Ingen ännu</string>
+    <string name="parent_child_selector_label">Valt barn:</string>
+    <string name="parent_inspecting_note">Visar statistik endast för detta barn utan att byta aktiv spelprofil</string>
+
+    <string name="parent_sec_overview">Översikt</string>
+    <string name="parent_sec_skills">Färdigheter (13)</string>
+    <string name="parent_sec_letters">Bokstäver &amp; skrift</string>
+    <string name="parent_sec_reading">Ordförråd &amp; slott</string>
+    <string name="parent_sec_stories_games">Sagor &amp; spel</string>
+    <string name="parent_sec_activity_recs">Aktivitet &amp; råd</string>
+    <string name="parent_sec_time_audio">Tid &amp; ljud</string>
+    <string name="parent_sec_settings">Inställningar &amp; språk</string>
+
+    <string name="parent_overview_no_data">Barnet har inte påbörjat någon läraktivitet ännu (0 försök).</string>
+    <string name="parent_overview_stats_line">Stjärnor: %1$d | Mynt: %2$d | Nivå: %3$d</string>
+    <string name="parent_overview_mastered_letters">Behärskade bokstäver (≥ 80%%)</string>
+    <string name="parent_overview_overall_mastery">Total behärskning</string>
+    <string name="parent_overview_active_today">I dag</string>
+    <string name="parent_overview_active_7d">7 dagar</string>
+    <string name="parent_overview_active_30d">30 dagar</string>
+    <string name="parent_overview_active_days">Aktiva dagar</string>
+    <string name="parent_overview_attempts_breakdown">Självständig: %1$d | Med hjälp: %2$d | Rätt: %3$d / %4$d</string>
+    <string name="parent_overview_last_practiced">Senast övat: %1$s</string>
+    <string name="parent_overview_challenges_done">Slutförda utmaningar: %1$d</string>
+
+    <string name="skill_visual_recognition">Visuell igenkänning</string>
+    <string name="skill_phonetic_recognition">Fonetisk igenkänning</string>
+    <string name="skill_writing">Bokstavsskrivning</string>
+    <string name="skill_similar_letters">Skilja lika bokstäver</string>
+    <string name="skill_letter_forms">Bokstavsformer i position</string>
+    <string name="skill_harakat">Vokaltecken (Harakat)</string>
+    <string name="skill_madd">Långa vokaler (Madd)</string>
+    <string name="skill_syllables">Stavelseläsning</string>
+    <string name="skill_word_knowledge">Ordkunskap</string>
+    <string name="skill_word_comprehension">Ordförståelse</string>
+    <string name="skill_sentence_reading">Meningsläsning</string>
+    <string name="skill_reading_comprehension">Läsförståelse</string>
+    <string name="skill_listening_comprehension">Hörförståelse</string>
+
+    <string name="status_not_started">Ej påbörjad</string>
+    <string name="status_insufficient_data">Otillräcklig data</string>
+    <string name="status_learning">Under inlärning</string>
+    <string name="status_needs_review">Behöver övning</string>
+    <string name="status_mastered">Behärskad</string>
+    <string name="parent_skill_metrics_row">Försök: %1$d (Självst.: %2$d | Hjälp: %3$d) • Träffsäkerhet: %4$d%%</string>
+    <string name="parent_skill_review_targets">Moment att repetera: %1$d</string>
+
+    <string name="parent_letters_map_title">Interaktiv 28-bokstavskarta</string>
+    <string name="parent_letters_map_hint">Tryck på valfri arabisk bokstav för att se framsteg och skrivanalys</string>
+    <string name="parent_letter_detail_title">Bokstav %1$s (%2$s)</string>
+    <string name="parent_letter_detail_scores">Behärskning: %1$d%% | Visuellt: %2$d | Ljud: %3$d | Skrift: %4$d%%</string>
+    <string name="parent_letter_detail_attempts">Försök: %1$d (Självst.: %2$d) | Förväxlingar: %3$d</string>
+    <string name="parent_letter_forms_practiced">Övade former: %1$s</string>
+    <string name="parent_hw_title">Handskriftsanalys</string>
+    <string name="parent_hw_summary">Totalt antal försök: %1$d | Fri skrift: %2$d/%3$d | Snitt: %4$d%%</string>
+    <string name="parent_hw_no_attempts">Inga skrivförsök har registrerats för detta barn ännu.</string>
+    <string name="parent_hw_err_direction">Streckriktning</string>
+    <string name="parent_hw_err_order">Streckordning</string>
+    <string name="parent_hw_err_parts">Ofullständiga delar</string>
+    <string name="parent_hw_err_dots">Prickar &amp; placering</string>
+    <string name="parent_hw_err_deviation">Spåravvikelse</string>
+    <string name="parent_hw_letters_focus">Bokstäver som behöver övning: %1$s</string>
+
+    <string name="parent_vocab_title">Ordförråd &amp; Lässlottsrum (6 rum)</string>
+    <string name="parent_vocab_counts">Behärskade ord: %1$d / %2$d | Kategorier: %3$d / %4$d | Repetera: %5$d</string>
+    <string name="parent_reading_outputs">Stavelser: %1$d | Meningar: %2$d | Förståelse: %3$d</string>
+    <string name="parent_room_recommended_badge">Rekommenderas nu</string>
+    <string name="parent_room_stats">Framsteg: %1$d%% (%2$d/%3$d) • Fel: %4$d • Ledtrådar: %5$d</string>
+    <string name="room_harakat">Harakat-rummet</string>
+    <string name="room_madd">Madd-rummet</string>
+    <string name="room_syllables">Stavelserummet</string>
+    <string name="room_words">Ordrummet</string>
+    <string name="room_sentences">Meningsrummet</string>
+    <string name="room_comprehension">Läsförståelserummet</string>
+
+    <string name="parent_stories_title">Interaktivt sagobibliotek (20 sagor)</string>
+    <string name="parent_stories_summary">Slutförda: %1$d/20 | Självständigt: %2$d | Endast lyssning: %3$d | Vägledd: %4$d</string>
+    <string name="parent_stories_comprehension">Rätta förståelsesvar: %1$d / %2$d | Ordledtrådar: %3$d | Märken: %4$d</string>
+    <string name="parent_story_mode_read_to_me">Lyssna (Läs för mig)</string>
+    <string name="parent_story_mode_read_with_me">Vägledd (Läs med mig)</string>
+    <string name="parent_story_mode_read_myself">Självständig läsning</string>
+    <string name="parent_games_title">Lärspel (12 spel)</string>
+    <string name="parent_games_summary">Sessioner: %1$d | Provade spel: %2$d/12 | Spelstjärnor: %3$d</string>
+    <string name="parent_games_collectibles_note">Samlarföremål och dekoration (%1$d st) separeras från pedagogisk behärskning</string>
+    <string name="parent_game_row_stats">Sessioner: %1$d | Bästa poäng: %2$d | Utmaningar: %3$d/%4$d</string>
+
+    <string name="game_car_racing">Bokstavs-bilrace</string>
+    <string name="game_balloon_pop">Bokstavsballonger</string>
+    <string name="game_word_train">Ordtåget</string>
+    <string name="game_letter_adventure">Bokstavsäventyr</string>
+    <string name="game_little_supermarket">Lilla snabbköpet</string>
+    <string name="game_space_adventure">Rymdäventyr</string>
+    <string name="game_animal_rescue">Djurräddning</string>
+    <string name="game_magic_memory">Magiskt memory</string>
+    <string name="game_letter_fishing">Bokstavsfiske</string>
+    <string name="game_city_builder">Stadsbyggaren</string>
+    <string name="game_ice_cream_shop">Glassbutik</string>
+    <string name="game_robot_lab">Robotlabbet</string>
+
+    <string name="parent_activity_title">Verklig lärtid &amp; diagram</string>
+    <string name="parent_range_today">I dag</string>
+    <string name="parent_range_7d">7 dagar</string>
+    <string name="parent_range_30d">30 dagar</string>
+    <string name="parent_range_all">Hela perioden</string>
+    <string name="parent_chart_total_summary">Aktiv tid: %1$d min | Försök: %2$d | Snitt per aktiv dag: %3$d min</string>
+    <string name="parent_chart_no_activity">Ingen aktiv lärtid registrerad under denna period ännu.</string>
+
+    <string name="parent_recs_title">Anpassade lärrekommendationer</string>
+    <string name="rec_start_first_letters_title">Börja med bokstaven Alif (أ)</string>
+    <string name="rec_start_first_letters_body">En lugn start med lyssning, uttal och spårning bygger tidigt självförtroende.</string>
+    <string name="rec_review_due_letters_title">Kort repetition av kluriga bokstäver</string>
+    <string name="rec_review_due_letters_body">Bokstäverna (%1$s) behöver en kort visuell och fonetisk repetition.</string>
+    <string name="rec_hw_dots_title">Fokusera på prickar i (%1$s)</string>
+    <string name="rec_hw_dots_body">%2$s avvikelser i prickplacering noterades; prova full spårning sedan delvis hjälp.</string>
+    <string name="rec_hw_direction_title">Stärk skrivriktning för (%1$s)</string>
+    <string name="rec_hw_direction_body">%2$s drag gick mot hjälppilen; spela Titta &amp; lär först.</string>
+    <string name="rec_confused_pair_title">Ljudskillnad mellan (%1$s)</string>
+    <string name="rec_confused_pair_body">Återkommande förväxling märktes för detta par; öva ljuddiskriminering.</string>
+    <string name="rec_weak_skill_title">Stärk %1$s</string>
+    <string name="rec_weak_skill_body">Nuvarande behärskning är %2$s%%; en lugn övning utan tidspress hjälper.</string>
+    <string name="rec_next_room_title">Nästa steg i Lässlottet: %1$s</string>
+    <string name="rec_next_room_body">Rummets framsteg är %2$s%% och passar barnets befintliga kunskaper.</string>
+    <string name="rec_try_guided_story_title">Läs en nivåanpassad saga</string>
+    <string name="rec_try_guided_story_body">Slutfört %1$s av %2$s sagor; Läs med mig stärker läsförståelsen.</string>
+    <string name="rec_keep_momentum_title">Fantastisk framgång!</string>
+    <string name="rec_keep_momentum_body">%1$s bokstäver behärskade; adaptiva spel håller kunskaperna levande.</string>
+    <string name="rec_action_open_letter">Öppna bokstav</string>
+    <string name="rec_action_practice_writing">Öva skrivning</string>
+    <string name="rec_action_practice_phonetics">Öva ljud</string>
+    <string name="rec_action_open_reading_room">Öppna rum</string>
+    <string name="rec_action_open_stories">Öppna sagor</string>
+    <string name="rec_action_open_games">Öppna spel</string>
+
+    <string name="parent_screentime_title">Skärmtid &amp; pauser</string>
+    <string name="parent_screentime_enable">Aktivera valfria tidsgränser</string>
+    <string name="parent_screentime_enable_desc">Avstängd som standard. Visar en lugn paus först när pågående utmaning avslutats.</string>
+    <string name="parent_screentime_session_label">Rekommenderad sessionslängd:</string>
+    <string name="parent_screentime_daily_label">Daglig gräns:</string>
+    <string name="parent_screentime_break_switch">Visa lugn pauspåminnelse</string>
+    <string name="parent_screentime_today_usage">Aktiv inlärning i dag: %1$d min</string>
+    <string name="parent_screentime_extend_today">Förläng i dag (+15 min)</string>
+
+    <string name="parent_audio_status_title">Ljudbibliotek &amp; arabisk TTS-status</string>
+    <string name="parent_audio_inventory">Lokalt inkluderade ljudklipp: %1$d / %2$d</string>
+    <string name="parent_audio_speech_coverage">Inbäddade arabiska talklipp: %1$d / %2$d (%3$d%%)</string>
+    <string name="parent_audio_review_breakdown">Granskade (%1$d) • Väntar på granskning (%2$d) • Original SFX/musik (%3$d)</string>
+    <string name="parent_audio_sources_breakdown">Källor: Google Cloud TTS (%1$d) • Mänsklig studio (%2$d) • Saknas (%3$d)</string>
+    <string name="parent_audio_p0_storage_detail">Saknat kritiskt P0-tal: %1$d • Inkluderad storlek: %2$s</string>
+    <string name="parent_audio_mic_status_enabled">Lokal mikrofoninspelning: Godkänd av förälder</string>
+    <string name="parent_audio_mic_status_locked">Lokal mikrofoninspelning: Låst (kräver föräldragodkännande)</string>
+    <string name="parent_audio_missing_detail">Saknas: kritiska (%1$d) • ord (%2$d) • övriga (%3$d)</string>
+    <string name="parent_tts_status_label">Arabisk talsyntes (TTS):</string>
+    <string name="parent_tts_ready">Redo offline</string>
+    <string name="parent_tts_checking">Kontrollerar</string>
+    <string name="parent_tts_unavailable">Ej tillgänglig (textkort visas)</string>
+    <string name="parent_audio_instructional">Pedagogiskt tal &amp; vägledning</string>
+    <string name="parent_audio_character">Röst för Robo &amp; figurer</string>
+    <string name="parent_audio_sfx">Ljudeffekter</string>
+    <string name="parent_audio_music">Lugn bakgrundsmusik</string>
+    <string name="parent_reduce_motion">Minska rörelse &amp; animationer</string>
+    <string name="parent_reduce_motion_desc">Pausar svävande animationer för en lugnare upplevelse.</string>
+    <string name="parent_mic_consent">Tillåt lokal röstinspelning för jämförelse</string>
+    <string name="parent_mic_consent_desc">Inspelningar stannar lokalt på enheten och raderas automatiskt vid avslut.</string>
+
+    <string name="parent_profiles_title">Barnprofiler (%1$d)</string>
+    <string name="parent_manage_profiles">Hantera profiler</string>
+    <string name="parent_switch_profile">Byt barn</string>
+    <string name="parent_language_title">Språk i föräldrapanelen</string>
+    <string name="parent_language_subtitle">Ändrar endast föräldravyn. Barnets upplevelse förblir på arabiska.</string>
+    <string name="parent_language_choose_btn">Välj språk (%1$s)</string>
+    <string name="parent_language_picker_title">Välj språk för föräldradelen</string>
+    <string name="parent_language_picker_desc">Sparas lokalt och tillämpas direkt endast i föräldradelen.</string>
+    <string name="parent_language_active_badge">Aktivt</string>
+    <string name="parent_pin_enabled">Föräldra-PIN: Aktiverad</string>
+    <string name="parent_pin_optional">Föräldra-PIN (Valfri)</string>
+    <string name="parent_pin_security_note">Lagras lokalt med saltad PBKDF2-kryptering och skydd mot upprepade försök.</string>
+    <string name="parent_pin_dialog_create">Skapa föräldra-PIN</string>
+    <string name="parent_pin_dialog_change">Ändra föräldra-PIN</string>
+    <string name="parent_pin_dialog_prompt">Ange 4 till 6 siffror (lagras endast krypterat lokalt):</string>
+    <string name="parent_pin_dialog_label">PIN (4–6 siffror)</string>
+    <string name="parent_pin_dialog_error">Ange 4 till 6 giltiga siffror</string>
+    <string name="parent_pin_save">Spara PIN</string>
+
+    <string name="gate_title">Föräldralås</string>
+    <string name="gate_prompt_pin">Ange din 4–6-siffriga föräldra-PIN för att fortsätta:</string>
+    <string name="gate_prompt_math">Lös uppgiften och tryck på OK för att skydda inställningarna:</string>
+    <string name="gate_error_pin">Fel PIN. Försök kvar: %1$d</string>
+    <string name="gate_error_math">Fel svar, frågan uppdaterad</string>
+    <string name="gate_locked_out">För många försök. Vänta %1$d sekunder.</string>
+
+    <string name="break_title">Dags för en lugn paus!</string>
+    <string name="break_message">Bra kämpat i dag! Vila ögonen en liten stund och drick lite vatten innan vi fortsätter.</string>
+    <string name="break_close_button">Ta en paus</string>
+    <string name="break_extend_button">Förläng tid (Föräldragodkännande)</string>
+
+    <plurals name="parent_minutes_count">
+        <item quantity="one">%1$d minut</item>
+        <item quantity="other">%1$d minuter</item>
+    </plurals>
+    <plurals name="parent_days_count">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagar</item>
+    </plurals>
+
+    <!-- Phase 09C: Audio Volumes, Comfort Controls & Parent Accessibility -->
+    <string name="parent_audio_vol_instructional">Volym för instruktioner och uttal: %1$d%%</string>
+    <string name="parent_audio_vol_character">Volym för figurröst: %1$d%%</string>
+    <string name="parent_audio_vol_sfx">Volym för ljudeffekter: %1$d%%</string>
+    <string name="parent_audio_vol_music">Volym för bakgrundsmusik: %1$d%%</string>
+    <string name="parent_gentle_sound_mode">Skonsamt ljudläge</string>
+    <string name="parent_gentle_sound_mode_desc">Sänker maxvolymen och mjukar upp ljud för känsliga öron.</string>
+    <string name="parent_reduce_visual_effects">Minska visuella effekter och sken</string>
+    <string name="parent_reduce_visual_effects_desc">Minskar konfetti och lysande effekter medan arabiska bokstäver förblir tydliga.</string>
+    <string name="parent_text_scale_title">Textstorlek endast i föräldradelen</string>
+    <string name="parent_text_scale_desc">Skalar text i föräldravyn utan att ändra barnets arabiska skärmar.</string>
+    <string name="parent_text_scale_normal" formatted="false">Normal (100%)</string>
+    <string name="parent_text_scale_large" formatted="false">Stor (115%)</string>
+    <string name="parent_text_scale_xlarge" formatted="false">Extra stor (130%)</string>
+
+    <!-- Phase 09C: Parents Corner Data, PDF & Privacy Hub -->
+    <string name="parent_data_privacy_hub_title">Säkerhetskopia, rapporter &amp; integritet</string>
+    <string name="parent_open_data_center_btn">Data- &amp; säkerhetskopieringscenter</string>
+    <string name="parent_open_pdf_export_btn">Exportera PDF-rapport</string>
+    <string name="parent_open_privacy_center_btn">Integritetscenter</string>
+
+    <!-- Phase 09C: Data Management, Storage, Backup & Restore -->
+    <string name="parent_data_center_title">Datahantering &amp; säkerhetskopiering</string>
+    <string name="parent_storage_title">Lokalt lagringsutrymme på enheten</string>
+    <string name="parent_storage_db_label">Databas för inlärningsframsteg: %1$s</string>
+    <string name="parent_storage_prefs_label">Barninställningar, sagor &amp; spel: %1$s</string>
+    <string name="parent_storage_voice_label">Sparade lokala röstinspelningar: %1$s</string>
+    <string name="parent_storage_temp_label">Tillfälliga filer &amp; PDF-förhandsvisning: %1$s</string>
+    <string name="parent_clean_temp_btn">Rensa endast tillfälliga filer &amp; cache</string>
+    <string name="parent_clean_temp_done">Tillfälliga filer rensades säkert (%1$s frigjordes) utan att påverka barnets framsteg.</string>
+    <string name="parent_voice_per_child_title">Sparade röstinspelningar per barn</string>
+    <string name="parent_voice_child_row">%1$s: %2$d klipp (%3$s)</string>
+    <string name="parent_voice_delete_btn">Radera röstklipp</string>
+    <string name="parent_voice_deleted_done">Sparade röstinspelningar raderades endast för det valda barnet.</string>
+
+    <string name="parent_backup_title">Skapa krypterad säkerhetskopia (.huroofi)</string>
+    <string name="parent_backup_scope_all">Alla barnprofiler</string>
+    <string name="parent_backup_scope_single">Endast valt barn</string>
+    <string name="parent_backup_included">Inkluderas: Profiler, stjärnor, 28 bokstäver, 13 färdigheter, handskrift, Lässslottet, 20 sagor, 12 spel, användningstid och föräldraspråk.</string>
+    <string name="parent_backup_excluded">Exkluderas för säkerhet: Föräldra-PIN, låsräknare, lokala röstinspelningar och tillfällig cache.</string>
+    <string name="parent_backup_password_warning">Viktigt: Krypteringen sker 100% lokalt och säkerhetskopian kan inte återställas utan detta lösenord.</string>
+    <string name="parent_backup_password_label">Lösenord för säkerhetskopia (minst 6 tecken)</string>
+    <string name="parent_backup_confirm_label">Bekräfta lösenord</string>
+    <string name="parent_backup_export_btn">Exportera krypterad säkerhetskopia</string>
+    <string name="parent_backup_err_short_pw">Ange ett lösenord på minst 6 tecken.</string>
+    <string name="parent_backup_err_mismatch">Lösenorden stämmer inte överens.</string>
+    <string name="parent_backup_export_success">Krypterad säkerhetskopia sparad och verifierad (%1$s • %2$d profil(er)).</string>
+
+    <string name="parent_restore_title">Återställ krypterad säkerhetskopia</string>
+    <string name="parent_restore_password_label">Ange dekrypteringslösenord</string>
+    <string name="parent_restore_pick_file_btn">Välj &amp; granska (.huroofi)-fil</string>
+    <string name="parent_restore_preview_header">Förhandsvisning: %1$s | %2$d profiler | %3$s</string>
+    <string name="parent_restore_preview_child">%1$s — Nivå %2$d | %3$d stjärnor | %4$d behärskade bokstäver | %5$d sagor</string>
+    <string name="parent_restore_mode_new">Återställ som ny barnprofil (behåller nuvarande)</string>
+    <string name="parent_restore_mode_replace_one">Ersätt en vald barnprofil</string>
+    <string name="parent_restore_mode_full">Full appåterställning (med automatisk återgång vid fel)</string>
+    <string name="parent_restore_source_child">Barn i säkerhetskopian:</string>
+    <string name="parent_restore_target_child">Målbarn på den här enheten:</string>
+    <string name="parent_restore_apply_btn">Tillämpa återställning nu</string>
+    <string name="parent_restore_confirm_title">Bekräfta dataåterställning</string>
+    <string name="parent_restore_confirm_msg">Säkerhetskopian dekrypteras och kontrolleras innan tillämpning, med en krypterad återställningsjournal som skyddar befintliga data.</string>
+    <string name="parent_restore_success">Säkerhetskopian har återställts och verifierats.</string>
+
+    <string name="parent_backup_err_wrong_pw">Fel lösenord eller så har säkerhetskopian ändrats/skadats.</string>
+    <string name="parent_backup_err_corrupt">Säkerhetskopian är skadad eller ogiltig och kan inte läsas.</string>
+    <string name="parent_backup_err_version">Detta säkerhetskopiformat stöds inte.</string>
+    <string name="parent_backup_err_integrity">Integritetskontroll misslyckades; inga ändringar gjordes.</string>
+    <string name="parent_backup_err_rollback">Återställningen kunde inte slutföras; alla ursprungliga data återställdes säkert.</string>
+
+    <string name="parent_delete_reset_title">Radera barndata eller fabriksåterställ</string>
+    <string name="parent_delete_child_btn">Radera valt barns data permanent</string>
+    <string name="parent_delete_child_confirm_title">Bekräfta radering av barndata</string>
+    <string name="parent_delete_child_confirm_msg">Allt framsteg, inställningar och röstklipp för ”%1$s” raderas permanent utan att påverka andra barn.</string>
+    <string name="parent_delete_child_done">Vald barnprofil raderades isolerat.</string>
+    <string name="parent_factory_reset_btn">Full fabriksåterställning</string>
+    <string name="parent_factory_reset_confirm_title">Bekräfta full appåterställning</string>
+    <string name="parent_factory_reset_confirm_msg">Alla barnprofiler, inlärningsframsteg, röstinspelningar och föräldra-PIN raderas permanent.</string>
+    <string name="parent_factory_reset_done">Full fabriksåterställning slutförd.</string>
+
+    <!-- Phase 09C: PDF Educational Report Screen & Renderer -->
+    <string name="parent_pdf_screen_title">Utbildningsrapport (PDF)</string>
+    <string name="parent_pdf_select_child">Välj barn för rapport:</string>
+    <string name="parent_pdf_select_range">Tidsintervall för rapport:</string>
+    <string name="parent_pdf_select_lang">Språk i exporterad PDF (8 språk):</string>
+    <string name="parent_pdf_generate_btn">Skapa &amp; förhandsvisa rapport</string>
+    <string name="parent_pdf_preview_meta">Sidor: %1$d • Filstorlek: %2$s</string>
+    <string name="parent_pdf_page_label">Sida %1$d</string>
+    <string name="parent_pdf_save_btn">Spara PDF-fil</string>
+    <string name="parent_pdf_share_btn">Dela</string>
+    <string name="parent_pdf_saved_done">PDF-rapporten har sparats på vald plats.</string>
+    <string name="parent_pdf_share_notice">Obs: PDF-rapporten innehåller valt barns inlärningsdata; dela endast med betrodda mottagare.</string>
+    <string name="parent_pdf_error">Kunde inte skapa eller spara PDF-rapporten.</string>
+
+    <string name="pdf_report_title">Utbildningsrapport — Huroofi</string>
+    <string name="pdf_header_meta_format">Barn: %1$s | Nivå: %2$d | Stjärnor: %3$d | Period: %4$s | Datum: %5$s</string>
+    <string name="pdf_kpi_mastery_format">Total behärskning: %1$d%%</string>
+    <string name="pdf_kpi_letters_format">Behärskade bokstäver: %1$d / 28 | Pågående: %2$d</string>
+    <string name="pdf_kpi_attempts_format">Totalt antal försök: %1$d (Självständig: %2$d | Med hjälp: %3$d)</string>
+    <string name="pdf_kpi_accuracy_format">Rätta svar: %1$d | Felaktiga försök: %2$d</string>
+    <string name="pdf_kpi_time_format">Inlärningstid — Idag: %1$d m | 7 dagar: %2$d m | Totalt: %3$d m | Aktiva dagar: %4$d</string>
+    <string name="pdf_handwriting_summary_format">Handskrift — Försök: %1$d | Fri skrivning godkänd: %2$d/%3$d | Snitt: %4$d%%</string>
+    <string name="pdf_vocab_summary_format">Ordförråd: %1$d/%2$d | Stavelser: %3$d | Meningar: %4$d | Läsförståelse: %5$d</string>
+    <string name="pdf_stories_summary_format">Sagor: %1$d/%2$d klara (Själv: %3$d | Lyssna: %4$d) | Frågor: %5$d/%6$d</string>
+    <string name="pdf_games_summary_format">Utbildningsspel: %1$d sessioner | %2$d/12 spel | Spelstjärnor: %3$d | Samlarobjekt: %4$d</string>
+    <string name="pdf_activity_summary_format">Period (%1$s): %2$d aktiva min | %3$d försök | Snitt aktiv dag: %4$d min</string>
+    <string name="pdf_due_reviews_format">Totalt antal objekt redo för repetition: %1$d</string>
+    <string name="pdf_no_recommendations">Utvecklingen är välbalanserad; inga akuta rekommendationer just nu.</string>
+    <string name="pdf_footer_offline_notice">Huroofi-appen — Skapad 100% lokalt utan internet</string>
+    <string name="pdf_page_number_format">Sida %1$d</string>
+
+    <string name="parent_section_overview">1. Översikt &amp; nyckeltal</string>
+    <string name="parent_section_skills">2. De 13 inlärningsfärdigheterna</string>
+    <string name="parent_section_letters_hw">3. Alla 28 bokstäver &amp; handskrift</string>
+    <string name="parent_hw_error_breakdown">Fördelning av skrivfel</string>
+    <string name="parent_section_vocab_reading">4. Ordförråd &amp; Lässslottet (6 rum)</string>
+    <string name="parent_section_stories_games">5. Sagobibliotek (20) &amp; spel (12)</string>
+    <string name="parent_section_activity_time">6. Logg över aktiv inlärningstid</string>
+    <string name="parent_section_recommendations">7. Anpassade rekommendationer</string>
+
+    <!-- Phase 09C: Privacy Center -->
+    <string name="parent_privacy_title">Integritets- &amp; barnsäkerhetscenter</string>
+    <string name="parent_privacy_offline_title">100% offline, utan reklam eller spårning</string>
+    <string name="parent_privacy_offline_body">Det finns ingen reklam, inga prenumerationer, inga molnkonton, ingen spårning och ingen datadelning med tredje part. Automatisk molnsäkerhetskopiering är avstängd.</string>
+    <string name="parent_privacy_mic_title">Mikrofon &amp; lokala röstinspelningar</string>
+    <string name="parent_privacy_mic_body">Mikrofonbehörighet begärs endast i Uttalsstudion efter uttryckligt föräldrasamtycke. Inspelningar stannar på enheten och ingår inte i säkerhetskopior.</string>
+    <string name="parent_privacy_mic_status">Föräldrasamtycke: %1$s • Storlek på sparade inspelningar: %2$s</string>
+    <string name="parent_privacy_status_enabled">Aktiverat</string>
+    <string name="parent_privacy_status_disabled">Inaktiverat</string>
+    <string name="parent_privacy_backup_title">Lösenordskrypterad säkerhetskopia &amp; återställning</string>
+    <string name="parent_privacy_backup_body">Säkerhetskopior (.huroofi) krypteras lokalt med ditt lösenord (PBKDF2 + AES-GCM), exkluderar föräldra-PIN och röstklipp och har atomär återgång vid fel.</string>
+    <string name="parent_privacy_pdf_title">Offline PDF-rapporter &amp; skyddad delning</string>
+    <string name="parent_privacy_pdf_body">PDF-rapporter skapas lokalt på enheten. Cache för förhandsvisning rensas vid stängning och delning kräver föräldraporten.</string>
+    <string name="parent_privacy_rights_title">Full föräldrakontroll över data</string>
+    <string name="parent_privacy_rights_body">Föräldrar kan när som helst exportera, återställa, rensa cache, radera ett barns röstklipp eller profil eller göra en fullständig återställning.</string>
+
+    <!-- Phase 10A: Localized Child Profile Management & Attributes -->
+    <string name="parent_profile_mgmt_title">Hantera barnprofiler</string>
+    <string name="parent_profile_add_cd">Lägg till barn</string>
+    <string name="parent_profile_privacy_banner">Varje profil är helt isolerad på den här enheten med egna stjärnor, bokstäver, spel och sagor — helt gratis utan gräns.</string>
+    <string name="parent_profile_add_btn">Lägg till ny barnprofil</string>
+    <string name="parent_profile_active_badge">Aktiv</string>
+    <string name="parent_profile_meta_format">%1$s • %2$s • Nivå %3$d • %4$d stjärnor</string>
+    <string name="parent_profile_enter_btn">Öppna</string>
+    <string name="parent_profile_switch_btn">Byt</string>
+    <string name="parent_profile_edit_cd">Redigera %1$s</string>
+    <string name="parent_profile_delete_cd">Radera %1$s</string>
+    <string name="parent_profile_delete_title">Bekräfta radering av profil</string>
+    <string name="parent_profile_delete_last_msg">%1$s:s framsteg och lokala inspelningar raderas och en ny tom profil skapas.</string>
+    <string name="parent_profile_delete_multi_msg">Är du säker på att du vill radera «%1$s»? Endast detta barns framsteg tas bort; andra profiler påverkas inte.</string>
+    <string name="parent_profile_delete_confirm_btn">Ja, radera</string>
+    <string name="parent_profile_editor_create_title">Lägg till nytt barn</string>
+    <string name="parent_profile_editor_edit_title">Redigera barnprofil</string>
+    <string name="parent_profile_nickname_label">Namn eller smeknamn (valfritt)</string>
+    <string name="parent_profile_nickname_hint">Exempel: Sarah eller Hjälte</string>
+    <string name="parent_profile_nickname_privacy">Fullständigt namn, födelsedatum eller riktigt foto krävs aldrig för att skydda barnets integritet.</string>
+    <string name="parent_profile_section_age">Åldersgrupp:</string>
+    <string name="parent_profile_section_companion">Lärkompis:</string>
+    <string name="parent_profile_section_color">Avatarfärg:</string>
+    <string name="parent_profile_section_outfit">Klädsel &amp; märke:</string>
+    <string name="parent_profile_section_start_level">Startnivå:</string>
+    <string name="parent_profile_create_btn">Skapa profil</string>
+    <string name="parent_profile_save_btn">Spara ändringar</string>
+
+    <string name="profile_age_3_4">3–4 år</string>
+    <string name="profile_age_5_6">5–6 år</string>
+    <string name="profile_age_7_plus">7+ år</string>
+    <string name="profile_companion_boy">Zaid</string>
+    <string name="profile_companion_girl">Sarah</string>
+    <string name="profile_companion_robot">Robo</string>
+    <string name="profile_color_sky">Himmelsblå</string>
+    <string name="profile_color_meadow">Ängsgrön</string>
+    <string name="profile_color_coral">Klarrosa</string>
+    <string name="profile_color_gold">Solguld</string>
+    <string name="profile_color_purple">Kungligt lila</string>
+    <string name="profile_outfit_adventurer">Äventyrardräkt</string>
+    <string name="profile_outfit_explorer">Utforskardräkt</string>
+    <string name="profile_outfit_scholar">Liten forskare</string>
+    <string name="profile_outfit_astronaut">Astronautdräkt</string>
+    <string name="profile_acc_classic">Enkel ram</string>
+    <string name="profile_acc_crown">Stjärnkrona</string>
+    <string name="profile_acc_glasses">Smarta glasögon</string>
+    <string name="profile_acc_cape">Hjältemärke</string>
+    <string name="profile_level_beginner_title">Helt nybörjare</string>
+    <string name="profile_level_beginner_sub">Vi börjar tillsammans från första bokstaven steg för steg</string>
+    <string name="profile_level_basic_title">Kan några bokstäver</string>
+    <string name="profile_level_basic_sub">Fokus på behärskning, vokaltecken och urskiljning</string>
+    <string name="profile_level_ready_title">Redo att läsa</string>
+    <string name="profile_level_ready_sub">Vidare till ord, Lässlotet och sagor</string>
+</resources>

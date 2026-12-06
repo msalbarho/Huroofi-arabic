@@ -1,0 +1,450 @@
+<resources>
+    <string name="app_name">حروفي</string>
+    <string name="slogan">تعلّم العربية باللعب والمغامرة</string>
+    <string name="age_group">للأطفال من ٥ - ٦ سنوات</string>
+    <string name="start_adventure">هيا نبدأ</string>
+    <string name="continue_adventure">تابع المغامرة</string>
+    <string name="learn_letters">تعلم الحروف العربية</string>
+    <string name="practice_writing">تدريب على الكتابة</string>
+    <string name="practice_phonics">نطق واضح وصحيح</string>
+    <string name="learn_harakat">تعلم الحركات والتشكيل</string>
+    <string name="read_words_sentences">قراءة الكلمات والجمل</string>
+    <string name="levels_rewards">مستويات ومكافآت</string>
+    <string name="interactive_games">ألعاب تفاعلية حديثة</string>
+    <string name="parents_corner">متابعة الأهل</string>
+    <string name="safe_kids_environment">بيئة آمنة للأطفال</string>
+    <string name="pronunciation_studio_title">اسْتُودْيُو النُّطْقِ</string>
+    <string name="phonetic_exercises_title">تَمَارِينُ التَّمْيِيزِ الصَّوْتِيِّ</string>
+    <string name="listen_letter_name">اسْمَعِ اسْمَ الْحَرْفِ</string>
+    <string name="listen_harakat_sounds">اسْمَعِ الْحَرْفَ مَعَ الْحَرَكَاتِ</string>
+    <string name="replay_instruction">إِعَادَةُ الصَّوْتِ</string>
+    <string name="record_voice_practice">سَجِّلْ صَوْتَكَ</string>
+    <string name="play_my_recording">اسْمَعْ تَسْجِيلَكَ</string>
+    <string name="delete_recording">حَذْفُ التَّسْجِيلِ</string>
+    <string name="recording_privacy_note">يُحْفَظُ التَّسْجِيلُ عَلَى الْجِهَازِ فَقَطْ وَلَا يُرْسَلُ إِلَى أَيِّ خَادِمٍ</string>
+
+    <!-- Phase 09B: Parent Dashboard, Gate, Language, Screen Time, Analytics -->
+    <string name="parent_dashboard_title">لوحة متابعة الأهل</string>
+    <string name="parent_back">رجوع</string>
+    <string name="parent_close">إغلاق</string>
+    <string name="parent_save">حفظ</string>
+    <string name="parent_cancel">إلغاء</string>
+    <string name="parent_edit">تعديل</string>
+    <string name="parent_change">تغيير</string>
+    <string name="parent_set">تعيين</string>
+    <string name="parent_remove">إزالة</string>
+    <string name="parent_unlimited">بدون حد</string>
+    <string name="parent_not_available">لا يوجد بعد</string>
+    <string name="parent_child_selector_label">الطفل المُتابَع:</string>
+    <string name="parent_inspecting_note">عرض بيانات هذا الطفل فقط دون تغيير ملف اللعب النشط</string>
+
+    <!-- Section Titles -->
+    <string name="parent_sec_overview">نظرة عامة</string>
+    <string name="parent_sec_skills">المهارات (13)</string>
+    <string name="parent_sec_letters">الحروف والكتابة</string>
+    <string name="parent_sec_reading">المفردات والقلعة</string>
+    <string name="parent_sec_stories_games">القصص والألعاب</string>
+    <string name="parent_sec_activity_recs">النشاط والتوصيات</string>
+    <string name="parent_sec_time_audio">الوقت والصوت</string>
+    <string name="parent_sec_settings">الإعدادات واللغة</string>
+
+    <!-- Overview KPIs -->
+    <string name="parent_overview_no_data">لم يبدأ الطفل أي نشاط تعليمي بعد (0 محاولات).</string>
+    <string name="parent_overview_stats_line">النجوم: %1$d | العملات: %2$d | المستوى: %3$d</string>
+    <string name="parent_overview_mastered_letters">الحروف المتقنة (≥ 80%%)</string>
+    <string name="parent_overview_overall_mastery">الإتقان العام</string>
+    <string name="parent_overview_active_today">اليوم</string>
+    <string name="parent_overview_active_7d">7 أيام</string>
+    <string name="parent_overview_active_30d">30 يوماً</string>
+    <string name="parent_overview_active_days">أيام النشاط</string>
+    <string name="parent_overview_attempts_breakdown">المستقلة: %1$d | بمساعدة: %2$d | الصحيحة: %3$d / %4$d</string>
+    <string name="parent_overview_last_practiced">آخر نشاط: %1$s</string>
+    <string name="parent_overview_challenges_done">التحديات المكتملة: %1$d</string>
+
+    <!-- 13 Skill Labels -->
+    <string name="skill_visual_recognition">التعرف البصري</string>
+    <string name="skill_phonetic_recognition">التعرف الصوتي</string>
+    <string name="skill_writing">كتابة الحرف</string>
+    <string name="skill_similar_letters">تمييز الحروف المتشابهة</string>
+    <string name="skill_letter_forms">أشكال الحرف ومواضعه</string>
+    <string name="skill_harakat">الحركات والتشكيل</string>
+    <string name="skill_madd">تمييز المدود</string>
+    <string name="skill_syllables">قراءة المقاطع</string>
+    <string name="skill_word_knowledge">معرفة الكلمات</string>
+    <string name="skill_word_comprehension">فهم الكلمات</string>
+    <string name="skill_sentence_reading">قراءة الجمل</string>
+    <string name="skill_reading_comprehension">فهم القراءة</string>
+    <string name="skill_listening_comprehension">فهم الاستماع</string>
+
+    <!-- Skill Status Badges -->
+    <string name="status_not_started">لم يبدأ</string>
+    <string name="status_insufficient_data">بيانات غير كافية</string>
+    <string name="status_learning">قيد التعلم</string>
+    <string name="status_needs_review">يحتاج مراجعة</string>
+    <string name="status_mastered">متقن</string>
+    <string name="parent_skill_metrics_row">المحاولات: %1$d (مستقل: %2$d | بمساعدة: %3$d) • الدقة: %4$d%%</string>
+    <string name="parent_skill_review_targets">عناصر مستحقة للمراجعة: %1$d</string>
+
+    <!-- Letters Map & Handwriting -->
+    <string name="parent_letters_map_title">خريطة الحروف التفاعلية (28 حرفاً)</string>
+    <string name="parent_letters_map_hint">اضغط على أي حرف لعرض تفاصيله وملاحظات الكتابة</string>
+    <string name="parent_letter_detail_title">حرف %1$s (%2$s)</string>
+    <string name="parent_letter_detail_scores">الإتقان: %1$d%% | بصري: %2$d | صوتي: %3$d | كتابة: %4$d%%</string>
+    <string name="parent_letter_detail_attempts">محاولات: %1$d (مستقل: %2$d) | التباس: %3$d</string>
+    <string name="parent_letter_forms_practiced">المواضع المتدرب عليها: %1$s</string>
+    <string name="parent_hw_title">تحليل الكتابة اليدوية</string>
+    <string name="parent_hw_summary">إجمالي المحاولات: %1$d | الكتابة الحرة: %2$d/%3$d | المعدل: %4$d%%</string>
+    <string name="parent_hw_no_attempts">لا توجد محاولات كتابة مسجلة لهذا الطفل بعد.</string>
+    <string name="parent_hw_err_direction">اتجاه الرسم</string>
+    <string name="parent_hw_err_order">ترتيب الخطوط</string>
+    <string name="parent_hw_err_parts">أجزاء ناقصة</string>
+    <string name="parent_hw_err_dots">النقاط وموضعها</string>
+    <string name="parent_hw_err_deviation">الانحراف عن المسار</string>
+    <string name="parent_hw_letters_focus">حروف تحتاج تدريباً: %1$s</string>
+
+    <!-- Vocabulary & Reading Castle -->
+    <string name="parent_vocab_title">المفردات وقلعة القراءة (6 غرف)</string>
+    <string name="parent_vocab_counts">كلمات متقنة: %1$d / %2$d | فئات مستكشفة: %3$d / %4$d | للمراجعة: %5$d</string>
+    <string name="parent_reading_outputs">مقاطع: %1$d | جمل: %2$d | مشاهد فهم: %3$d</string>
+    <string name="parent_room_recommended_badge">موصى بها الآن</string>
+    <string name="parent_room_stats">التقدم: %1$d%% (%2$d/%3$d) • أخطاء: %4$d • تلميحات: %5$d</string>
+    <string name="room_harakat">غرفة الحركات</string>
+    <string name="room_madd">غرفة المدود</string>
+    <string name="room_syllables">غرفة تركيب المقاطع</string>
+    <string name="room_words">غرفة الكلمات</string>
+    <string name="room_sentences">غرفة الجمل</string>
+    <string name="room_comprehension">غرفة فهم القراءة</string>
+
+    <!-- Stories (20) & Games (12) -->
+    <string name="parent_stories_title">مكتبة القصص التفاعلية (20 قصة)</string>
+    <string name="parent_stories_summary">المكتملة: %1$d/20 | مستقلة: %2$d | استماع فقط: %3$d | موجهة: %4$d</string>
+    <string name="parent_stories_comprehension">أسئلة الفهم الصحيحة: %1$d / %2$d | تلميحات الكلمات: %3$d | أوسمة: %4$d</string>
+    <string name="parent_story_mode_read_to_me">استماع (اقرأ لي)</string>
+    <string name="parent_story_mode_read_with_me">موجهة (اقرأ معي)</string>
+    <string name="parent_story_mode_read_myself">قراءة مستقلة</string>
+    <string name="parent_games_title">الألعاب التعليمية (12 لعبة)</string>
+    <string name="parent_games_summary">الجلسات: %1$d | ألعاب مُجرَّبة: %2$d/12 | نجوم الألعاب: %3$d</string>
+    <string name="parent_games_collectibles_note">المقتنيات والزينة داخل الألعاب (%1$d عنصر) مفصولة عن مؤشرات الإتقان التعليمي</string>
+    <string name="parent_game_row_stats">جلسات: %1$d | أفضل نتيجة: %2$d | دقة التحديات: %3$d/%4$d</string>
+
+    <string name="game_car_racing">سباق سيارات الحروف</string>
+    <string name="game_balloon_pop">فرقعة بالونات الحروف</string>
+    <string name="game_word_train">قطار تركيب الكلمات</string>
+    <string name="game_letter_adventure">مغامرة الحروف</string>
+    <string name="game_little_supermarket">السوبر ماركت الصغير</string>
+    <string name="game_space_adventure">رحلة الفضاء</string>
+    <string name="game_animal_rescue">إنقاذ الحيوانات</string>
+    <string name="game_magic_memory">الذاكرة السحرية</string>
+    <string name="game_letter_fishing">صيد الأسماك</string>
+    <string name="game_city_builder">بناء المدينة</string>
+    <string name="game_ice_cream_shop">متجر الآيس كريم</string>
+    <string name="game_robot_lab">مختبر الروبوت</string>
+
+    <!-- Activity Charts & Time Ranges -->
+    <string name="parent_activity_title">سجل النشاط الفعلي والرسوم البيانية</string>
+    <string name="parent_range_today">اليوم</string>
+    <string name="parent_range_7d">7 أيام</string>
+    <string name="parent_range_30d">30 يوماً</string>
+    <string name="parent_range_all">كل الفترة</string>
+    <string name="parent_chart_total_summary">إجمالي الوقت: %1$d د | المحاولات: %2$d | متوسط اليوم النشط: %3$d د</string>
+    <string name="parent_chart_no_activity">لا يوجد وقت تعلم نشط مسجل في هذه الفترة بعد.</string>
+
+    <!-- Recommendations -->
+    <string name="parent_recs_title">توصيات تعليمية مخصصة</string>
+    <string name="rec_start_first_letters_title">ابدأ بحرف الألف (أ)</string>
+    <string name="rec_start_first_letters_body">رحلة بسيطة بالاستماع والنطق ثم التتبع تبني ثقة الطفل خطوة بخطوة.</string>
+    <string name="rec_review_due_letters_title">مراجعة خفيفة لحروف متعثرة</string>
+    <string name="rec_review_due_letters_body">تحتاج الحروف (%1$s) مراجعة سريعة عبر التمييز البصري والصوتي.</string>
+    <string name="rec_hw_dots_title">التركيز على وضع النقاط في (%1$s)</string>
+    <string name="rec_hw_dots_body">سُجِّلت %2$s ملاحظة متعلقة بموضع النقاط؛ تجربة التتبع الكامل ثم الجزئي ستساعد كثيراً.</string>
+    <string name="rec_hw_direction_title">تثبيت اتجاه كتابة (%1$s)</string>
+    <string name="rec_hw_direction_body">رُصدت %2$s محاولة بعكس اتجاه السهم الإرشادي؛ أعد مرحلة شاهد وتعلّم ثم التتبع.</string>
+    <string name="rec_confused_pair_title">تمييز صوتي بين (%1$s)</string>
+    <string name="rec_confused_pair_body">لوحظ التباس متكرر بين هذا الزوج المتقارب؛ خصص تمرين التمييز الصوتي لهما.</string>
+    <string name="rec_weak_skill_title">تعزيز مهارة %1$s</string>
+    <string name="rec_weak_skill_body">مستوى الإتقان الحالي %2$s%%؛ تدريب قصير خالٍ من الضغط سيرفع التمكن بثبات.</string>
+    <string name="rec_next_room_title">الخطوة التالية في قلعة القراءة: %1$s</string>
+    <string name="rec_next_room_body">التقدم الحالي %2$s%%؛ استكشاف هذه الغرفة يناسب مستوى الحروف المتقنة.</string>
+    <string name="rec_try_guided_story_title">قراءة قصة مناسبة للمستوى</string>
+    <string name="rec_try_guided_story_body">أتمّ الطفل %1$s من %2$s قصة؛ تجربة قصة بوضع اقرأ معي تعزز الفهم القرائي.</string>
+    <string name="rec_keep_momentum_title">استمرار رائع في التعلم!</string>
+    <string name="rec_keep_momentum_body">أتقن الطفل %1$s حرفاً؛ يمكنه الاستمتاع بالألعاب التكيفية لتثبيت المكتسبات.</string>
+    <string name="rec_action_open_letter">افتح الحرف</string>
+    <string name="rec_action_practice_writing">تدريب الكتابة</string>
+    <string name="rec_action_practice_phonetics">تمييز صوتي</string>
+    <string name="rec_action_open_reading_room">افتح الغرفة</string>
+    <string name="rec_action_open_stories">افتح القصص</string>
+    <string name="rec_action_open_games">افتح الألعاب</string>
+
+    <!-- Screen Time Management -->
+    <string name="parent_screentime_title">إدارة وقت الاستخدام والاستراحة</string>
+    <string name="parent_screentime_enable">تفعيل حدود الوقت الموصى بها</string>
+    <string name="parent_screentime_enable_desc">معطل افتراضياً. عند التفعيل يظهر تذكير لطيف بعد إنهاء التحدي الحالي دون قطع مفاجئ.</string>
+    <string name="parent_screentime_session_label">مدة الجلسة المقترحة:</string>
+    <string name="parent_screentime_daily_label">الحد اليومي الكلي:</string>
+    <string name="parent_screentime_break_switch">تفعيل شاشة تذكير الاستراحة الهادئة</string>
+    <string name="parent_screentime_today_usage">الاستخدام النشط اليوم: %1$d دقيقة</string>
+    <string name="parent_screentime_extend_today">تمديد وقت اليوم (+15 د)</string>
+
+    <!-- Audio Status & Controls -->
+    <string name="parent_audio_status_title">حالة مكتبة الصوت والنطق العربي</string>
+    <string name="parent_audio_inventory">إجمالي الملفات المضمّنة محلياً: %1$d / %2$d</string>
+    <string name="parent_audio_speech_coverage">مقاطع النطق العربي المدمجة: %1$d / %2$d (%3$d%%)</string>
+    <string name="parent_audio_review_breakdown">مراجَع (%1$d) • قيد المراجعة (%2$d) • مؤثرات أصلية (%3$d)</string>
+    <string name="parent_audio_sources_breakdown">المصادر: Google Cloud (%1$d) • تسجيل بشري (%2$d) • ناقص (%3$d)</string>
+    <string name="parent_audio_p0_storage_detail">نطق P0 الحرج الناقص: %1$d • الحجم المحلي المضمّن: %2$s</string>
+    <string name="parent_audio_mic_status_enabled">الميكروفون المحلي: مفعّل بموافقة الأهل</string>
+    <string name="parent_audio_mic_status_locked">الميكروفون المحلي: مقفل (بحاجة لموافقة الأهل)</string>
+    <string name="parent_audio_missing_detail">مفقود: حرجة (%1$d) • كلمات (%2$d) • أخرى (%3$d)</string>
+    <string name="parent_tts_status_label">محرك النطق العربي (TTS):</string>
+    <string name="parent_tts_ready">متاح محلياً دون إنترنت</string>
+    <string name="parent_tts_checking">جارٍ الفحص</string>
+    <string name="parent_tts_unavailable">غير متاح (تُعرض البطاقات النصية)</string>
+    <string name="parent_audio_instructional">النطق التعليمي والتوجيه</string>
+    <string name="parent_audio_character">صوت روبو والشخصيات</string>
+    <string name="parent_audio_sfx">المؤثرات الصوتية</string>
+    <string name="parent_audio_music">الموسيقى الخلفية الهادئة</string>
+    <string name="parent_reduce_motion">تقليل الحركة والتأثيرات البصرية</string>
+    <string name="parent_reduce_motion_desc">يوقف حركة الخلفية والاهتزازات لتجربة أهدأ.</string>
+    <string name="parent_mic_consent">تفعيل التسجيل الصوتي المحلي (للمقارنة)</string>
+    <string name="parent_mic_consent_desc">تبقى التسجيلات على الجهاز فقط وتُحذف تلقائياً عند الخروج أو التبديل.</string>
+
+    <!-- Profiles, Language & PIN -->
+    <string name="parent_profiles_title">ملفات الأطفال (%1$d)</string>
+    <string name="parent_manage_profiles">إدارة الملفات</string>
+    <string name="parent_switch_profile">تبديل الطفل</string>
+    <string name="parent_language_title">لغة لوحة الأهل</string>
+    <string name="parent_language_subtitle">تغيّر لغة لوحة الأهل فقط، بينما تبقى تجربة الطفل عربية بالكامل.</string>
+    <string name="parent_language_choose_btn">اختيار اللغة (%1$s)</string>
+    <string name="parent_language_picker_title">اختر لغة قسم الأهل</string>
+    <string name="parent_language_picker_desc">يتم حفظ اللغة محلياً وتطبيقها فوراً على شاشات الأهل فقط.</string>
+    <string name="parent_language_active_badge">مفعّلة</string>
+    <string name="parent_pin_enabled">رمز الأهل السري: مفعّل</string>
+    <string name="parent_pin_optional">رمز الأهل السري (اختياري)</string>
+    <string name="parent_pin_security_note">يُحفظ مشفراً محلياً فقط مع حماية ضد التخمين المتكرر.</string>
+    <string name="parent_pin_dialog_create">إنشاء رمز سري للأهل</string>
+    <string name="parent_pin_dialog_change">تغيير الرمز السري للأهل</string>
+    <string name="parent_pin_dialog_prompt">أدخل رمزاً من 4 إلى 6 أرقام إنجليزية (يُحفظ مشفراً محلياً فقط):</string>
+    <string name="parent_pin_dialog_label">الرمز السري (4 - 6 أرقام)</string>
+    <string name="parent_pin_dialog_error">يجب إدخال 4 إلى 6 أرقام صحيحة</string>
+    <string name="parent_pin_save">حفظ الرمز</string>
+
+    <!-- Parental Gate & Break Screen -->
+    <string name="gate_title">بوابة أولياء الأمور</string>
+    <string name="gate_prompt_pin">أدخل رمز أولياء الأمور السري (4 - 6 أرقام) للمتابعة:</string>
+    <string name="gate_prompt_math">لحماية إعدادات الأطفال، حلّ هذا التحدي ثم اضغط OK:</string>
+    <string name="gate_error_pin">الرمز السري غير صحيح، المحاولات المتبقية: %1$d</string>
+    <string name="gate_error_math">إجابة غير صحيحة، تم تحديث السؤال</string>
+    <string name="gate_locked_out">تم إيقاف المحاولة مؤقتاً للحماية. انتظر %1$d ثانية.</string>
+
+    <string name="break_title">وقت استراحة لطيف!</string>
+    <string name="break_message">أحسنت التعلم اليوم! حان وقت راحة صغيرة لعينيك وجسمك، يمكنك شرب الماء والعودة لاحقاً.</string>
+    <string name="break_close_button">إنهاء الجلسة للراحة</string>
+    <string name="break_extend_button">تمديد الوقت (بإذن الأهل)</string>
+
+    <plurals name="parent_minutes_count">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <plurals name="parent_days_count">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يوماً</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+
+    <!-- Phase 09C: Audio Volumes, Comfort Controls & Parent Accessibility -->
+    <string name="parent_audio_vol_instructional">مستوى صوت التوجيه والنطق: %1$d%%</string>
+    <string name="parent_audio_vol_character">مستوى صوت الشخصيات: %1$d%%</string>
+    <string name="parent_audio_vol_sfx">مستوى المؤثرات الصوتية: %1$d%%</string>
+    <string name="parent_audio_vol_music">مستوى الموسيقى الهادئة: %1$d%%</string>
+    <string name="parent_gentle_sound_mode">وضع الصوت الهادئ اللطيف</string>
+    <string name="parent_gentle_sound_mode_desc">يخفض الحد الأقصى لمستوى الصوت ويخفف نغمة التنبيهات لتجربة مريحة للطفل.</string>
+    <string name="parent_reduce_visual_effects">تقليل المؤثرات البصرية والوهج</string>
+    <string name="parent_reduce_visual_effects_desc">يخفف جزيئات الاحتفال والهالات المضيئة دون التأثير على وضوح الحروف.</string>
+    <string name="parent_text_scale_title">حجم خط قسم الأهل فقط</string>
+    <string name="parent_text_scale_desc">يكبّر نصوص لوحة الأهل لسهولة القراءة دون تغيير شاشات الطفل.</string>
+    <string name="parent_text_scale_normal" formatted="false">عادي (100%)</string>
+    <string name="parent_text_scale_large" formatted="false">كبير (115%)</string>
+    <string name="parent_text_scale_xlarge" formatted="false">كبير جداً (130%)</string>
+
+    <!-- Phase 09C: Parents Corner Data, PDF & Privacy Hub -->
+    <string name="parent_data_privacy_hub_title">النسخ الاحتياطي، التقارير والخصوصية</string>
+    <string name="parent_open_data_center_btn">مركز البيانات والنسخ الاحتياطي</string>
+    <string name="parent_open_pdf_export_btn">تصدير تقرير PDF</string>
+    <string name="parent_open_privacy_center_btn">مركز الخصوصية</string>
+
+    <!-- Phase 09C: Data Management, Storage, Backup & Restore -->
+    <string name="parent_data_center_title">إدارة البيانات والنسخ الاحتياطي</string>
+    <string name="parent_storage_title">مساحة التخزين المحلية على الجهاز</string>
+    <string name="parent_storage_db_label">قاعدة بيانات التقدم التعليمي: %1$s</string>
+    <string name="parent_storage_prefs_label">تفضيلات الطفل والقصص والألعاب: %1$s</string>
+    <string name="parent_storage_voice_label">تسجيلات النطق الصوتية المحفوظة: %1$s</string>
+    <string name="parent_storage_temp_label">الملفات المؤقتة ومعاينات PDF: %1$s</string>
+    <string name="parent_clean_temp_btn">تنظيف الملفات المؤقتة والكاش فقط</string>
+    <string name="parent_clean_temp_done">تم تنظيف الملفات المؤقتة بأمان وتوفير %1$s دون المساس بتقدم الطفل.</string>
+    <string name="parent_voice_per_child_title">التسجيلات الصوتية لكل طفل</string>
+    <string name="parent_voice_child_row">%1$s: %2$d تسجيل (%3$s)</string>
+    <string name="parent_voice_delete_btn">حذف التسجيلات</string>
+    <string name="parent_voice_deleted_done">تم حذف التسجيلات الصوتية للطفل المحدد فقط.</string>
+
+    <string name="parent_backup_title">إنشاء نسخة احتياطية مشفّرة (.huroofi)</string>
+    <string name="parent_backup_scope_all">كل ملفات الأطفال</string>
+    <string name="parent_backup_scope_single">طفل واحد محدد</string>
+    <string name="parent_backup_included">يشمل: الملفات، النجوم، إتقان الحروف والمهارات، الكتابة، القلعة، القصص (20)، الألعاب (12)، سجل الوقت، ولغة الأهل.</string>
+    <string name="parent_backup_excluded">مستبعد للأمان: الرمز السري للأهل (PIN)، محاولات القفل، التسجيلات الصوتية، والملفات المؤقتة.</string>
+    <string name="parent_backup_password_warning">تنبيه مهم: التشفير محلي تماماً ولا يمكن استرجاع النسخة بدون كلمة المرور هذه.</string>
+    <string name="parent_backup_password_label">كلمة مرور النسخة الاحتياطية (6 أحرف فأكثر)</string>
+    <string name="parent_backup_confirm_label">تأكيد كلمة المرور</string>
+    <string name="parent_backup_export_btn">تصدير نسخة احتياطية مشفّرة</string>
+    <string name="parent_backup_err_short_pw">يرجى إدخال كلمة مرور من 6 أحرف على الأقل.</string>
+    <string name="parent_backup_err_mismatch">كلمتا المرور غير متطابقتين.</string>
+    <string name="parent_backup_export_success">تم حفظ النسخة المشفّرة والتحقق منها بنجاح (%1$s • %2$d ملف طفل).</string>
+
+    <string name="parent_restore_title">استعادة نسخة احتياطية مشفّرة</string>
+    <string name="parent_restore_password_label">أدخل كلمة مرور فك التشفير</string>
+    <string name="parent_restore_pick_file_btn">اختيار ملف نسخة (.huroofi) وفحصه</string>
+    <string name="parent_restore_preview_header">معاينة النسخة: %1$s | %2$d ملف | %3$s</string>
+    <string name="parent_restore_preview_child">%1$s — المستوى %2$d | %3$d نجمة | %4$d حرف متقن | %5$d قصة</string>
+    <string name="parent_restore_mode_new">استعادة كملف طفل جديد (لا يمس الحالي)</string>
+    <string name="parent_restore_mode_replace_one">استبدال بيانات طفل واحد محدد</string>
+    <string name="parent_restore_mode_full">استعادة كاملة للتطبيق (مع التراجع التلقائي عند الفشل)</string>
+    <string name="parent_restore_source_child">ملف الطفل من النسخة الاحتياطية:</string>
+    <string name="parent_restore_target_child">الطفل المستهدف للاستبدال على الجهاز:</string>
+    <string name="parent_restore_apply_btn">تطبيق الاستعادة الآن</string>
+    <string name="parent_restore_confirm_title">تأكيد استعادة البيانات</string>
+    <string name="parent_restore_confirm_msg">سيتم فك التشفير والتحقق وتحديث البيانات المختارة مع حفظ نقطة تراجع محلية لحماية البيانات عند أي خطأ.</string>
+    <string name="parent_restore_success">تمت استعادة البيانات بنجاح والتحقق من سلامتها.</string>
+
+    <string name="parent_backup_err_wrong_pw">كلمة المرور غير صحيحة أو تم تعديل الملف أو تلفه.</string>
+    <string name="parent_backup_err_corrupt">الملف تالف أو حجمه غير صالح ولا يمكن قراءته.</string>
+    <string name="parent_backup_err_version">إصدار النسخة الاحتياطية غير مدعوم في هذا التطبيق.</string>
+    <string name="parent_backup_err_integrity">فشل التحقق من بنية البيانات وترابطها، ولم يتم تطبيق أي تعديل.</string>
+    <string name="parent_backup_err_rollback">تعذر إكمال الاستعادة، وتم التراجع الكامل لاسترجاع بياناتك الأصلية كما كانت.</string>
+
+    <string name="parent_delete_reset_title">حذف بيانات طفل أو إعادة ضبط التطبيق</string>
+    <string name="parent_delete_child_btn">حذف بيانات الطفل المحدد نهائياً</string>
+    <string name="parent_delete_child_confirm_title">تأكيد حذف بيانات الطفل</string>
+    <string name="parent_delete_child_confirm_msg">سيتم حذف كافة بيانات وتقدم وتسجيلات «%1$s» نهائياً دون التأثير على أي طفل آخر.</string>
+    <string name="parent_delete_child_done">تم حذف بيانات الطفل المحدد وعزل ملفاته بنجاح.</string>
+    <string name="parent_factory_reset_btn">إعادة ضبط المصنع الكاملة</string>
+    <string name="parent_factory_reset_confirm_title">تأكيد مسح جميع البيانات</string>
+    <string name="parent_factory_reset_confirm_msg">سيتم مسح كافة ملفات الأطفال والتقدم والتسجيلات الصوتية والرمز السري وإرجاع التطبيق للبداية.</string>
+    <string name="parent_factory_reset_done">تمت إعادة ضبط التطبيق بالكامل بنجاح.</string>
+
+    <!-- Phase 09C: PDF Educational Report Screen & Renderer -->
+    <string name="parent_pdf_screen_title">تقرير التقدم التعليمي (PDF)</string>
+    <string name="parent_pdf_select_child">اختر الطفل للتقرير:</string>
+    <string name="parent_pdf_select_range">الفترة الزمنية للتقرير:</string>
+    <string name="parent_pdf_select_lang">لغة التقرير المُصدَّر (8 لغات):</string>
+    <string name="parent_pdf_generate_btn">إنشاء التقرير والمعاينة</string>
+    <string name="parent_pdf_preview_meta">عدد الصفحات: %1$d • الحجم: %2$s</string>
+    <string name="parent_pdf_page_label">صفحة %1$d</string>
+    <string name="parent_pdf_save_btn">حفظ ملف PDF</string>
+    <string name="parent_pdf_share_btn">مشاركة</string>
+    <string name="parent_pdf_saved_done">تم حفظ تقرير PDF في الموقع الذي اخترته.</string>
+    <string name="parent_pdf_share_notice">ملاحظة: يحتوي تقرير PDF على بيانات تعلم الطفل المختار؛ تأكد من رغبتك قبل مشاركته خارجياً.</string>
+    <string name="parent_pdf_error">تعذر إنشاء أو حفظ تقرير PDF.</string>
+
+    <string name="pdf_report_title">تقرير التقدم التعليمي — حروفي</string>
+    <string name="pdf_header_meta_format">الطفل: %1$s | المستوى: %2$d | النجوم: %3$d | الفترة: %4$s | التاريخ: %5$s</string>
+    <string name="pdf_kpi_mastery_format">الإتقان التعليمي العام: %1$d%%</string>
+    <string name="pdf_kpi_letters_format">الحروف المتقنة: %1$d / 28 | حروف قيد التعلم: %2$d</string>
+    <string name="pdf_kpi_attempts_format">إجمالي المحاولات: %1$d (مستقلة: %2$d | بمساعدة: %3$d)</string>
+    <string name="pdf_kpi_accuracy_format">الإجابات الصحيحة: %1$d | المحاولات الخاطئة: %2$d</string>
+    <string name="pdf_kpi_time_format">وقت التعلم — اليوم: %1$d د | 7 أيام: %2$d د | الكلي: %3$d د | أيام نشطة: %4$d</string>
+    <string name="pdf_handwriting_summary_format">الكتابة اليدوية — المحاولات: %1$d | النجاح الحر: %2$d/%3$d | المعدل: %4$d%%</string>
+    <string name="pdf_vocab_summary_format">المفردات: %1$d/%2$d | المقاطع: %3$d | الجمل: %4$d | مشاهد الفهم: %5$d</string>
+    <string name="pdf_stories_summary_format">القصص: %1$d/%2$d مكتملة (مستقلة: %3$d | استماع: %4$d) | أسئلة الفهم: %5$d/%6$d</string>
+    <string name="pdf_games_summary_format">الألعاب التعليمية: %1$d جلسة | %2$d/12 لعبة | نجوم الألعاب: %3$d | مقتنيات: %4$d</string>
+    <string name="pdf_activity_summary_format">فترة (%1$s): %2$d دقيقة نشطة | %3$d محاولة | متوسط اليوم النشط: %4$d دقيقة</string>
+    <string name="pdf_due_reviews_format">إجمالي العناصر المستحقة للمراجعة الخفيفة: %1$d</string>
+    <string name="pdf_no_recommendations">الأداء متوازن حالياً؛ لا توجد توصيات عاجلة للمراجعة.</string>
+    <string name="pdf_footer_offline_notice">تطبيق حروفي — أُنشئ التقرير محلياً دون إنترنت</string>
+    <string name="pdf_page_number_format">صفحة %1$d</string>
+
+    <string name="parent_section_overview">1. الملخص العام والمؤشرات</string>
+    <string name="parent_section_skills">2. المهارات التعليمية الـ13</string>
+    <string name="parent_section_letters_hw">3. الحروف الـ28 والكتابة اليدوية</string>
+    <string name="parent_hw_error_breakdown">توزيع ملاحظات الكتابة</string>
+    <string name="parent_section_vocab_reading">4. المفردات وقلعة القراءة (6 غرف)</string>
+    <string name="parent_section_stories_games">5. مكتبة القصص (20) والألعاب (12)</string>
+    <string name="parent_section_activity_time">6. سجل النشاط الفعلي والوقت</string>
+    <string name="parent_section_recommendations">7. التوصيات التكيفية والتنفيذية</string>
+
+    <!-- Phase 09C: Privacy Center -->
+    <string name="parent_privacy_title">مركز الخصوصية وأمان الطفل</string>
+    <string name="parent_privacy_offline_title">عمل محلي 100% دون إنترنت أو تتبع</string>
+    <string name="parent_privacy_offline_body">لا توجد إعلانات، ولا اشتراكات، ولا حسابات سحابية، ولا تتبع للطفل، ولا مشاركة للبيانات مع أي طرف ثالث. يتم تعطيل النسخ التلقائي للنظام (Auto Backup) حفاظاً على سرية البيانات.</string>
+    <string name="parent_privacy_mic_title">الميكروفون والتسجيل الصوتي المحلي</string>
+    <string name="parent_privacy_mic_body">يُطلب إذن الميكروفون فقط عند استخدام استوديو النطق وبعد موافقة الأهل الصريحة. تبقى التسجيلات على الجهاز وحده ولا تُرسل لأي خادم، كما لا تدخل في ملفات النسخ الاحتياطي.</string>
+    <string name="parent_privacy_mic_status">موافقة الأهل الحالية: %1$s • حجم التسجيلات المحفوظة: %2$s</string>
+    <string name="parent_privacy_status_enabled">مفعّلة</string>
+    <string name="parent_privacy_status_disabled">معطّلة</string>
+    <string name="parent_privacy_backup_title">النسخ الاحتياطي والاستعادة المشفّرة</string>
+    <string name="parent_privacy_backup_body">ملفات النسخ الاحتياطي (.huroofi) مشفّرة محلياً بكلمة مرور الأهل (PBKDF2 + AES-GCM)، ولا تشمل الرمز السري PIN أو تسجيلات الصوت، وتتوفر مع حماية تراجع كامل إذا تعذرت الاستعادة.</string>
+    <string name="parent_privacy_pdf_title">تقارير التقدم PDF والمشاركة</string>
+    <string name="parent_privacy_pdf_body">تُنشأ تقارير PDF محلياً وتُحذف ملفات المعاينة المؤقتة فور الخروج، بينما تخضع أي مشاركة خارجية لبوابة الأهل.</string>
+    <string name="parent_privacy_rights_title">التحكم الكامل في البيانات والحذف</string>
+    <string name="parent_privacy_rights_body">يمكن للأهل تصدير البيانات أو استعادتها أو حذف تسجيلات طفل معيّن أو حذف ملف طفل بالكامل أو مسح كل بيانات التطبيق في أي وقت.</string>
+
+    <!-- Phase 10A: Localized Child Profile Management & Attributes -->
+    <string name="parent_profile_mgmt_title">إدارة ملفات الأطفال</string>
+    <string name="parent_profile_add_cd">إضافة طفل</string>
+    <string name="parent_profile_privacy_banner">كل ملف معزول تماماً بنجومه وحروفه وألعابه وقصصه على هذا الجهاز — مجاناً ودون أي عدد محدود.</string>
+    <string name="parent_profile_add_btn">إضافة ملف طفل جديد</string>
+    <string name="parent_profile_active_badge">النشط</string>
+    <string name="parent_profile_meta_format">%1$s • %2$s • المستوى %3$d • %4$d نجمة</string>
+    <string name="parent_profile_enter_btn">دخول</string>
+    <string name="parent_profile_switch_btn">تبديل</string>
+    <string name="parent_profile_edit_cd">تعديل %1$s</string>
+    <string name="parent_profile_delete_cd">حذف %1$s</string>
+    <string name="parent_profile_delete_title">تأكيد حذف ملف الطفل</string>
+    <string name="parent_profile_delete_last_msg">سيتم مسح تقدم %1$s وتسجيلاته المحلية، وتهيئة ملف جديد فارغ.</string>
+    <string name="parent_profile_delete_multi_msg">هل أنت متأكد من حذف ملف «%1$s»؟ سيُحذف تقدم هذا الطفل فقط ولن يتأثر أي طفل آخر.</string>
+    <string name="parent_profile_delete_confirm_btn">نعم، احذف</string>
+    <string name="parent_profile_editor_create_title">إضافة طفل جديد</string>
+    <string name="parent_profile_editor_edit_title">تعديل ملف الطفل</string>
+    <string name="parent_profile_nickname_label">اسم أو لقب لطيف (اختياري)</string>
+    <string name="parent_profile_nickname_hint">مثال: سارة أو بطلي</string>
+    <string name="parent_profile_nickname_privacy">لا يُطلب اسم كامل أو تاريخ ميلاد أو صورة حقيقية حفاظاً على خصوصية الطفل.</string>
+    <string name="parent_profile_section_age">الفئة العمرية:</string>
+    <string name="parent_profile_section_companion">الشخصية المرافقة:</string>
+    <string name="parent_profile_section_color">لون الأفاتار:</string>
+    <string name="parent_profile_section_outfit">الملابس والشارة:</string>
+    <string name="parent_profile_section_start_level">مستوى البداية:</string>
+    <string name="parent_profile_create_btn">إنشاء الملف</string>
+    <string name="parent_profile_save_btn">حفظ التعديلات</string>
+
+    <string name="profile_age_3_4">٣ - ٤ سنوات</string>
+    <string name="profile_age_5_6">٥ - ٦ سنوات</string>
+    <string name="profile_age_7_plus">٧+ سنوات</string>
+    <string name="profile_companion_boy">زيد</string>
+    <string name="profile_companion_girl">سارة</string>
+    <string name="profile_companion_robot">روبو</string>
+    <string name="profile_color_sky">أزرق السماء</string>
+    <string name="profile_color_meadow">أخضر المروج</string>
+    <string name="profile_color_coral">وردي مشرق</string>
+    <string name="profile_color_gold">ذهبي الشمس</string>
+    <string name="profile_color_purple">بنفسجي ملكي</string>
+    <string name="profile_outfit_adventurer">زي المغامر</string>
+    <string name="profile_outfit_explorer">زي المستكشف</string>
+    <string name="profile_outfit_scholar">زي العالم الصغير</string>
+    <string name="profile_outfit_astronaut">زي رائد الفضاء</string>
+    <string name="profile_acc_classic">إطار بسيط</string>
+    <string name="profile_acc_crown">تاج النجوم</string>
+    <string name="profile_acc_glasses">نظارة الذكاء</string>
+    <string name="profile_acc_cape">شارة البطل</string>
+    <string name="profile_level_beginner_title">مبتدئ تماماً</string>
+    <string name="profile_level_beginner_sub">نبدأ معاً من الحرف الأول خطوة بخطوة</string>
+    <string name="profile_level_basic_title">يعرف بعض الحروف</string>
+    <string name="profile_level_basic_sub">نركز على الإتقان والحركات والتمييز</string>
+    <string name="profile_level_ready_title">مستعد للقراءة</string>
+    <string name="profile_level_ready_sub">ننطلق للكلمات والقلعة والقصص</string>
+</resources>

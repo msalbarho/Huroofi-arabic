@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Android auto-backup is disabled; defensive exclusions ensure PIN hashes, voice files, and local stores never leave device -->
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="file" path="datastore/" />
+    <exclude domain="file" path="parent_saved_voice/" />
+    <exclude domain="file" path="restore_journal/" />
+</full-backup-content>

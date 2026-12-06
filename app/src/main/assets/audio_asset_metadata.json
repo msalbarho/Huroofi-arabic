@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "clips": {
+    "sfx_click": {
+      "file_name": "sfx_click.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 75,
+      "file_size_bytes": 3622
+    },
+    "sfx_navigate": {
+      "file_name": "sfx_navigate.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 105,
+      "file_size_bytes": 3714
+    },
+    "sfx_star_earned": {
+      "file_name": "sfx_star_earned.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 300,
+      "file_size_bytes": 4291
+    },
+    "sfx_stage_complete": {
+      "file_name": "sfx_stage_complete.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 480,
+      "file_size_bytes": 4682
+    },
+    "sfx_correct": {
+      "file_name": "sfx_correct.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 270,
+      "file_size_bytes": 4137
+    },
+    "sfx_hint": {
+      "file_name": "sfx_hint.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 170,
+      "file_size_bytes": 3871
+    },
+    "sfx_jump": {
+      "file_name": "sfx_jump.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 180,
+      "file_size_bytes": 3797
+    },
+    "sfx_balloon_pop": {
+      "file_name": "sfx_balloon_pop.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 130,
+      "file_size_bytes": 3703
+    },
+    "sfx_car_engine": {
+      "file_name": "sfx_car_engine.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 210,
+      "file_size_bytes": 3821
+    },
+    "sfx_train_chug": {
+      "file_name": "sfx_train_chug.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 250,
+      "file_size_bytes": 3901
+    },
+    "sfx_celebration": {
+      "file_name": "sfx_celebration.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 500,
+      "file_size_bytes": 4880
+    },
+    "sfx_gentle_retry": {
+      "file_name": "sfx_gentle_retry.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 220,
+      "file_size_bytes": 3867
+    },
+    "sfx_card_flip": {
+      "file_name": "sfx_card_flip.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 110,
+      "file_size_bytes": 3689
+    },
+    "sfx_water_splash": {
+      "file_name": "sfx_water_splash.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 220,
+      "file_size_bytes": 4024
+    },
+    "sfx_wood_snap": {
+      "file_name": "sfx_wood_snap.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 130,
+      "file_size_bytes": 3737
+    },
+    "sfx_door_open": {
+      "file_name": "sfx_door_open.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 220,
+      "file_size_bytes": 3803
+    },
+    "sfx_animal_happy": {
+      "file_name": "sfx_animal_happy.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 280,
+      "file_size_bytes": 4128
+    },
+    "sfx_build_place": {
+      "file_name": "sfx_build_place.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 180,
+      "file_size_bytes": 3760
+    },
+    "sfx_tree_plant": {
+      "file_name": "sfx_tree_plant.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 180,
+      "file_size_bytes": 3791
+    },
+    "sfx_scoop_plop": {
+      "file_name": "sfx_scoop_plop.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 160,
+      "file_size_bytes": 3821
+    },
+    "sfx_topping_sparkle": {
+      "file_name": "sfx_topping_sparkle.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 170,
+      "file_size_bytes": 3984
+    },
+    "sfx_robot_part_snap": {
+      "file_name": "sfx_robot_part_snap.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 130,
+      "file_size_bytes": 3736
+    },
+    "sfx_robot_power_up": {
+      "file_name": "sfx_robot_power_up.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 360,
+      "file_size_bytes": 4180
+    },
+    "music_calm_ambient": {
+      "file_name": "music_calm_ambient.ogg",
+      "availability_status": "SYNTHESIZED_SFX",
+      "recording_source": "SYNTHESIZED_ORIGINAL_SFX",
+      "linguistic_review_status": "NOT_APPLICABLE_SFX",
+      "license": "Original procedural synthesis (CC0 / Huroofi)",
+      "duration_ms": 16000,
+      "file_size_bytes": 29725
+    }
+  }
+}

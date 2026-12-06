@@ -1,0 +1,404 @@
+<resources>
+    <string name="parent_dashboard_title">Parents Dashboard</string>
+    <string name="parent_back">Back</string>
+    <string name="parent_close">Close</string>
+    <string name="parent_save">Save</string>
+    <string name="parent_cancel">Cancel</string>
+    <string name="parent_edit">Edit</string>
+    <string name="parent_change">Change</string>
+    <string name="parent_set">Set</string>
+    <string name="parent_remove">Remove</string>
+    <string name="parent_unlimited">Unlimited</string>
+    <string name="parent_not_available">None yet</string>
+    <string name="parent_child_selector_label">Viewing child:</string>
+    <string name="parent_inspecting_note">Showing this child\'s analytics only without switching the active play profile</string>
+
+    <string name="parent_sec_overview">Overview</string>
+    <string name="parent_sec_skills">Skills (13)</string>
+    <string name="parent_sec_letters">Letters &amp; Writing</string>
+    <string name="parent_sec_reading">Vocab &amp; Castle</string>
+    <string name="parent_sec_stories_games">Stories &amp; Games</string>
+    <string name="parent_sec_activity_recs">Activity &amp; Advice</string>
+    <string name="parent_sec_time_audio">Time &amp; Audio</string>
+    <string name="parent_sec_settings">Settings &amp; Language</string>
+
+    <string name="parent_overview_no_data">This child has not started any learning activity yet (0 attempts).</string>
+    <string name="parent_overview_stats_line">Stars: %1$d | Coins: %2$d | Level: %3$d</string>
+    <string name="parent_overview_mastered_letters">Mastered Letters (≥ 80%%)</string>
+    <string name="parent_overview_overall_mastery">Overall Mastery</string>
+    <string name="parent_overview_active_today">Today</string>
+    <string name="parent_overview_active_7d">7 Days</string>
+    <string name="parent_overview_active_30d">30 Days</string>
+    <string name="parent_overview_active_days">Active Days</string>
+    <string name="parent_overview_attempts_breakdown">Independent: %1$d | Assisted: %2$d | Correct: %3$d / %4$d</string>
+    <string name="parent_overview_last_practiced">Last practiced: %1$s</string>
+    <string name="parent_overview_challenges_done">Completed challenges: %1$d</string>
+
+    <string name="skill_visual_recognition">Visual Recognition</string>
+    <string name="skill_phonetic_recognition">Phonetic Recognition</string>
+    <string name="skill_writing">Letter Writing</string>
+    <string name="skill_similar_letters">Similar Letters Discrimination</string>
+    <string name="skill_letter_forms">Letter Positional Forms</string>
+    <string name="skill_harakat">Harakat &amp; Diacritics</string>
+    <string name="skill_madd">Long Vowels (Madd)</string>
+    <string name="skill_syllables">Syllable Reading</string>
+    <string name="skill_word_knowledge">Word Knowledge</string>
+    <string name="skill_word_comprehension">Word Comprehension</string>
+    <string name="skill_sentence_reading">Sentence Reading</string>
+    <string name="skill_reading_comprehension">Reading Comprehension</string>
+    <string name="skill_listening_comprehension">Listening Comprehension</string>
+
+    <string name="status_not_started">Not Started</string>
+    <string name="status_insufficient_data">Insufficient Data</string>
+    <string name="status_learning">Learning</string>
+    <string name="status_needs_review">Needs Review</string>
+    <string name="status_mastered">Mastered</string>
+    <string name="parent_skill_metrics_row">Attempts: %1$d (Indep: %2$d | Assisted: %3$d) • Accuracy: %4$d%%</string>
+    <string name="parent_skill_review_targets">Items due for review: %1$d</string>
+
+    <string name="parent_letters_map_title">Interactive 28-Letter Map</string>
+    <string name="parent_letters_map_hint">Tap any Arabic letter to inspect its progress and writing notes</string>
+    <string name="parent_letter_detail_title">Letter %1$s (%2$s)</string>
+    <string name="parent_letter_detail_scores">Mastery: %1$d%% | Visual: %2$d | Sound: %3$d | Writing: %4$d%%</string>
+    <string name="parent_letter_detail_attempts">Attempts: %1$d (Indep: %2$d) | Confusions: %3$d</string>
+    <string name="parent_letter_forms_practiced">Forms practiced: %1$s</string>
+    <string name="parent_hw_title">Handwriting Analysis</string>
+    <string name="parent_hw_summary">Total attempts: %1$d | Free writing: %2$d/%3$d | Avg score: %4$d%%</string>
+    <string name="parent_hw_no_attempts">No handwriting attempts recorded for this child yet.</string>
+    <string name="parent_hw_err_direction">Stroke direction</string>
+    <string name="parent_hw_err_order">Stroke order</string>
+    <string name="parent_hw_err_parts">Incomplete parts</string>
+    <string name="parent_hw_err_dots">Dot count &amp; placement</string>
+    <string name="parent_hw_err_deviation">Path deviation</string>
+    <string name="parent_hw_letters_focus">Letters needing practice: %1$s</string>
+
+    <string name="parent_vocab_title">Vocabulary &amp; Reading Castle (6 Rooms)</string>
+    <string name="parent_vocab_counts">Mastered words: %1$d / %2$d | Categories: %3$d / %4$d | Review: %5$d</string>
+    <string name="parent_reading_outputs">Syllables: %1$d | Sentences: %2$d | Comprehension: %3$d</string>
+    <string name="parent_room_recommended_badge">Recommended Next</string>
+    <string name="parent_room_stats">Progress: %1$d%% (%2$d/%3$d) • Errors: %4$d • Hints: %5$d</string>
+    <string name="room_harakat">Harakat Room</string>
+    <string name="room_madd">Madd Room</string>
+    <string name="room_syllables">Syllables Blending Room</string>
+    <string name="room_words">Words Building Room</string>
+    <string name="room_sentences">Sentences Room</string>
+    <string name="room_comprehension">Reading Comprehension Room</string>
+
+    <string name="parent_stories_title">Interactive Story Library (20 Stories)</string>
+    <string name="parent_stories_summary">Completed: %1$d/20 | Independent: %2$d | Listening only: %3$d | Guided: %4$d</string>
+    <string name="parent_stories_comprehension">Comprehension correct: %1$d / %2$d | Word hints: %3$d | Badges: %4$d</string>
+    <string name="parent_story_mode_read_to_me">Listening (Read to Me)</string>
+    <string name="parent_story_mode_read_with_me">Guided (Read with Me)</string>
+    <string name="parent_story_mode_read_myself">Independent Reading</string>
+    <string name="parent_games_title">Educational Games (12 Games)</string>
+    <string name="parent_games_summary">Sessions: %1$d | Games played: %2$d/12 | Game stars: %3$d</string>
+    <string name="parent_games_collectibles_note">In-game collectibles and decor (%1$d items) are kept separate from academic mastery</string>
+    <string name="parent_game_row_stats">Sessions: %1$d | Best score: %2$d | Challenges: %3$d/%4$d</string>
+
+    <string name="game_car_racing">Letter Car Racing</string>
+    <string name="game_balloon_pop">Letter Balloon Pop</string>
+    <string name="game_word_train">Word Builder Train</string>
+    <string name="game_letter_adventure">Letter Adventure</string>
+    <string name="game_little_supermarket">Little Supermarket</string>
+    <string name="game_space_adventure">Space Adventure</string>
+    <string name="game_animal_rescue">Animal Rescue</string>
+    <string name="game_magic_memory">Magic Memory</string>
+    <string name="game_letter_fishing">Letter Fishing</string>
+    <string name="game_city_builder">City Builder</string>
+    <string name="game_ice_cream_shop">Ice Cream Shop</string>
+    <string name="game_robot_lab">Robot Laboratory</string>
+
+    <string name="parent_activity_title">Real Learning Time &amp; Charts</string>
+    <string name="parent_range_today">Today</string>
+    <string name="parent_range_7d">7 Days</string>
+    <string name="parent_range_30d">30 Days</string>
+    <string name="parent_range_all">All Time</string>
+    <string name="parent_chart_total_summary">Active time: %1$d min | Attempts: %2$d | Avg active day: %3$d min</string>
+    <string name="parent_chart_no_activity">No active learning time recorded in this range yet.</string>
+
+    <string name="parent_recs_title">Personalized Learning Recommendations</string>
+    <string name="rec_start_first_letters_title">Start with Letter Alif (أ)</string>
+    <string name="rec_start_first_letters_body">A gentle start with listening, speaking, and guided tracing builds early confidence.</string>
+    <string name="rec_review_due_letters_title">Quick Review for Tricky Letters</string>
+    <string name="rec_review_due_letters_body">Letters (%1$s) need a short visual and phonetic review session.</string>
+    <string name="rec_hw_dots_title">Focus on Dot Placement for (%1$s)</string>
+    <string name="rec_hw_dots_body">Recorded %2$s dot placement slips; practicing full tracing then partial assistance helps.</string>
+    <string name="rec_hw_direction_title">Reinforce Stroke Direction for (%1$s)</string>
+    <string name="rec_hw_direction_body">Observed %2$s strokes going opposite the guide arrow; replay Watch &amp; Learn first.</string>
+    <string name="rec_confused_pair_title">Phonetic Contrast (%1$s)</string>
+    <string name="rec_confused_pair_body">Repeated confusion noticed between this pair; try a focused phonetic exercise.</string>
+    <string name="rec_weak_skill_title">Boost %1$s</string>
+    <string name="rec_weak_skill_body">Current mastery is %2$s%%; a calm, untimed practice round will strengthen it.</string>
+    <string name="rec_next_room_title">Next Step in Reading Castle: %1$s</string>
+    <string name="rec_next_room_body">Current room progress is %2$s%%; well matched to mastered letters.</string>
+    <string name="rec_try_guided_story_title">Read a Level-Matched Story</string>
+    <string name="rec_try_guided_story_body">Completed %1$s of %2$s stories; Read with Me mode encourages comprehension.</string>
+    <string name="rec_keep_momentum_title">Great Learning Momentum!</string>
+    <string name="rec_keep_momentum_body">%1$s letters mastered; adaptive games help keep skills fresh and fun.</string>
+    <string name="rec_action_open_letter">Open Letter</string>
+    <string name="rec_action_practice_writing">Practice Writing</string>
+    <string name="rec_action_practice_phonetics">Phonetic Practice</string>
+    <string name="rec_action_open_reading_room">Open Room</string>
+    <string name="rec_action_open_stories">Open Stories</string>
+    <string name="rec_action_open_games">Open Games</string>
+
+    <string name="parent_screentime_title">Screen Time &amp; Break Management</string>
+    <string name="parent_screentime_enable">Enable optional time limits</string>
+    <string name="parent_screentime_enable_desc">Disabled by default. When enabled, shows a gentle break screen only after the active challenge finishes.</string>
+    <string name="parent_screentime_session_label">Suggested session length:</string>
+    <string name="parent_screentime_daily_label">Daily limit:</string>
+    <string name="parent_screentime_break_switch">Show calm break reminder screen</string>
+    <string name="parent_screentime_today_usage">Active learning today: %1$d min</string>
+    <string name="parent_screentime_extend_today">Extend today (+15 min)</string>
+
+    <string name="parent_audio_status_title">Offline Audio Library &amp; TTS Status</string>
+    <string name="parent_audio_inventory">Bundled local clips: %1$d / %2$d</string>
+    <string name="parent_audio_speech_coverage">Bundled Arabic speech clips: %1$d / %2$d (%3$d%%)</string>
+    <string name="parent_audio_review_breakdown">Reviewed (%1$d) • Pending review (%2$d) • Original SFX/Music (%3$d)</string>
+    <string name="parent_audio_sources_breakdown">Sources: Google Cloud TTS (%1$d) • Human studio (%2$d) • Missing (%3$d)</string>
+    <string name="parent_audio_p0_storage_detail">Missing critical P0 speech: %1$d • Bundled size: %2$s</string>
+    <string name="parent_audio_mic_status_enabled">Local mic recording: Approved by parent</string>
+    <string name="parent_audio_mic_status_locked">Local mic recording: Locked (requires parent approval)</string>
+    <string name="parent_audio_missing_detail">Missing: critical (%1$d) • words (%2$d) • other (%3$d)</string>
+    <string name="parent_tts_status_label">Arabic Speech Engine (TTS):</string>
+    <string name="parent_tts_ready">Ready offline</string>
+    <string name="parent_tts_checking">Checking</string>
+    <string name="parent_tts_unavailable">Unavailable (visual prompts shown)</string>
+    <string name="parent_audio_instructional">Instructional speech &amp; prompts</string>
+    <string name="parent_audio_character">Robo &amp; companion voice</string>
+    <string name="parent_audio_sfx">Sound effects</string>
+    <string name="parent_audio_music">Calm background music</string>
+    <string name="parent_reduce_motion">Reduce motion &amp; visual animations</string>
+    <string name="parent_reduce_motion_desc">Pauses floating animations for a calmer visual experience.</string>
+    <string name="parent_mic_consent">Allow local voice comparison recording</string>
+    <string name="parent_mic_consent_desc">Recordings stay strictly on-device and auto-delete when leaving or switching profiles.</string>
+
+    <string name="parent_profiles_title">Child Profiles (%1$d)</string>
+    <string name="parent_manage_profiles">Manage Profiles</string>
+    <string name="parent_switch_profile">Switch Child</string>
+    <string name="parent_language_title">Parents Dashboard Language</string>
+    <string name="parent_language_subtitle">Changes the Parents area only. All child screens stay in Arabic.</string>
+    <string name="parent_language_choose_btn">Choose Language (%1$s)</string>
+    <string name="parent_language_picker_title">Choose Parents Area Language</string>
+    <string name="parent_language_picker_desc">Saved locally and applied immediately to Parents screens only.</string>
+    <string name="parent_language_active_badge">Active</string>
+    <string name="parent_pin_enabled">Parent PIN: Enabled</string>
+    <string name="parent_pin_optional">Parent PIN (Optional)</string>
+    <string name="parent_pin_security_note">Stored locally using salted PBKDF2 hashing with brute-force cooldown protection.</string>
+    <string name="parent_pin_dialog_create">Create Parent PIN</string>
+    <string name="parent_pin_dialog_change">Change Parent PIN</string>
+    <string name="parent_pin_dialog_prompt">Enter 4 to 6 digits (stored locally encrypted only):</string>
+    <string name="parent_pin_dialog_label">PIN (4–6 digits)</string>
+    <string name="parent_pin_dialog_error">Please enter 4 to 6 valid digits</string>
+    <string name="parent_pin_save">Save PIN</string>
+
+    <string name="gate_title">Parents Gate</string>
+    <string name="gate_prompt_pin">Enter your 4–6 digit Parent PIN to continue:</string>
+    <string name="gate_prompt_math">To protect child settings, solve this challenge and press OK:</string>
+    <string name="gate_error_pin">Incorrect PIN. Attempts remaining: %1$d</string>
+    <string name="gate_error_math">Incorrect answer, question refreshed</string>
+    <string name="gate_locked_out">Too many attempts. Please wait %1$d seconds.</string>
+
+    <string name="break_title">Time for a Gentle Break!</string>
+    <string name="break_message">Wonderful learning today! Let\'s rest our eyes and stretch for a bit before coming back.</string>
+    <string name="break_close_button">Take a Break</string>
+    <string name="break_extend_button">Extend Time (Parent Approval)</string>
+
+    <plurals name="parent_minutes_count">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="parent_days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+
+    <!-- Phase 09C: Audio Volumes, Comfort Controls & Parent Accessibility -->
+    <string name="parent_audio_vol_instructional">Instructional &amp; phonics volume: %1$d%%</string>
+    <string name="parent_audio_vol_character">Companion voice volume: %1$d%%</string>
+    <string name="parent_audio_vol_sfx">Sound effects volume: %1$d%%</string>
+    <string name="parent_audio_vol_music">Background music volume: %1$d%%</string>
+    <string name="parent_gentle_sound_mode">Gentle Sound Mode</string>
+    <string name="parent_gentle_sound_mode_desc">Lowers maximum volume ceilings and softens audio attacks for sensitive ears.</string>
+    <string name="parent_reduce_visual_effects">Reduce Visual Effects &amp; Glow</string>
+    <string name="parent_reduce_visual_effects_desc">Reduces confetti particles and glowing halos while keeping Arabic letters crystal clear.</string>
+    <string name="parent_text_scale_title">Parents Dashboard Text Size Only</string>
+    <string name="parent_text_scale_desc">Scales text inside Parent screens without altering the child\'s Arabic learning views.</string>
+    <string name="parent_text_scale_normal" formatted="false">Normal (100%)</string>
+    <string name="parent_text_scale_large" formatted="false">Large (115%)</string>
+    <string name="parent_text_scale_xlarge" formatted="false">Extra Large (130%)</string>
+
+    <!-- Phase 09C: Parents Corner Data, PDF & Privacy Hub -->
+    <string name="parent_data_privacy_hub_title">Backup, Reports &amp; Privacy</string>
+    <string name="parent_open_data_center_btn">Data &amp; Backup Center</string>
+    <string name="parent_open_pdf_export_btn">Export PDF Report</string>
+    <string name="parent_open_privacy_center_btn">Privacy Center</string>
+
+    <!-- Phase 09C: Data Management, Storage, Backup & Restore -->
+    <string name="parent_data_center_title">Data Management &amp; Backup</string>
+    <string name="parent_storage_title">On-Device Local Storage Usage</string>
+    <string name="parent_storage_db_label">Learning progress database: %1$s</string>
+    <string name="parent_storage_prefs_label">Child preferences, stories &amp; games: %1$s</string>
+    <string name="parent_storage_voice_label">Saved local voice recordings: %1$s</string>
+    <string name="parent_storage_temp_label">Temporary files &amp; PDF previews: %1$s</string>
+    <string name="parent_clean_temp_btn">Clean Temporary &amp; Cache Files Only</string>
+    <string name="parent_clean_temp_done">Temporary files cleaned safely (%1$s freed) without touching child progress.</string>
+    <string name="parent_voice_per_child_title">Saved Voice Recordings Per Child</string>
+    <string name="parent_voice_child_row">%1$s: %2$d clips (%3$s)</string>
+    <string name="parent_voice_delete_btn">Delete Voice Clips</string>
+    <string name="parent_voice_deleted_done">Saved voice recordings deleted for the selected child only.</string>
+
+    <string name="parent_backup_title">Create Encrypted Backup (.huroofi)</string>
+    <string name="parent_backup_scope_all">All Child Profiles</string>
+    <string name="parent_backup_scope_single">Single Selected Child</string>
+    <string name="parent_backup_included">Included: Profiles, stars, 28 letters, 13 skills, handwriting, Reading Castle, 20 stories, 12 games, activity time, and parent language.</string>
+    <string name="parent_backup_excluded">Excluded for security: Parent PIN, lockout counters, local voice recordings, and temporary cache files.</string>
+    <string name="parent_backup_password_warning">Important: Encryption is 100% local and this backup cannot be recovered if you lose the password.</string>
+    <string name="parent_backup_password_label">Backup password (6+ characters)</string>
+    <string name="parent_backup_confirm_label">Confirm backup password</string>
+    <string name="parent_backup_export_btn">Export Encrypted Backup</string>
+    <string name="parent_backup_err_short_pw">Please enter a password of at least 6 characters.</string>
+    <string name="parent_backup_err_mismatch">Passwords do not match.</string>
+    <string name="parent_backup_export_success">Encrypted backup saved and verified (%1$s • %2$d profile(s)).</string>
+
+    <string name="parent_restore_title">Restore Encrypted Backup</string>
+    <string name="parent_restore_password_label">Enter decryption password</string>
+    <string name="parent_restore_pick_file_btn">Choose &amp; Inspect (.huroofi) Backup</string>
+    <string name="parent_restore_preview_header">Backup Preview: %1$s | %2$d profiles | %3$s</string>
+    <string name="parent_restore_preview_child">%1$s — Level %2$d | %3$d Stars | %4$d Mastered Letters | %5$d Stories</string>
+    <string name="parent_restore_mode_new">Restore as New Child Profile (keeps current data)</string>
+    <string name="parent_restore_mode_replace_one">Replace One Selected Child Profile</string>
+    <string name="parent_restore_mode_full">Full App Restore (with automatic rollback on failure)</string>
+    <string name="parent_restore_source_child">Child in backup file:</string>
+    <string name="parent_restore_target_child">Target child on this device:</string>
+    <string name="parent_restore_apply_btn">Apply Restore Now</string>
+    <string name="parent_restore_confirm_title">Confirm Data Restore</string>
+    <string name="parent_restore_confirm_msg">The backup will be decrypted and verified before applying, with an encrypted rollback journal protecting existing data.</string>
+    <string name="parent_restore_success">Backup restored and verified successfully.</string>
+
+    <string name="parent_backup_err_wrong_pw">Incorrect password or the backup file has been modified/corrupted.</string>
+    <string name="parent_backup_err_corrupt">Backup file is corrupted or invalid and cannot be read.</string>
+    <string name="parent_backup_err_version">This backup format version is not supported.</string>
+    <string name="parent_backup_err_integrity">Data integrity check failed; no changes were made.</string>
+    <string name="parent_backup_err_rollback">Restore could not finish; all original data was fully rolled back safely.</string>
+
+    <string name="parent_delete_reset_title">Delete Child Data or Factory Reset</string>
+    <string name="parent_delete_child_btn">Permanently Delete Selected Child Data</string>
+    <string name="parent_delete_child_confirm_title">Confirm Child Data Deletion</string>
+    <string name="parent_delete_child_confirm_msg">All progress, preferences, and voice clips for \"%1$s\" will be permanently deleted without affecting other children.</string>
+    <string name="parent_delete_child_done">Selected child profile data deleted cleanly in isolation.</string>
+    <string name="parent_factory_reset_btn">Full Factory Reset</string>
+    <string name="parent_factory_reset_confirm_title">Confirm Full App Reset</string>
+    <string name="parent_factory_reset_confirm_msg">All child profiles, learning progress, voice recordings, and Parent PIN will be permanently erased.</string>
+    <string name="parent_factory_reset_done">Full factory reset completed successfully.</string>
+
+    <!-- Phase 09C: PDF Educational Report Screen & Renderer -->
+    <string name="parent_pdf_screen_title">Educational Progress Report (PDF)</string>
+    <string name="parent_pdf_select_child">Select child for report:</string>
+    <string name="parent_pdf_select_range">Report time range:</string>
+    <string name="parent_pdf_select_lang">Exported PDF language (8 languages):</string>
+    <string name="parent_pdf_generate_btn">Generate &amp; Preview Report</string>
+    <string name="parent_pdf_preview_meta">Pages: %1$d • File size: %2$s</string>
+    <string name="parent_pdf_page_label">Page %1$d</string>
+    <string name="parent_pdf_save_btn">Save PDF File</string>
+    <string name="parent_pdf_share_btn">Share</string>
+    <string name="parent_pdf_saved_done">PDF report saved to your chosen location.</string>
+    <string name="parent_pdf_share_notice">Note: The PDF report contains learning data for the selected child; share only with trusted recipients.</string>
+    <string name="parent_pdf_error">Could not generate or save the PDF report.</string>
+
+    <string name="pdf_report_title">Educational Progress Report — Huroofi</string>
+    <string name="pdf_header_meta_format">Child: %1$s | Level: %2$d | Stars: %3$d | Range: %4$s | Date: %5$s</string>
+    <string name="pdf_kpi_mastery_format">Overall Educational Mastery: %1$d%%</string>
+    <string name="pdf_kpi_letters_format">Mastered Letters: %1$d / 28 | Letters in Progress: %2$d</string>
+    <string name="pdf_kpi_attempts_format">Total Attempts: %1$d (Independent: %2$d | Assisted: %3$d)</string>
+    <string name="pdf_kpi_accuracy_format">Correct Answers: %1$d | Wrong Attempts: %2$d</string>
+    <string name="pdf_kpi_time_format">Learning Time — Today: %1$d m | 7 Days: %2$d m | All Time: %3$d m | Active Days: %4$d</string>
+    <string name="pdf_handwriting_summary_format">Handwriting — Attempts: %1$d | Free-Writing Passed: %2$d/%3$d | Average: %4$d%%</string>
+    <string name="pdf_vocab_summary_format">Vocabulary: %1$d/%2$d | Syllables: %3$d | Sentences: %4$d | Comprehension: %5$d</string>
+    <string name="pdf_stories_summary_format">Stories: %1$d/%2$d Completed (Independent: %3$d | Listen: %4$d) | Questions: %5$d/%6$d</string>
+    <string name="pdf_games_summary_format">Educational Games: %1$d Sessions | %2$d/12 Games | Game Stars: %3$d | Collectibles: %4$d</string>
+    <string name="pdf_activity_summary_format">Range (%1$s): %2$d active min | %3$d attempts | Active day avg: %4$d min</string>
+    <string name="pdf_due_reviews_format">Total items due for gentle review: %1$d</string>
+    <string name="pdf_no_recommendations">Progress is well balanced; no urgent review recommendations right now.</string>
+    <string name="pdf_footer_offline_notice">Huroofi App — Generated 100% offline on device</string>
+    <string name="pdf_page_number_format">Page %1$d</string>
+
+    <string name="parent_section_overview">1. Overview &amp; Key Metrics</string>
+    <string name="parent_section_skills">2. The 13 Educational Skills</string>
+    <string name="parent_section_letters_hw">3. All 28 Letters &amp; Handwriting</string>
+    <string name="parent_hw_error_breakdown">Handwriting error breakdown</string>
+    <string name="parent_section_vocab_reading">4. Vocabulary &amp; Reading Castle (6 Rooms)</string>
+    <string name="parent_section_stories_games">5. Story Library (20) &amp; Games (12)</string>
+    <string name="parent_section_activity_time">6. Active Learning Time Log</string>
+    <string name="parent_section_recommendations">7. Adaptive Recommendations</string>
+
+    <!-- Phase 09C: Privacy Center -->
+    <string name="parent_privacy_title">Privacy &amp; Child Safety Center</string>
+    <string name="parent_privacy_offline_title">100% Offline, No Ads, No Tracking</string>
+    <string name="parent_privacy_offline_body">There are no ads, no subscriptions, no cloud accounts, no analytics trackers, and no third-party data sharing. Android Auto Backup is disabled to protect local privacy.</string>
+    <string name="parent_privacy_mic_title">Microphone &amp; Local Voice Practice</string>
+    <string name="parent_privacy_mic_body">Microphone permission is requested only inside Pronunciation Studio after explicit parent approval. Recordings stay strictly on-device and are excluded from backups.</string>
+    <string name="parent_privacy_mic_status">Parent consent: %1$s • Saved recordings size: %2$s</string>
+    <string name="parent_privacy_status_enabled">Enabled</string>
+    <string name="parent_privacy_status_disabled">Disabled</string>
+    <string name="parent_privacy_backup_title">Password-Encrypted Backups &amp; Rollback</string>
+    <string name="parent_privacy_backup_body">Backup files (.huroofi) are encrypted locally using your password (PBKDF2 + AES-GCM), exclude your Parent PIN and voice clips, and protect existing data with atomic rollback if a restore fails.</string>
+    <string name="parent_privacy_pdf_title">Offline PDF Reports &amp; Gated Sharing</string>
+    <string name="parent_privacy_pdf_body">PDF reports are rendered locally on-device. Preview cache files are cleaned upon exit, and external sharing requires passing the Parental Gate.</string>
+    <string name="parent_privacy_rights_title">Full Parental Control Over Data</string>
+    <string name="parent_privacy_rights_body">Parents can export, inspect, restore, clean temp cache, delete a single child\'s voice clips or profile, or perform a full factory reset at any time.</string>
+
+    <!-- Phase 10A: Localized Child Profile Management & Attributes -->
+    <string name="parent_profile_mgmt_title">Manage Child Profiles</string>
+    <string name="parent_profile_add_cd">Add child</string>
+    <string name="parent_profile_privacy_banner">Every profile is completely isolated on this device with its own stars, letters, games, and stories — free with no limit.</string>
+    <string name="parent_profile_add_btn">Add New Child Profile</string>
+    <string name="parent_profile_active_badge">Active</string>
+    <string name="parent_profile_meta_format">%1$s • %2$s • Level %3$d • %4$d stars</string>
+    <string name="parent_profile_enter_btn">Enter</string>
+    <string name="parent_profile_switch_btn">Switch</string>
+    <string name="parent_profile_edit_cd">Edit %1$s</string>
+    <string name="parent_profile_delete_cd">Delete %1$s</string>
+    <string name="parent_profile_delete_title">Confirm Profile Deletion</string>
+    <string name="parent_profile_delete_last_msg">%1$s\'s progress and local recordings will be erased, and a fresh empty profile will be created.</string>
+    <string name="parent_profile_delete_multi_msg">Are you sure you want to delete \"%1$s\"? Only this child\'s progress will be removed; other profiles are unaffected.</string>
+    <string name="parent_profile_delete_confirm_btn">Yes, Delete</string>
+    <string name="parent_profile_editor_create_title">Add New Child</string>
+    <string name="parent_profile_editor_edit_title">Edit Child Profile</string>
+    <string name="parent_profile_nickname_label">Name or Nickname (optional)</string>
+    <string name="parent_profile_nickname_hint">Example: Sarah or Hero</string>
+    <string name="parent_profile_nickname_privacy">No full name, birthdate, or real photo is ever required to protect your child\'s privacy.</string>
+    <string name="parent_profile_section_age">Age Group:</string>
+    <string name="parent_profile_section_companion">Learning Companion:</string>
+    <string name="parent_profile_section_color">Avatar Color:</string>
+    <string name="parent_profile_section_outfit">Outfit &amp; Badge:</string>
+    <string name="parent_profile_section_start_level">Starting Level:</string>
+    <string name="parent_profile_create_btn">Create Profile</string>
+    <string name="parent_profile_save_btn">Save Changes</string>
+
+    <string name="profile_age_3_4">3–4 years</string>
+    <string name="profile_age_5_6">5–6 years</string>
+    <string name="profile_age_7_plus">7+ years</string>
+    <string name="profile_companion_boy">Zaid</string>
+    <string name="profile_companion_girl">Sarah</string>
+    <string name="profile_companion_robot">Robo</string>
+    <string name="profile_color_sky">Sky Blue</string>
+    <string name="profile_color_meadow">Meadow Green</string>
+    <string name="profile_color_coral">Bright Pink</string>
+    <string name="profile_color_gold">Sun Gold</string>
+    <string name="profile_color_purple">Royal Purple</string>
+    <string name="profile_outfit_adventurer">Adventurer Outfit</string>
+    <string name="profile_outfit_explorer">Explorer Outfit</string>
+    <string name="profile_outfit_scholar">Young Scholar</string>
+    <string name="profile_outfit_astronaut">Astronaut Suit</string>
+    <string name="profile_acc_classic">Classic Frame</string>
+    <string name="profile_acc_crown">Star Crown</string>
+    <string name="profile_acc_glasses">Smart Glasses</string>
+    <string name="profile_acc_cape">Hero Badge</string>
+    <string name="profile_level_beginner_title">Complete Beginner</string>
+    <string name="profile_level_beginner_sub">Start together from the first letter step by step</string>
+    <string name="profile_level_basic_title">Knows Some Letters</string>
+    <string name="profile_level_basic_sub">Focus on mastery, harakat, and letter discrimination</string>
+    <string name="profile_level_ready_title">Ready to Read</string>
+    <string name="profile_level_ready_sub">Dive into words, Reading Castle, and stories</string>
+</resources>

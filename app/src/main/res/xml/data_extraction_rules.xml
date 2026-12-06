@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Child learning data, Parent PIN security, and voice recordings are strictly excluded from unencrypted cloud backups -->
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="datastore/" />
+        <exclude domain="file" path="parent_saved_voice/" />
+        <exclude domain="file" path="restore_journal/" />
+    </cloud-backup>
+    <device-transfer>
+        <!-- Exclude sensitive PIN security, voice recordings, and staging files from automatic device transfer; use encrypted .huroofi backups instead -->
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="datastore/" />
+        <exclude domain="file" path="parent_saved_voice/" />
+        <exclude domain="file" path="restore_journal/" />
+    </device-transfer>
+</data-extraction-rules>
