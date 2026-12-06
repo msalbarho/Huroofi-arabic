@@ -103,10 +103,14 @@ import com.example.ui.components.IceCreamPreviewCanvas
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
@@ -478,12 +482,15 @@ fun IceCreamShopGameScreen(
                 // Shopfront & Customer Order Bubble
                 Surface(
                     shape = RoundedCornerShape(26.dp),
-                    color = CardWhite,
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(2.5.dp, Color(activeTheme.awningHex)),
+                    color = CreamCardTop,
+                    shadowElevation = 7.dp,
+                    border = BorderStroke(3.dp, GoldBevelMid),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        modifier = Modifier.background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom))),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         IceCreamParlorStageCanvas(
                             theme = activeTheme,
                             customerId = customerId,
@@ -548,16 +555,25 @@ fun IceCreamShopGameScreen(
                                 val isHighlighted = session.currentChallengeHintLevel > 0 && opt.isCorrect
                                 Surface(
                                     shape = RoundedCornerShape(22.dp),
-                                    color = if (isHighlighted) ButtonGoldTop.copy(alpha = 0.25f) else CardWhite,
-                                    shadowElevation = 5.dp,
-                                    border = BorderStroke(2.dp, if (isHighlighted) ButtonGoldTop else SkyBlue),
+                                    color = if (isHighlighted) ButtonGoldTop.copy(alpha = 0.28f) else CreamCardTop,
+                                    shadowElevation = 6.dp,
+                                    border = BorderStroke(2.5.dp, if (isHighlighted) GoldBevelDark else GoldBevelMid),
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(110.dp)
                                         .clickable(enabled = !roundResolved) { handleOptionTap(opt) }
                                         .testTag("ice_opt_$idx")
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .then(
+                                                if (!isHighlighted) {
+                                                    Modifier.background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                                } else Modifier
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
                                         Text(
                                             text = opt.displayText,
                                             fontSize = 34.sp,
@@ -573,12 +589,15 @@ fun IceCreamShopGameScreen(
                     GameChallengeKind.ICE_CREAM_ORDER_STEPS -> {
                         Surface(
                             shape = RoundedCornerShape(22.dp),
-                            color = CardWhite,
-                            border = BorderStroke(2.dp, SkyBlueLight),
+                            color = CreamCardTop,
+                            shadowElevation = 7.dp,
+                            border = BorderStroke(2.5.dp, GoldBevelMid),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(12.dp),
+                                modifier = Modifier
+                                    .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                    .padding(12.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
@@ -622,15 +641,25 @@ fun IceCreamShopGameScreen(
                                         val isUsed = opt.id in usedOptionIds
                                         Surface(
                                             shape = RoundedCornerShape(16.dp),
-                                            color = if (isUsed) MintLight else CardWhite,
-                                            border = BorderStroke(2.dp, if (isUsed) FreshGreen else DeepPurple.copy(alpha = 0.35f)),
+                                            color = if (isUsed) MintLight else CreamCardTop,
+                                            shadowElevation = if (isUsed) 2.dp else 5.dp,
+                                            border = BorderStroke(2.dp, if (isUsed) FreshGreen else GoldBevelMid),
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .height(58.dp)
                                                 .clickable(enabled = !isUsed && !roundResolved) { handleOptionTap(opt) }
                                                 .testTag("ice_opt_$idx")
                                         ) {
-                                            Box(contentAlignment = Alignment.Center) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .then(
+                                                        if (!isUsed) {
+                                                            Modifier.background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                                        } else Modifier
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
                                                 Text(
                                                     text = opt.displayText,
                                                     fontSize = 13.sp,
@@ -650,13 +679,15 @@ fun IceCreamShopGameScreen(
                         // INTERACTIVE SCOOP & TOPPING COUNTER
                         Surface(
                             shape = RoundedCornerShape(24.dp),
-                            color = CardWhite.copy(alpha = 0.97f),
-                            shadowElevation = 6.dp,
-                            border = BorderStroke(2.dp, SkyBlueLight),
+                            color = CreamCardTop,
+                            shadowElevation = 7.dp,
+                            border = BorderStroke(2.5.dp, GoldBevelMid),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(14.dp),
+                                modifier = Modifier
+                                    .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                    .padding(14.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 // Live Ice Cream Preview + Quick Container Switch + Scoop Counter

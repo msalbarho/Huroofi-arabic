@@ -55,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -99,10 +100,15 @@ import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelLight
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
@@ -356,13 +362,15 @@ fun LittleSupermarketGameScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(6.dp, RoundedCornerShape(22.dp)),
+                    .shadow(7.dp, RoundedCornerShape(22.dp), ambientColor = GoldBevelDark.copy(alpha = 0.25f)),
                 shape = RoundedCornerShape(22.dp),
-                color = CardWhite,
-                border = BorderStroke(2.dp, WarmOrange.copy(alpha = 0.7f))
+                color = CreamCardTop,
+                border = BorderStroke(2.5.dp, GoldBevelMid)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier
+                        .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -507,20 +515,29 @@ fun LittleSupermarketGameScreen(
                         shape = RoundedCornerShape(22.dp),
                         color = when {
                             countInCart > 0 -> MintLight
-                            isHintHighlight -> ButtonGoldTop.copy(alpha = 0.25f)
-                            else -> CardWhite
+                            isHintHighlight -> ButtonGoldTop.copy(alpha = 0.28f)
+                            else -> CreamCardTop
                         },
                         border = BorderStroke(
-                            width = if (countInCart > 0 || isHintHighlight) 2.5.dp else 1.5.dp,
+                            width = if (countInCart > 0 || isHintHighlight) 2.5.dp else 2.dp,
                             color = when {
                                 countInCart > 0 -> FreshGreen
                                 isHintHighlight -> ButtonGoldTop
-                                else -> SkyBlueLight
+                                else -> GoldBevelMid
                             }
                         )
                     ) {
                         Column(
-                            modifier = Modifier.padding(8.dp),
+                            modifier = Modifier
+                                .background(
+                                    Brush.verticalGradient(
+                                        when {
+                                            countInCart > 0 -> listOf(MintLight, FreshGreen.copy(alpha = 0.14f))
+                                            else -> listOf(CreamCardTop, CreamCardBottom)
+                                        }
+                                    )
+                                )
+                                .padding(8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Box(

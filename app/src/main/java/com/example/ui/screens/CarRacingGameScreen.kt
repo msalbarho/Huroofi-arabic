@@ -102,10 +102,15 @@ import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelLight
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.MintLight
@@ -365,13 +370,15 @@ fun CarRacingGameScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
-                    .shadow(6.dp, RoundedCornerShape(22.dp)),
+                    .shadow(7.dp, RoundedCornerShape(22.dp), ambientColor = GoldBevelDark.copy(alpha = 0.25f)),
                 shape = RoundedCornerShape(22.dp),
-                color = CardWhite,
-                border = BorderStroke(2.dp, ButtonGoldTop.copy(alpha = 0.7f))
+                color = CreamCardTop,
+                border = BorderStroke(2.5.dp, GoldBevelMid)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -478,7 +485,7 @@ fun CarRacingGameScreen(
                     .weight(1f)
                     .shadow(10.dp, RoundedCornerShape(30.dp))
                     .clip(RoundedCornerShape(30.dp))
-                    .border(3.5.dp, CardWhite, RoundedCornerShape(30.dp)),
+                    .border(3.5.dp, GoldBevelMid, RoundedCornerShape(30.dp)),
                 shape = RoundedCornerShape(30.dp),
                 color = Color(0xFF1E293B)
             ) {
@@ -529,7 +536,7 @@ fun CarRacingGameScreen(
                     currentChallenge?.options?.take(3)?.forEachIndexed { laneIdx, option ->
                         val laneX = widthPx * racingLaneCenterXFraction(laneIdx, gateProgressY)
                         val isHintHighlight = session.currentChallengeHintLevel >= 2 && option.isCorrect
-                        val borderColor = if (isHintHighlight) FreshGreen else CardWhite
+                        val borderColor = if (isHintHighlight) FreshGreen else GoldBevelMid
 
                         Surface(
                             modifier = Modifier
@@ -547,10 +554,20 @@ fun CarRacingGameScreen(
                                 }
                                 .testTag("racing_gate_$laneIdx"),
                             shape = RoundedCornerShape(22.dp),
-                            color = if (isHintHighlight) MintLight else ButtonGoldTop,
+                            color = if (isHintHighlight) MintLight else CreamCardTop,
                             border = BorderStroke(if (isHintHighlight) 3.5.dp else 2.5.dp, borderColor)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            if (isHintHighlight) listOf(MintLight, FreshGreen.copy(alpha = 0.25f))
+                                            else listOf(CreamCardTop, CreamCardBottom)
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
                                 if (!option.illustrationKey.isNullOrBlank()) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         HuroofiCartoonIllustration(

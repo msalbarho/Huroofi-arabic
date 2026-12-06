@@ -36,7 +36,7 @@ import kotlin.math.sin
  */
 object VocabularyVectorArtwork {
 
-    val supportedVocabularyVectorKeys: Set<String> = setOf(
+    private val coreVocabularyVectorKeys: Set<String> = setOf(
         // Numbers 1..10 (1..4 in HuroofiCartoonArtwork too)
         "خَمْسَةٌ", "سِتَّةٌ", "سَبْعَةٌ", "ثَمَانِيَةٌ", "تِسْعَةٌ", "عَشَرَةٌ",
         // Colors
@@ -66,8 +66,12 @@ object VocabularyVectorArtwork {
         "ذَيْلٌ", "رِيشَةٌ"
     )
 
+    val supportedVocabularyVectorKeys: Set<String> =
+        coreVocabularyVectorKeys + VocabularyVectorArtworkExtended.extendedKeys
+
     fun drawVocabularyVectorArt(scope: DrawScope, key: String): Boolean {
-        if (key !in supportedVocabularyVectorKeys) return false
+        if (VocabularyVectorArtworkExtended.drawExtendedVectorArt(scope, key)) return true
+        if (key !in coreVocabularyVectorKeys) return false
         with(scope) {
             when (key) {
                 // Numbers 5..10

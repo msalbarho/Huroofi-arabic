@@ -55,13 +55,17 @@ import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.GoldenYellow
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.SkyBlue
@@ -128,20 +132,20 @@ fun SplashScreen(
                     )
                 }
 
-                // 3D Sculpted Huroofi Logo Plaque
+                // 3D Sculpted Cream-Gold Huroofi Logo Plaque
                 Surface(
                     shape = RoundedCornerShape(36.dp),
-                    color = CardWhite,
+                    color = CreamCardTop,
                     modifier = Modifier
                         .shadow(14.dp, RoundedCornerShape(36.dp))
-                        .border(4.dp, ButtonGoldTop, RoundedCornerShape(36.dp))
-                        .border(2.dp, SkyBlueLight, RoundedCornerShape(36.dp))
+                        .border(4.dp, GoldBevelMid, RoundedCornerShape(36.dp))
+                        .border(2.dp, CardWhite, RoundedCornerShape(36.dp))
                 ) {
                     Column(
                         modifier = Modifier
                             .background(
                                 Brush.verticalGradient(
-                                    listOf(CardWhite, SkyBlueLight.copy(alpha = 0.20f))
+                                    listOf(CreamCardTop, CreamCardBottom)
                                 )
                             )
                             .padding(horizontal = 36.dp, vertical = 16.dp),
@@ -166,32 +170,22 @@ fun SplashScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Subtitle Ribbon
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = DeepPurple,
-                    shadowElevation = 6.dp,
-                    modifier = Modifier.border(2.dp, CardWhite.copy(alpha = 0.65f), RoundedCornerShape(22.dp))
-                ) {
-                    Text(
-                        text = "تَعَلَّمِ الْعَرَبِيَّةَ بِاللَّعِبِ وَالْمُغَامَرَةِ",
-                        color = CardWhite,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 16.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 9.dp)
-                    )
-                }
+                // Carved Wood Adventure Subtitle Plaque
+                HuroofiWoodHeaderBanner(
+                    title = "تَعَلَّمِ الْعَرَبِيَّةَ بِاللَّعِبِ وَالْمُغَامَرَةِ",
+                    fontSize = 15
+                )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
-                // Hero Companions Showcase
+                // Hero Companions Showcase (3:2 wide sunlit meadow trio card)
                 Surface(
                     modifier = Modifier
-                        .size(216.dp)
-                        .shadow(12.dp, RoundedCornerShape(32.dp))
+                        .fillMaxWidth(0.94f)
+                        .height(198.dp)
+                        .shadow(14.dp, RoundedCornerShape(32.dp))
                         .clip(RoundedCornerShape(32.dp))
-                        .border(4.dp, CardWhite, RoundedCornerShape(32.dp)),
+                        .border(4.dp, GoldBevelMid, RoundedCornerShape(32.dp)),
                     shape = RoundedCornerShape(32.dp),
                     color = CardWhite
                 ) {

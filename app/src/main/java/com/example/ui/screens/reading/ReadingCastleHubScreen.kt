@@ -58,6 +58,8 @@ import com.example.ui.components.Huroofi3DButton
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiStarCounter
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.components.ReadingCastleDoorIcon
 import com.example.ui.components.ReadingCastleHeroCanvas
@@ -66,10 +68,13 @@ import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.GoldenYellow
 import com.example.ui.theme.TextDark
 
@@ -125,34 +130,13 @@ fun ReadingCastleHubScreen(
                         testTag = "reading_castle_back"
                     )
 
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = CardWhite.copy(alpha = 0.96f),
-                        shadowElevation = 4.dp
-                    ) {
-                        Text(
-                            text = "قَلْعَةُ الْقِرَاءَةِ",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = DeepBlue,
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
-                        )
-                    }
+                    HuroofiWoodHeaderBanner(
+                        title = "قَلْعَةُ الْقِرَاءَةِ",
+                        leadingIcon = Icons.Default.AutoAwesome,
+                        fontSize = 16
+                    )
 
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = ButtonGoldTop,
-                        shadowElevation = 4.dp
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Star, contentDescription = null, tint = TextDark, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(text = "$stars", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = TextDark)
-                        }
-                    }
+                    HuroofiStarCounter(stars = stars)
                 }
 
                 // 2.5D Castle Hero Banner
@@ -160,9 +144,9 @@ fun ReadingCastleHubScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .shadow(10.dp, RoundedCornerShape(28.dp))
-                        .border(2.5.dp, CardWhite, RoundedCornerShape(28.dp)),
+                        .border(2.5.dp, GoldBevelMid, RoundedCornerShape(28.dp)),
                     shape = RoundedCornerShape(28.dp),
-                    color = CardWhite
+                    color = CreamCardTop
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         ReadingCastleHeroCanvas(
@@ -347,16 +331,16 @@ private fun CastleRoomCard(
             .clickable(role = Role.Button, onClick = onOpen)
             .testTag("reading_room_${room.id}"),
         shape = RoundedCornerShape(26.dp),
-        color = CardWhite,
+        color = CreamCardTop,
         border = BorderStroke(
             width = if (isRecommended) 3.dp else 2.dp,
-            color = if (isRecommended) GoldenYellow else accent.copy(alpha = 0.35f)
+            color = if (isRecommended) GoldBevelMid else accent.copy(alpha = 0.45f)
         )
     ) {
         Column(
             modifier = Modifier
                 .background(
-                    Brush.verticalGradient(listOf(CardWhite, accent.copy(alpha = 0.10f)))
+                    Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom, accent.copy(alpha = 0.12f)))
                 )
                 .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally

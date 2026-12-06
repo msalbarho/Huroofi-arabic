@@ -57,13 +57,16 @@ import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiSpeechBubble
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.audio.AudioCatalog
 import com.example.ui.components.MascotMood
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
 import com.example.ui.theme.SkyBlueLight
@@ -103,34 +106,12 @@ fun OnboardingScreen(
             ) {
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // Title Banner
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = CardWhite,
-                    modifier = Modifier
-                        .shadow(6.dp, RoundedCornerShape(24.dp))
-                        .border(2.dp, ButtonGoldTop, RoundedCornerShape(24.dp))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = ButtonGoldTop,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Text(
-                            text = "اخْتَرْ صَدِيقَكَ الْمُغَامِرَ!",
-                            fontSize = 21.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = DeepBlue,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
+                // Carved Wood Header Banner
+                HuroofiWoodHeaderBanner(
+                    title = "اخْتَرْ صَدِيقَكَ الْمُغَامِرَ!",
+                    leadingIcon = Icons.Default.AutoAwesome,
+                    fontSize = 18
+                )
 
                 Spacer(modifier = Modifier.height(18.dp))
 
@@ -148,7 +129,7 @@ fun OnboardingScreen(
                                 .clip(RoundedCornerShape(24.dp))
                                 .border(
                                     width = if (isSelected) 3.5.dp else 1.5.dp,
-                                    color = if (isSelected) ButtonGoldTop else CardWhite,
+                                    color = if (isSelected) GoldBevelMid else CardWhite,
                                     shape = RoundedCornerShape(24.dp)
                                 )
                                 .clickable {
@@ -157,8 +138,8 @@ fun OnboardingScreen(
                                 }
                                 .testTag("companion_${companion.name.lowercase()}"),
                             shape = RoundedCornerShape(24.dp),
-                            color = if (isSelected) CardWhite else CardWhite.copy(alpha = 0.88f),
-                            shadowElevation = if (isSelected) 8.dp else 3.dp
+                            color = if (isSelected) CreamCardTop else CardWhite.copy(alpha = 0.88f),
+                            shadowElevation = if (isSelected) 10.dp else 3.dp
                         ) {
                             Column(
                                 modifier = Modifier.padding(vertical = 14.dp, horizontal = 6.dp),

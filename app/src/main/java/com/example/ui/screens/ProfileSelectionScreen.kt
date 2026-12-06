@@ -60,6 +60,7 @@ import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.Huroofi3DButton
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.components.ParentalGateDialog
 import com.example.ui.theme.ButtonGoldTop
@@ -154,22 +155,10 @@ fun ProfileSelectionScreen(
                         Spacer(modifier = Modifier.size(48.dp))
                     }
 
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = CardWhite,
-                        modifier = Modifier
-                            .shadow(6.dp, RoundedCornerShape(24.dp))
-                            .border(2.dp, ButtonGoldTop, RoundedCornerShape(24.dp))
-                    ) {
-                        Text(
-                            text = "مَنْ سَيَتَعَلَّمُ الْيَوْمَ؟",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = DeepBlue,
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-                            textAlign = TextAlign.Center
-                        )
-                    }
+                    HuroofiWoodHeaderBanner(
+                        title = "مَنْ سَيَتَعَلَّمُ الْيَوْمَ؟",
+                        fontSize = 17
+                    )
 
                     CircularIconButton3D(
                         icon = Icons.Default.FamilyRestroom,

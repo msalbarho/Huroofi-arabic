@@ -100,10 +100,14 @@ import com.example.ui.components.MagicMemorySparklesCanvas
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.MintLight
@@ -464,13 +468,15 @@ fun MagicMemoryGameScreen(
             if (activeChallenge != null) {
                 Surface(
                     shape = RoundedCornerShape(22.dp),
-                    color = CardWhite.copy(alpha = 0.96f),
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(2.dp, ButtonGoldTop),
+                    color = CreamCardTop,
+                    shadowElevation = 7.dp,
+                    border = BorderStroke(2.5.dp, GoldBevelMid),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier
+                            .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                            .padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
@@ -497,15 +503,17 @@ fun MagicMemoryGameScreen(
                 if (awaitingLanguageVerification) {
                     Surface(
                         shape = RoundedCornerShape(26.dp),
-                        color = CardWhite,
+                        color = CreamCardTop,
                         shadowElevation = 8.dp,
-                        border = BorderStroke(3.dp, ButtonGoldTop),
+                        border = BorderStroke(3.dp, GoldBevelMid),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("memory_verification_card")
                     ) {
                         Column(
-                            modifier = Modifier.padding(18.dp),
+                            modifier = Modifier
+                                .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                .padding(18.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AmberDark, modifier = Modifier.size(34.dp))
@@ -532,9 +540,9 @@ fun MagicMemoryGameScreen(
                                 activeChallenge.verificationOptions.forEachIndexed { vIdx, opt ->
                                     Surface(
                                         shape = RoundedCornerShape(20.dp),
-                                        color = MintLight,
-                                        shadowElevation = 4.dp,
-                                        border = BorderStroke(2.dp, FreshGreen),
+                                        color = if (roundResolved) MintLight else CreamCardTop,
+                                        shadowElevation = 5.dp,
+                                        border = BorderStroke(2.5.dp, if (roundResolved) FreshGreen else GoldBevelMid),
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(78.dp)
@@ -543,7 +551,16 @@ fun MagicMemoryGameScreen(
                                             }
                                             .testTag("memory_verify_opt_$vIdx")
                                     ) {
-                                        Box(contentAlignment = Alignment.Center) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .then(
+                                                    if (!roundResolved) {
+                                                        Modifier.background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                                    } else Modifier
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
                                             Text(
                                                 text = opt.displayText,
                                                 fontSize = 30.sp,
@@ -719,8 +736,8 @@ private fun MagicMemoryFlipCard(
         } else {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = if (isMatched) MintLight else CardWhite,
-                border = BorderStroke(2.5.dp, if (isMatched) FreshGreen else ButtonGoldTop),
+                color = if (isMatched) MintLight else CreamCardTop,
+                border = BorderStroke(2.5.dp, if (isMatched) FreshGreen else GoldBevelMid),
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer { rotationY = 180f }
@@ -728,6 +745,11 @@ private fun MagicMemoryFlipCard(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .then(
+                            if (!isMatched) {
+                                Modifier.background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                            } else Modifier
+                        )
                         .padding(6.dp),
                     contentAlignment = Alignment.Center
                 ) {

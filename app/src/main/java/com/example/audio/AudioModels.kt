@@ -129,6 +129,26 @@ enum class AudioPlaybackTier(val code: String) {
     UNAVAILABLE("UNAVAILABLE")
 }
 
+enum class AudioApprovalTier(val code: String) {
+    OWNER_APPROVED_LISTENED("OWNER_APPROVED_LISTENED"),
+    OWNER_APPROVED_BULK("OWNER_APPROVED_BULK"),
+    SYNTHESIZED_SFX("SYNTHESIZED_SFX"),
+    UNAPPROVED_OR_MISSING("UNAPPROVED_OR_MISSING")
+}
+
+data class AudioUsagePolicyDecision(
+    val clipId: String?,
+    val canPlayAudio: Boolean,
+    val canUseInPractice: Boolean,
+    val canScoreStandardListening: Boolean,
+    val canScoreSensitivePhonetics: Boolean,
+    val canInferChildPronunciation: Boolean = false,
+    val isBundledValid: Boolean = false,
+    val hasUnresolvedReviewFlag: Boolean = false,
+    val approvalTier: AudioApprovalTier = AudioApprovalTier.UNAPPROVED_OR_MISSING,
+    val blockReason: String? = null
+)
+
 data class BundledAssetMetadataEntry(
     val fileName: String,
     val availabilityStatus: AudioAvailabilityStatus,
@@ -137,7 +157,11 @@ data class BundledAssetMetadataEntry(
     val license: String,
     val durationMs: Long,
     val fileSizeBytes: Long,
-    val voiceName: String = ""
+    val voiceName: String = "",
+    val ownerApproval: String = "",
+    val humanListened: Boolean = false,
+    val approvedForDevBuild: Boolean = false,
+    val futureReviewFlag: String = ""
 )
 
 data class AudioClipSpec(

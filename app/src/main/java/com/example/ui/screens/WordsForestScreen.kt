@@ -94,16 +94,21 @@ import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiStarCounter
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelLight
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlueLight
@@ -187,31 +192,11 @@ fun WordsForestScreen(
                     testTag = "words_back_button"
                 )
 
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = CardWhite,
-                    shadowElevation = 4.dp,
-                    border = BorderStroke(1.5.dp, MintLight)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Forest,
-                            contentDescription = null,
-                            tint = DarkGreen,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "غَابَةُ الْكَلِمَاتِ (${ArabicVocabularyCatalog.allWords.size})",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = DeepBlue
-                        )
-                    }
-                }
+                HuroofiWoodHeaderBanner(
+                    title = "غَابَةُ الْكَلِمَاتِ (${ArabicVocabularyCatalog.allWords.size})",
+                    leadingIcon = Icons.Default.Forest,
+                    fontSize = 14
+                )
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -563,9 +548,13 @@ fun WordItemCard(
         modifier = modifier
             .fillMaxWidth()
             .height(162.dp)
-            .shadow(6.dp, RoundedCornerShape(24.dp))
+            .shadow(7.dp, RoundedCornerShape(24.dp))
             .clip(RoundedCornerShape(24.dp))
-            .border(2.dp, CardWhite, RoundedCornerShape(24.dp))
+            .border(
+                width = 2.dp,
+                color = if (item.hasVerifiedVisualAsset) GoldBevelMid else SkyBlueLight,
+                shape = RoundedCornerShape(24.dp)
+            )
             .clickable {
                 if (!reduceMotion) {
                     coroutineScope.launch {
@@ -577,10 +566,14 @@ fun WordItemCard(
             }
             .testTag("word_card_${item.id}"),
         shape = RoundedCornerShape(24.dp),
-        color = CardWhite
+        color = CreamCardTop
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier
+                .background(
+                    Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom))
+                )
+                .padding(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {

@@ -70,16 +70,19 @@ import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiStarCounter
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.GoldenYellow
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.MintLight
@@ -183,31 +186,11 @@ fun HarakatScreen(
                     testTag = "harakat_back_button"
                 )
 
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = CardWhite,
-                    shadowElevation = 4.dp,
-                    border = BorderStroke(1.5.dp, SkyBlueLight)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = WarmOrange,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "وَادِي الْحَرَكَاتِ وَالتَّشْكِيلِ",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = DeepBlue
-                        )
-                    }
-                }
+                HuroofiWoodHeaderBanner(
+                    title = "وَادِي الْحَرَكَاتِ وَالتَّشْكِيلِ",
+                    leadingIcon = Icons.Default.AutoAwesome,
+                    fontSize = 14
+                )
 
                 HuroofiStarCounter(stars = stars)
             }
@@ -221,9 +204,9 @@ fun HarakatScreen(
                     .height(292.dp)
                     .shadow(10.dp, RoundedCornerShape(32.dp))
                     .clip(RoundedCornerShape(32.dp))
-                    .border(3.5.dp, CardWhite, RoundedCornerShape(32.dp)),
+                    .border(3.dp, GoldBevelMid, RoundedCornerShape(32.dp)),
                 shape = RoundedCornerShape(32.dp),
-                color = CardWhite
+                color = CreamCardTop
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     // Subtle Rainbow Bridge Arch Artwork behind showcase

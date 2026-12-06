@@ -78,6 +78,7 @@ import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiSpeechBubble
 import com.example.ui.components.HuroofiStarCounter
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
@@ -85,16 +86,24 @@ import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelLight
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
 import com.example.ui.theme.SkyBlueLight
 import com.example.ui.theme.TextDark
 import com.example.ui.theme.WarmOrange
+import com.example.ui.theme.WoodPlaqueBottom
+import com.example.ui.theme.WoodPlaqueRim
+import com.example.ui.theme.WoodPlaqueTop
 
 @Composable
 fun GamesHubScreen(
@@ -209,31 +218,14 @@ fun GamesHubScreen(
                     testTag = "games_hub_back"
                 )
 
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = CardWhite,
-                    shadowElevation = 4.dp,
-                    border = BorderStroke(1.5.dp, SkyBlueLight)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.SportsEsports,
-                            contentDescription = null,
-                            tint = DeepPurple,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "حَدِيقَةُ الْأَلْعَابِ التَّعْلِيمِيَّةِ",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = DeepBlue
-                        )
-                    }
-                }
+                HuroofiWoodHeaderBanner(
+                    title = "حَدِيقَةُ الْأَلْعَابِ التَّعْلِيمِيَّةِ",
+                    leadingIcon = Icons.Default.SportsEsports,
+                    fontSize = 13,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 6.dp)
+                )
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -297,16 +289,18 @@ fun GamesHubScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .shadow(6.dp, RoundedCornerShape(24.dp))
+                        .shadow(8.dp, RoundedCornerShape(24.dp), ambientColor = GoldBevelDark.copy(alpha = 0.25f))
                         .clip(RoundedCornerShape(24.dp))
                         .clickable { openForGame(recommendedGame.gameType) }
                         .testTag("recommended_game_card"),
                     shape = RoundedCornerShape(24.dp),
-                    color = MintLight,
-                    border = BorderStroke(2.5.dp, ButtonGoldTop)
+                    color = CreamCardTop,
+                    border = BorderStroke(2.5.dp, GoldBevelMid)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        modifier = Modifier
+                            .background(Brush.horizontalGradient(listOf(CreamCardTop, MintLight)))
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -579,18 +573,21 @@ fun GamesHubScreen(
 
 @Composable
 private fun GameHubCategoryHeader(title: String) {
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = CardWhite.copy(alpha = 0.88f),
-        border = BorderStroke(1.5.dp, SkyBlueLight),
-        modifier = Modifier.fillMaxWidth()
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(4.dp, shape)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(WoodPlaqueTop, WoodPlaqueBottom)))
+            .border(1.8.dp, WoodPlaqueRim, shape)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
         Text(
             text = title,
             fontSize = 13.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = DeepBlue,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+            color = CreamCardTop
         )
     }
 }
@@ -627,9 +624,9 @@ fun PlayableGameBannerCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(8.dp, RoundedCornerShape(28.dp))
+            .shadow(9.dp, RoundedCornerShape(28.dp), ambientColor = GoldBevelDark.copy(alpha = 0.25f))
             .clip(RoundedCornerShape(28.dp))
-            .border(2.5.dp, CardWhite, RoundedCornerShape(28.dp))
+            .border(2.5.dp, GoldBevelMid, RoundedCornerShape(28.dp))
             .clickable {
                 val now = SystemClock.elapsedRealtime()
                 if (now - lastClickAt >= 300L) {
@@ -639,7 +636,7 @@ fun PlayableGameBannerCard(
             }
             .testTag(testTag),
         shape = RoundedCornerShape(28.dp),
-        color = CardWhite
+        color = CreamCardTop
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             if (bannerDrawableRes != null) {
@@ -649,15 +646,18 @@ fun PlayableGameBannerCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .matchParentSize()
-                        .alpha(0.14f)
+                        .alpha(0.16f)
                 )
             }
 
             Row(
                 modifier = Modifier
                     .background(
-                        Brush.horizontalGradient(
-                            listOf(CardWhite.copy(alpha = 0.90f), badgeColor.copy(alpha = 0.10f))
+                        Brush.verticalGradient(
+                            listOf(
+                                CreamCardTop.copy(alpha = 0.92f),
+                                CreamCardBottom.copy(alpha = 0.88f)
+                            )
                         )
                     )
                     .padding(14.dp),

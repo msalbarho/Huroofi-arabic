@@ -105,10 +105,14 @@ import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.GoldenYellow
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.MintLight
@@ -513,13 +517,15 @@ fun WordTrainGameScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .shadow(6.dp, RoundedCornerShape(24.dp)),
+                        .shadow(7.dp, RoundedCornerShape(24.dp), ambientColor = GoldBevelDark.copy(alpha = 0.25f)),
                     shape = RoundedCornerShape(24.dp),
-                    color = CardWhite,
-                    border = BorderStroke(2.dp, Color(trainTheme.accentHex).copy(alpha = 0.55f))
+                    color = CreamCardTop,
+                    border = BorderStroke(2.5.dp, GoldBevelMid)
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier
+                            .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                            .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -594,9 +600,9 @@ fun WordTrainGameScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(220.dp)
-                    .shadow(8.dp, RoundedCornerShape(30.dp))
+                    .shadow(9.dp, RoundedCornerShape(30.dp))
                     .clip(RoundedCornerShape(30.dp))
-                    .border(3.dp, CardWhite, RoundedCornerShape(30.dp)),
+                    .border(3.5.dp, GoldBevelMid, RoundedCornerShape(30.dp)),
                 shape = RoundedCornerShape(30.dp),
                 color = MintLight.copy(alpha = 0.65f)
             ) {
@@ -866,8 +872,8 @@ fun WordTrainGameScreen(
                             }
                             .shadow(if (isBeingDragged) 12.dp else 6.dp, RoundedCornerShape(20.dp))
                             .clip(RoundedCornerShape(20.dp))
-                            .background(Brush.verticalGradient(listOf(CardWhite, SkyBlueLight)))
-                            .border(2.5.dp, Color(trainTheme.primaryHex), RoundedCornerShape(20.dp))
+                            .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                            .border(2.5.dp, GoldBevelMid, RoundedCornerShape(20.dp))
                             .pointerInput(token.id, availableTokens.size, isPaused, isWordCompleted) {
                                 if (!isPaused && !isWordCompleted && !session.isCompleted) {
                                     detectDragGestures(

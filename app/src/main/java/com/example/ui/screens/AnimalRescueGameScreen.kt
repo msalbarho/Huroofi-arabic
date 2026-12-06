@@ -121,10 +121,14 @@ import com.example.ui.components.RescueDoorCanvas
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
@@ -512,13 +516,15 @@ fun AnimalRescueGameScreen(
                 // Prompt Banner
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = CardWhite.copy(alpha = 0.96f),
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(2.dp, Color(selectedEnv.accentHex)),
+                    color = CreamCardTop,
+                    shadowElevation = 7.dp,
+                    border = BorderStroke(2.5.dp, GoldBevelMid),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier
+                            .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                            .padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
@@ -544,9 +550,9 @@ fun AnimalRescueGameScreen(
                 // Visual Rescue Stage Card
                 Surface(
                     shape = RoundedCornerShape(26.dp),
-                    color = CardWhite.copy(alpha = 0.94f),
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(2.dp, SkyBlueLight),
+                    color = CreamCardTop.copy(alpha = 0.96f),
+                    shadowElevation = 7.dp,
+                    border = BorderStroke(2.5.dp, GoldBevelMid),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -644,13 +650,15 @@ fun AnimalRescueGameScreen(
                     }
                     Surface(
                         shape = RoundedCornerShape(26.dp),
-                        color = CardWhite,
-                        shadowElevation = 6.dp,
-                        border = BorderStroke(2.5.dp, FreshGreen),
+                        color = CreamCardTop,
+                        shadowElevation = 7.dp,
+                        border = BorderStroke(2.5.dp, GoldBevelMid),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier
+                                .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                .padding(14.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
@@ -807,12 +815,12 @@ fun AnimalRescueGameScreen(
                                 color = when {
                                     isUsed -> MintLight
                                     openedDoorId == opt.id -> ButtonGoldTop.copy(alpha = 0.25f)
-                                    else -> CardWhite
+                                    else -> CreamCardTop
                                 },
-                                shadowElevation = 6.dp,
+                                shadowElevation = 7.dp,
                                 border = BorderStroke(
                                     2.5.dp,
-                                    if (isUsed) FreshGreen else DeepPurple.copy(alpha = 0.28f)
+                                    if (isUsed) FreshGreen else GoldBevelMid
                                 ),
                                 modifier = Modifier
                                     .weight(1f)
@@ -825,6 +833,12 @@ fun AnimalRescueGameScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                if (isUsed) listOf(MintLight, FreshGreen.copy(alpha = 0.16f))
+                                                else listOf(CreamCardTop, CreamCardBottom)
+                                            )
+                                        )
                                         .padding(8.dp),
                                     contentAlignment = Alignment.Center
                                 ) {

@@ -80,11 +80,16 @@ import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.ForestCanopyGreen
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelLight
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.GoldenYellow
 import com.example.ui.theme.HuroofiTokens
 import com.example.ui.theme.LocalAnimationsActive
@@ -94,11 +99,17 @@ import com.example.ui.theme.MeadowDeep
 import com.example.ui.theme.MeadowHighlight
 import com.example.ui.theme.MeadowMid
 import com.example.ui.theme.MintLight
+import com.example.ui.theme.RiverDeep
+import com.example.ui.theme.RiverFoam
 import com.example.ui.theme.SkyBlue
 import com.example.ui.theme.SkyBlueLight
 import com.example.ui.theme.TextDark
 import com.example.ui.theme.VibrantPink
 import com.example.ui.theme.WarmOrange
+import com.example.ui.theme.WoodPlaqueBottom
+import com.example.ui.theme.WoodPlaqueRim
+import com.example.ui.theme.WoodPlaqueShadow
+import com.example.ui.theme.WoodPlaqueTop
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -176,7 +187,8 @@ fun HuroofiWorldPortal(
     Box(
         modifier = modifier
             .scale(pressScale)
-            .clip(RoundedCornerShape(26.dp))
+            .shadow(if (isRecommended) 10.dp else 6.dp, RoundedCornerShape(28.dp), ambientColor = accentColor.copy(alpha = 0.35f))
+            .clip(RoundedCornerShape(28.dp))
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -197,14 +209,14 @@ fun HuroofiWorldPortal(
                 .fillMaxWidth()
                 .background(
                     brush = Brush.verticalGradient(
-                        listOf(CardWhite.copy(alpha = 0.98f), accentColor.copy(alpha = 0.12f))
+                        listOf(CreamCardTop, CardWhite, accentColor.copy(alpha = 0.14f))
                     ),
-                    shape = RoundedCornerShape(26.dp)
+                    shape = RoundedCornerShape(28.dp)
                 )
                 .border(
-                    width = if (isRecommended) 3.dp else 2.dp,
-                    color = if (isRecommended) ButtonGoldTop else CardWhite,
-                    shape = RoundedCornerShape(26.dp)
+                    width = if (isRecommended) 3.dp else 2.2.dp,
+                    color = if (isRecommended) GoldBevelMid else CardWhite,
+                    shape = RoundedCornerShape(28.dp)
                 )
                 .padding(horizontal = 10.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -212,7 +224,7 @@ fun HuroofiWorldPortal(
             if (isRecommended) {
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = ButtonGoldTop,
+                    color = GoldBevelMid,
                     shadowElevation = 2.dp
                 ) {
                     Text(
@@ -226,10 +238,10 @@ fun HuroofiWorldPortal(
                 Spacer(modifier = Modifier.height(4.dp))
             }
 
-            // 2.5D Isometric Landmark Pedestal + Custom Cartoon Landmark Art
+            // 2.5D Sculpted Floating Island Pedestal + Custom Cartoon Landmark Art
             Box(
                 modifier = Modifier
-                    .size(74.dp)
+                    .size(78.dp)
                     .scale(if (isRecommended) beaconPulse else 1f),
                 contentAlignment = Alignment.Center
             ) {
@@ -240,7 +252,7 @@ fun HuroofiWorldPortal(
                             .clip(CircleShape)
                             .background(
                                 Brush.radialGradient(
-                                    listOf(ButtonGoldTop.copy(alpha = 0.50f), Color.Transparent)
+                                    listOf(GoldBevelLight.copy(alpha = 0.56f), Color.Transparent)
                                 )
                             )
                     )
@@ -304,28 +316,42 @@ fun HuroofiWorldPortal(
 private fun DrawScope.drawIsometricPedestal(accentColor: Color) {
     val w = size.width
     val h = size.height
-    // Shadow base
+    // Shimmering water ring ripple underneath floating island
     drawOval(
-        color = Color.Black.copy(alpha = 0.14f),
-        topLeft = Offset(w * 0.10f, h * 0.73f),
-        size = Size(w * 0.80f, h * 0.22f)
+        color = RiverDeep.copy(alpha = 0.14f),
+        topLeft = Offset(w * 0.06f, h * 0.74f),
+        size = Size(w * 0.88f, h * 0.22f)
     )
+    drawOval(
+        color = RiverFoam.copy(alpha = 0.65f),
+        topLeft = Offset(w * 0.08f, h * 0.73f),
+        size = Size(w * 0.84f, h * 0.19f),
+        style = Stroke(width = 1.8f)
+    )
+    // Sculpted earth cliff underneath island
+    val cliff = Path().apply {
+        moveTo(w * 0.14f, h * 0.72f)
+        quadraticTo(w * 0.30f, h * 0.94f, w * 0.50f, h * 0.92f)
+        quadraticTo(w * 0.72f, h * 0.93f, w * 0.86f, h * 0.72f)
+        close()
+    }
+    drawPath(cliff, Brush.verticalGradient(listOf(Color(0xFFD97706), Color(0xFF92400E))))
     // Extruded meadow island lip
     drawOval(
         color = MeadowDeep,
-        topLeft = Offset(w * 0.11f, h * 0.67f),
-        size = Size(w * 0.78f, h * 0.24f)
+        topLeft = Offset(w * 0.10f, h * 0.66f),
+        size = Size(w * 0.80f, h * 0.23f)
     )
-    // Top meadow disc
+    // Top sunlit meadow disc
     drawOval(
         brush = Brush.verticalGradient(listOf(MeadowHighlight, MeadowMid)),
-        topLeft = Offset(w * 0.11f, h * 0.61f),
-        size = Size(w * 0.78f, h * 0.22f)
+        topLeft = Offset(w * 0.10f, h * 0.60f),
+        size = Size(w * 0.80f, h * 0.22f)
     )
     // Colored aura ring on top of island
     drawOval(
-        color = accentColor.copy(alpha = 0.35f),
-        topLeft = Offset(w * 0.18f, h * 0.64f),
+        color = accentColor.copy(alpha = 0.32f),
+        topLeft = Offset(w * 0.18f, h * 0.63f),
         size = Size(w * 0.64f, h * 0.15f)
     )
 }
@@ -599,24 +625,51 @@ fun HuroofiCelebrationOverlay(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
+                .border(3.dp, GoldBevelMid, RoundedCornerShape(32.dp))
                 .testTag("celebration_overlay"),
-            shape = RoundedCornerShape(30.dp),
-            color = CardWhite,
-            shadowElevation = 12.dp
+            shape = RoundedCornerShape(32.dp),
+            color = CreamCardTop,
+            shadowElevation = 14.dp
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                // Confetti & sparkle backdrop inside dialog (suppressed in calm visual effects mode)
+                // Fireworks bursts + confetti ribbons (suppressed in calm visual effects mode)
                 if (!reduceVisualEffects) {
                     Canvas(modifier = Modifier.matchParentSize()) {
                         val palette = listOf(GoldenYellow, FreshGreen, SkyBlue, VibrantPink, SoftPurpleColor)
-                        for (i in 0 until 14) {
+                        // Gold & pink celebratory firework starbursts in upper corners
+                        val bursts = listOf(
+                            Offset(size.width * 0.14f, size.height * 0.14f) to GoldenYellow,
+                            Offset(size.width * 0.86f, size.height * 0.16f) to VibrantPink
+                        )
+                        bursts.forEach { (center, col) ->
+                            for (ray in 0 until 8) {
+                                val a = ray * (Math.PI / 4.0)
+                                drawLine(
+                                    color = col.copy(alpha = 0.35f),
+                                    start = Offset(center.x + (cos(a) * 8f).toFloat(), center.y + (sin(a) * 8f).toFloat()),
+                                    end = Offset(center.x + (cos(a) * 26f).toFloat(), center.y + (sin(a) * 26f).toFloat()),
+                                    strokeWidth = 3f,
+                                    cap = StrokeCap.Round
+                                )
+                            }
+                        }
+                        for (i in 0 until 16) {
                             val x = size.width * ((i * 0.17f + 0.08f) % 0.92f)
                             val yBase = ((i * 0.13f + confettiFall) % 1f) * size.height
-                            drawCircle(
-                                color = palette[i % palette.size].copy(alpha = 0.28f),
-                                radius = (5f + (i % 4) * 2.5f),
-                                center = Offset(x, yBase)
-                            )
+                            if (i % 3 == 0) {
+                                drawRoundRect(
+                                    color = palette[i % palette.size].copy(alpha = 0.30f),
+                                    topLeft = Offset(x, yBase),
+                                    size = Size(12f, 6f),
+                                    cornerRadius = CornerRadius(3f)
+                                )
+                            } else {
+                                drawCircle(
+                                    color = palette[i % palette.size].copy(alpha = 0.28f),
+                                    radius = (4.5f + (i % 4) * 2f),
+                                    center = Offset(x, yBase)
+                                )
+                            }
                         }
                     }
                 }
@@ -627,23 +680,28 @@ fun HuroofiCelebrationOverlay(
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    HuroofiGlossyStarRow(
+                        earnedCount = if (earnedStars > 0) 3 else 2,
+                        totalCount = 3,
+                        starSize = 30.dp
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
                     HuroofiMascot(
                         companion = companion,
                         mood = MascotMood.CELEBRATING,
                         size = 86.dp
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                    Text(
-                        text = title,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = DeepPurple,
-                        textAlign = TextAlign.Center
+                    HuroofiWoodHeaderBanner(
+                        title = title,
+                        fontSize = 18
                     )
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
                         text = subtitle,
@@ -678,28 +736,34 @@ fun HuroofiCelebrationOverlay(
                     if (unlockedBadges.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(10.dp))
                         Surface(
-                            shape = RoundedCornerShape(18.dp),
-                            color = ButtonGoldTop.copy(alpha = 0.22f),
-                            border = androidx.compose.foundation.BorderStroke(1.5.dp, ButtonGoldTop)
+                            shape = RoundedCornerShape(20.dp),
+                            color = ButtonGoldTop.copy(alpha = 0.24f),
+                            border = androidx.compose.foundation.BorderStroke(1.5.dp, GoldBevelMid)
                         ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Text(
-                                    text = "مُكَافَأَةٌ جَدِيدَةٌ مَفْتُوحَةٌ!",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = AmberDark
+                                HuroofiRewardChestGraphic(
+                                    isOpen = true,
+                                    modifier = Modifier.size(44.dp)
                                 )
-                                unlockedBadges.take(2).forEach { badge ->
+                                Column(horizontalAlignment = Alignment.Start) {
                                     Text(
-                                        text = badge,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = DeepBlue,
-                                        textAlign = TextAlign.Center
+                                        text = "مُكَافَأَةٌ جَدِيدَةٌ مَفْتُوحَةٌ!",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = AmberDark
                                     )
+                                    unlockedBadges.take(2).forEach { badge ->
+                                        Text(
+                                            text = badge,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = DeepBlue
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -779,31 +843,12 @@ fun HuroofiGameHUD(
             )
         }
 
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = CardWhite.copy(alpha = 0.96f),
-            shadowElevation = 4.dp,
-            border = androidx.compose.foundation.BorderStroke(1.5.dp, SkyBlueLight)
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "$title • $roundLabel",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = DeepBlue,
-                    maxLines = 1
-                )
-                Text(
-                    text = "النِّقَاطُ: $score",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = DarkGreen
-                )
-            }
-        }
+        HuroofiWoodHeaderBanner(
+            title = title,
+            subtitle = "$roundLabel • النِّقَاطُ: $score",
+            fontSize = 13,
+            modifier = Modifier.weight(1f, fill = false).padding(horizontal = 6.dp)
+        )
 
         HuroofiStarCounter(stars = stars)
     }

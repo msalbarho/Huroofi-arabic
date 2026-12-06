@@ -409,7 +409,7 @@ private fun ReadingRoomShell(
                         border = BorderStroke(1.dp, Color(0xFFF59E0B))
                     ) {
                         Text(
-                            text = "${ttsArabicStatus.labelAr} — يُمْكِنُكَ التَّعَلُّمُ بِالْقِرَاءَةِ وَالصُّوَرِ بِأَمَانٍ دُونَ أَيْ تَقْيِيمٍ سَمْعِيٍّ مُضَلِّلٍ.",
+                            text = "يُمْكِنُكَ التَّعَلُّمُ وَاحْتِسَابُ التَّقَدُّمِ بِالْقِرَاءَةِ وَالصُّوَرِ بِأَمَانٍ دُونَ أَيْ تَوَقُّفٍ.",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF92400E),

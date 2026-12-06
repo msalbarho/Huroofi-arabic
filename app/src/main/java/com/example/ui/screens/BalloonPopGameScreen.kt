@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -94,10 +95,14 @@ import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.GoldenYellow
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
@@ -399,13 +404,15 @@ fun BalloonPopGameScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
-                    .shadow(6.dp, RoundedCornerShape(22.dp)),
+                    .shadow(7.dp, RoundedCornerShape(22.dp), ambientColor = GoldBevelDark.copy(alpha = 0.25f)),
                 shape = RoundedCornerShape(22.dp),
-                color = CardWhite,
-                border = BorderStroke(2.dp, SkyBlue.copy(alpha = 0.6f))
+                color = CreamCardTop,
+                border = BorderStroke(2.5.dp, GoldBevelMid)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -510,8 +517,8 @@ fun BalloonPopGameScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(CardWhite.copy(alpha = 0.9f), RoundedCornerShape(18.dp))
-                            .border(1.5.dp, SkyBlueLight, RoundedCornerShape(18.dp))
+                            .background(CreamCardTop.copy(alpha = 0.94f), RoundedCornerShape(18.dp))
+                            .border(2.dp, GoldBevelMid, RoundedCornerShape(18.dp))
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
@@ -523,8 +530,8 @@ fun BalloonPopGameScreen(
                                     .padding(horizontal = 4.dp)
                                     .size(44.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (filled != null) ButtonGoldTop else SkyBlueLight,
-                                border = BorderStroke(1.5.dp, DeepBlue)
+                                color = if (filled != null) ButtonGoldTop else CreamCardBottom,
+                                border = BorderStroke(1.5.dp, GoldBevelMid)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Text(
@@ -556,9 +563,9 @@ fun BalloonPopGameScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .shadow(8.dp, RoundedCornerShape(30.dp))
+                    .shadow(9.dp, RoundedCornerShape(30.dp))
                     .clip(RoundedCornerShape(30.dp))
-                    .border(3.5.dp, CardWhite, RoundedCornerShape(30.dp)),
+                    .border(3.5.dp, GoldBevelMid, RoundedCornerShape(30.dp)),
                 shape = RoundedCornerShape(30.dp),
                 color = CardWhite.copy(alpha = 0.44f)
             ) {

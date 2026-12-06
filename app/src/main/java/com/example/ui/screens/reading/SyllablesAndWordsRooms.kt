@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.audio.AudioCatalog
 import com.example.audio.TtsArabicStatus
 import com.example.data.curriculum.ArabicVocabularyCatalog
 import com.example.engine.ActivityType
@@ -562,19 +563,49 @@ fun WordsRoomContent(
                 )
             }
 
-            val audioReady = ArabicReadingEngine.canScoreListeningExercise(
-                context,
-                challenge.entry.audioClipId,
-                ttsArabicStatus
+            val wordPolicy = AudioCatalog.evaluateUsagePolicy(
+                context = context,
+                clipId = challenge.entry.audioClipId,
+                ttsStatus = ttsArabicStatus
             )
+            val audioReady = wordPolicy.canScoreStandardListening
             if (challenge.requiresOfflineAudio && !audioReady) {
-                Text(
-                    text = "التَّقْيِيمُ السَّمْعِيُّ مُتَوَقِّفٌ حَتَّى تَتَوَفَّرَ حُزْمَةُ الصَّوْتِ الْعَرَبِيَّةُ؛ يُمْكِنُكَ التَّجْرِبَةُ بِأَمَانٍ.",
-                    fontSize = 11.sp,
-                    color = Color(0xFFB45309),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.testTag("words_listen_offline_warning")
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = if (wordPolicy.isBundledValid && wordPolicy.hasUnresolvedReviewFlag) {
+                            "هَذِهِ الْكَلِمَةُ فِي قَائِمَةِ الْمُرَاجَعَةِ الصَّوْتِيَّةِ — يُمْكِنُكَ التَّدَرُّبُ بِحُرِّيَّةٍ أَوِ انْتَقِلْ لِلتَّمْرِينِ الْبَصَرِيِّ لِحِفْظِ تَقَدُّمِكَ."
+                        } else {
+                            "التَّقْيِيمُ السَّمْعِيُّ غَيْرُ مُتَاحٍ لِهَذِهِ الْكَلِمَةِ حَالِيًّا — يُمْكِنُكَ اسْتِخْدَامُ التَّمْرِينِ الْبَصَرِيِّ."
+                        },
+                        fontSize = 11.sp,
+                        color = Color(0xFFB45309),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag("words_listen_offline_warning")
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = FreshGreen,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                mode = WordExerciseMode.BUILD_WORD
+                                callbacks.onSaveSession(ReadingRoomId.WORDS_ROOM, mode.name, safeEntryIdx)
+                            }
+                            .testTag("words_switch_visual_mode")
+                    ) {
+                        Text(
+                            text = "تَمْرِينُ بِنَاءِ الْكَلِمَةِ الْبَصَرِيُّ",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = CardWhite,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
             }
 
             if (mode == WordExerciseMode.BUILD_WORD) {

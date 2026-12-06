@@ -79,6 +79,7 @@ import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiMascot
 import com.example.localization.ParentSupportedLanguage
 import com.example.profile.PinVerificationResult
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.HuroofiWorldPortal
 import com.example.ui.components.MascotMood
 import com.example.ui.components.ParentalGateDialog
@@ -112,6 +113,9 @@ import com.example.ui.theme.SkyBlueLight
 import com.example.ui.theme.TextDark
 import com.example.ui.theme.VibrantPink
 import com.example.ui.theme.WarmOrange
+import com.example.ui.theme.WoodPlaqueBottom
+import com.example.ui.theme.WoodPlaqueRim
+import com.example.ui.theme.WoodPlaqueShadow
 import kotlin.math.sin
 
 private data class AdventurePortalSpec(
@@ -426,7 +430,7 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // Map Header Pill
+                // Map Header Pill (Carved Wood Plaque + Progress Badge)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -434,32 +438,24 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Explore,
-                            contentDescription = null,
-                            tint = DeepPurple,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "خَرِيطَةُ عَالَمِ حُرُوفِي",
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 18.sp,
-                            color = DeepBlue
-                        )
-                    }
+                    HuroofiWoodHeaderBanner(
+                        title = "خَرِيطَةُ عَالَمِ حُرُوفِي",
+                        leadingIcon = Icons.Default.Explore,
+                        fontSize = 15
+                    )
 
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = CardWhite.copy(alpha = 0.88f)
+                        shape = RoundedCornerShape(16.dp),
+                        color = CardWhite.copy(alpha = 0.94f),
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.border(1.5.dp, ButtonGoldTop, RoundedCornerShape(16.dp))
                     ) {
                         Text(
                             text = if (masteredCount > 0) "مُتْقَنٌ $masteredCount/٢٨" else "١٠ عَوَالِمَ",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = DarkGreen,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
                 }
@@ -657,67 +653,155 @@ private fun AdventureWorldTerrainCanvas(modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
 
-        // Rolling green meadow base gradient
+        // 1. Vibrant Adventure World Sky-to-Sea Gradient
         drawRect(
             brush = Brush.verticalGradient(
                 listOf(
-                    SkyBlueLight.copy(alpha = 0.55f),
-                    MeadowHighlight.copy(alpha = 0.45f),
-                    MeadowMid.copy(alpha = 0.35f)
+                    SkyBlueLight.copy(alpha = 0.70f),
+                    RiverTop.copy(alpha = 0.30f),
+                    MeadowHighlight.copy(alpha = 0.48f),
+                    MeadowMid.copy(alpha = 0.38f)
                 )
             )
         )
 
-        // Lush meadow island contours
+        // 2. Soft Upper-Right Rainbow Arc matching 01_Adventure_map.jpg
+        val rainbowBands = listOf(
+            Color(0xFFEF4444),
+            Color(0xFFF59E0B),
+            Color(0xFFFACC15),
+            Color(0xFF22C55E),
+            Color(0xFF38BDF8)
+        )
+        rainbowBands.forEachIndexed { idx, col ->
+            val inset = idx * 8f
+            drawArc(
+                color = col.copy(alpha = 0.24f),
+                startAngle = 195f,
+                sweepAngle = 130f,
+                useCenter = false,
+                topLeft = Offset(w * 0.42f + inset, -h * 0.04f + inset),
+                size = Size(w * 0.68f - inset * 2f, h * 0.28f - inset * 2f),
+                style = Stroke(width = 7f, cap = StrokeCap.Round)
+            )
+        }
+
+        // 3. Distant Snow-Capped Mountain Peaks along Upper Horizon
+        fun drawPeak(cx: Float, baseY: Float, peakW: Float, peakH: Float) {
+            val mountain = Path().apply {
+                moveTo(cx - peakW * 0.5f, baseY)
+                lineTo(cx, baseY - peakH)
+                lineTo(cx + peakW * 0.5f, baseY)
+                close()
+            }
+            drawPath(
+                mountain,
+                Brush.verticalGradient(listOf(Color(0xFF60A5FA).copy(alpha = 0.45f), Color(0xFF93C5FD).copy(alpha = 0.25f)))
+            )
+            val snowCap = Path().apply {
+                moveTo(cx - peakW * 0.16f, baseY - peakH * 0.68f)
+                lineTo(cx, baseY - peakH)
+                lineTo(cx + peakW * 0.16f, baseY - peakH * 0.68f)
+                quadraticTo(cx, baseY - peakH * 0.58f, cx - peakW * 0.16f, baseY - peakH * 0.68f)
+                close()
+            }
+            drawPath(snowCap, CardWhite.copy(alpha = 0.68f))
+        }
+        drawPeak(w * 0.20f, h * 0.11f, w * 0.28f, h * 0.09f)
+        drawPeak(w * 0.78f, h * 0.12f, w * 0.30f, h * 0.10f)
+
+        // 4. Lush Meadow Island Contours
         drawCircle(
             color = MeadowHighlight.copy(alpha = 0.45f),
-            radius = w * 0.45f,
-            center = Offset(w * 0.2f, h * 0.16f)
+            radius = w * 0.46f,
+            center = Offset(w * 0.2f, h * 0.18f)
         )
         drawCircle(
-            color = MeadowMid.copy(alpha = 0.25f),
+            color = MeadowMid.copy(alpha = 0.26f),
             radius = w * 0.48f,
-            center = Offset(w * 0.85f, h * 0.62f)
+            center = Offset(w * 0.85f, h * 0.64f)
         )
 
-        // Shimmering Adventure River winding across the valley
+        // 5. Shimmering Adventure River + Waterfall Cascade
+        val waterfallRectLeft = Offset(w * 0.14f, h * 0.14f)
+        drawRoundRect(
+            brush = Brush.verticalGradient(listOf(RiverFoam.copy(alpha = 0.80f), RiverTop.copy(alpha = 0.72f))),
+            topLeft = waterfallRectLeft,
+            size = Size(w * 0.08f, h * 0.14f),
+            cornerRadius = CornerRadius(12f)
+        )
+        drawCircle(
+            color = RiverFoam.copy(alpha = 0.65f),
+            radius = w * 0.06f,
+            center = Offset(w * 0.18f, h * 0.28f)
+        )
+
         val riverPath = Path().apply {
-            moveTo(-w * 0.05f, h * 0.28f)
-            cubicTo(w * 0.35f, h * 0.22f, w * 0.65f, h * 0.42f, w * 1.05f, h * 0.36f)
+            moveTo(-w * 0.05f, h * 0.29f)
+            cubicTo(w * 0.35f, h * 0.22f, w * 0.65f, h * 0.43f, w * 1.05f, h * 0.36f)
         }
         drawPath(
             path = riverPath,
-            color = RiverDeep.copy(alpha = 0.55f),
-            style = Stroke(width = 44f, cap = StrokeCap.Round)
+            color = RiverDeep.copy(alpha = 0.58f),
+            style = Stroke(width = 48f, cap = StrokeCap.Round)
         )
         drawPath(
             path = riverPath,
             brush = Brush.horizontalGradient(listOf(RiverTop, SkyBlue, RiverTop)),
-            style = Stroke(width = 32f, cap = StrokeCap.Round)
+            style = Stroke(width = 34f, cap = StrokeCap.Round)
         )
-        // Animated water foam ripples
         val rippleDash = PathEffect.dashPathEffect(floatArrayOf(24f, 34f), wavePhase * 120f)
         drawPath(
             path = riverPath,
-            color = RiverFoam.copy(alpha = 0.72f),
+            color = RiverFoam.copy(alpha = 0.78f),
             style = Stroke(width = 6f, cap = StrokeCap.Round, pathEffect = rippleDash)
         )
 
-        // Wooden Bridge crossing the river center
-        drawRoundRect(
-            color = Color(0xFF92400E),
-            topLeft = Offset(w * 0.43f, h * 0.28f),
-            size = Size(w * 0.14f, 54f),
-            cornerRadius = CornerRadius(8f)
-        )
-        drawRoundRect(
-            color = Color(0xFFD97706),
-            topLeft = Offset(w * 0.44f, h * 0.285f),
-            size = Size(w * 0.12f, 44f),
-            cornerRadius = CornerRadius(6f)
+        // 6. Second Lower Lagoon & Wooden Plank Bridge
+        val lowerLagoon = Path().apply {
+            moveTo(-w * 0.04f, h * 0.74f)
+            cubicTo(w * 0.32f, h * 0.68f, w * 0.68f, h * 0.82f, w * 1.04f, h * 0.76f)
+        }
+        drawPath(
+            path = lowerLagoon,
+            color = RiverTop.copy(alpha = 0.32f),
+            style = Stroke(width = 36f, cap = StrokeCap.Round)
         )
 
-        // Winding Sandy Stepping-Stone Path connecting all landmarks
+        // Wooden Bridge with handrails crossing river center
+        drawRoundRect(
+            color = WoodPlaqueShadow,
+            topLeft = Offset(w * 0.43f, h * 0.28f),
+            size = Size(w * 0.14f, 56f),
+            cornerRadius = CornerRadius(10f)
+        )
+        drawRoundRect(
+            brush = Brush.verticalGradient(listOf(WoodPlaqueRim, WoodPlaqueBottom)),
+            topLeft = Offset(w * 0.44f, h * 0.285f),
+            size = Size(w * 0.12f, 44f),
+            cornerRadius = CornerRadius(8f)
+        )
+
+        // Tiny Sailboat gliding gently on river
+        val boatX = w * (0.72f + 0.04f * sin(wavePhase * 6.28f).toFloat())
+        val boatY = h * 0.36f
+        val hull = Path().apply {
+            moveTo(boatX - 18f, boatY)
+            lineTo(boatX + 18f, boatY)
+            lineTo(boatX + 11f, boatY + 11f)
+            lineTo(boatX - 11f, boatY + 11f)
+            close()
+        }
+        drawPath(hull, WoodPlaqueBottom)
+        val sail = Path().apply {
+            moveTo(boatX, boatY - 22f)
+            lineTo(boatX + 14f, boatY - 2f)
+            lineTo(boatX, boatY - 2f)
+            close()
+        }
+        drawPath(sail, CardWhite)
+
+        // 7. Winding Sandy Golden Star Trail connecting all landmarks
         val trailPath = Path().apply {
             moveTo(w * 0.25f, h * 0.10f)
             cubicTo(w * 0.78f, h * 0.14f, w * 0.78f, h * 0.32f, w * 0.25f, h * 0.38f)
@@ -726,12 +810,12 @@ private fun AdventureWorldTerrainCanvas(modifier: Modifier = Modifier) {
         }
         drawPath(
             path = trailPath,
-            color = SandyPathEdge.copy(alpha = 0.65f),
-            style = Stroke(width = 28f, cap = StrokeCap.Round)
+            color = SandyPathEdge.copy(alpha = 0.70f),
+            style = Stroke(width = 30f, cap = StrokeCap.Round)
         )
         drawPath(
             path = trailPath,
-            color = SandyPathTop.copy(alpha = 0.88f),
+            color = SandyPathTop.copy(alpha = 0.92f),
             style = Stroke(
                 width = 18f,
                 cap = StrokeCap.Round,
@@ -739,15 +823,15 @@ private fun AdventureWorldTerrainCanvas(modifier: Modifier = Modifier) {
             )
         )
 
-        // Cute drifting sky butterflies (paused when !animationsActive)
+        // 8. Cute drifting sky butterflies (paused when !animationsActive)
         val butterflyX1 = w * (0.14f + 0.08f * sin(wavePhase * 6.28f).toFloat())
         val butterflyY1 = h * 0.18f
-        drawCircle(VibrantPink.copy(alpha = 0.75f), radius = 6f, center = Offset(butterflyX1 - 5f, butterflyY1))
-        drawCircle(GoldenYellow.copy(alpha = 0.85f), radius = 6f, center = Offset(butterflyX1 + 5f, butterflyY1))
+        drawCircle(VibrantPink.copy(alpha = 0.80f), radius = 6f, center = Offset(butterflyX1 - 5f, butterflyY1))
+        drawCircle(GoldenYellow.copy(alpha = 0.88f), radius = 6f, center = Offset(butterflyX1 + 5f, butterflyY1))
 
         val butterflyX2 = w * (0.84f - 0.07f * sin(wavePhase * 6.28f).toFloat())
         val butterflyY2 = h * 0.56f
-        drawCircle(SkyBlue.copy(alpha = 0.8f), radius = 6f, center = Offset(butterflyX2 - 5f, butterflyY2))
-        drawCircle(VibrantPink.copy(alpha = 0.8f), radius = 6f, center = Offset(butterflyX2 + 5f, butterflyY2))
+        drawCircle(SkyBlue.copy(alpha = 0.82f), radius = 6f, center = Offset(butterflyX2 - 5f, butterflyY2))
+        drawCircle(VibrantPink.copy(alpha = 0.82f), radius = 6f, center = Offset(butterflyX2 + 5f, butterflyY2))
     }
 }

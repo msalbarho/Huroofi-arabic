@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.example.audio.ActiveAudioState
 import com.example.audio.AudioCatalog
 import com.example.audio.AudioPreferencesRepository
 import com.example.audio.AudioSettingsState
@@ -25,6 +26,7 @@ import com.example.ui.screens.PhoneticDiscriminationScreen
 import com.example.ui.screens.PronunciationStudioScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -42,6 +44,16 @@ class AudioEngineRobolectricTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    private fun awaitActiveState(
+        engine: EducationalAudioEngine,
+        timeoutMs: Long = 5_000L,
+        predicate: (ActiveAudioState) -> Boolean
+    ): ActiveAudioState = runBlocking {
+        withTimeout(timeoutMs) {
+            engine.activeState.first(predicate)
+        }
+    }
 
     @Test
     fun missingStudioAssetsAreDetectedHonestlyWithoutFakeTtsSpeechFiles() {
@@ -70,8 +82,9 @@ class AudioEngineRobolectricTest {
         val engine = EducationalAudioEngine(context, enableTts = false, enableAudioHardware = false)
         try {
             engine.playClip("letter_alif_name")
-            Thread.sleep(150)
-            val state = engine.activeState.value
+            val state = awaitActiveState(engine) {
+                it.isPlayingInstruction && it.currentClipId == "letter_alif_name"
+            }
             assertTrue(state.isPlayingInstruction)
             // Bundled local clip is used (no TTS fallback, not reported as a missing studio asset)
             assertFalse(state.usedTtsFallback)
@@ -86,6 +99,10 @@ class AudioEngineRobolectricTest {
     @Test
     fun educationalAudioEngine_replacesActiveClipWithoutOverlap_andStopsOnBackgroundOrMute() {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        // Force genuine cold-start metadata state first (no reliance on prior tests or fixed Thread.sleep)
+        AudioCatalog.invalidateMetadataCache()
+        assertFalse(AudioCatalog.isMetadataCacheWarm())
+
         val engine = EducationalAudioEngine(context, enableTts = false, enableAudioHardware = false)
         try {
             engine.updateSettings(
@@ -98,18 +115,24 @@ class AudioEngineRobolectricTest {
             )
             assertFalse(engine.isMusicActivelyPlaying.value)
 
-            // Play first clip then rapidly press second clip: second replaces first cleanly
+            // 1) Cold-start playback resolves deterministically via StateFlow and warms metadata cache
             engine.playClip("letter_alif_name")
-            Thread.sleep(80)
-            assertEquals("letter_alif_name", engine.activeState.value.currentClipId)
+            val coldState = awaitActiveState(engine) {
+                it.isPlayingInstruction && it.currentClipId == "letter_alif_name"
+            }
+            assertEquals("letter_alif_name", coldState.currentClipId)
+            assertTrue(AudioCatalog.isMetadataCacheWarm())
             assertTrue(engine.isMusicDucked.value)
 
+            // 2) Warm-start rapid replacement: second clip replaces first cleanly without overlap
             engine.playClip("letter_baa_name")
-            Thread.sleep(80)
-            assertEquals("letter_baa_name", engine.activeState.value.currentClipId)
-            assertTrue(engine.activeState.value.isPlayingInstruction)
+            val warmReplaced = awaitActiveState(engine) {
+                it.isPlayingInstruction && it.currentClipId == "letter_baa_name"
+            }
+            assertEquals("letter_baa_name", warmReplaced.currentClipId)
+            assertTrue(warmReplaced.isPlayingInstruction)
 
-            // Disabling instructional channel immediately stops active clip
+            // 3) Disabling instructional channel immediately stops active clip
             engine.updateSettings(
                 AudioSettingsState(
                     instructionalEnabled = false,
@@ -121,11 +144,13 @@ class AudioEngineRobolectricTest {
             assertFalse(engine.activeState.value.isPlayingInstruction)
             assertFalse(engine.isMusicDucked.value)
 
-            // Re-enable and verify backgrounding stops playback immediately
+            // 4) Re-enable warm playback and verify backgrounding stops playback immediately
             engine.updateSettings(AudioSettingsState(instructionalEnabled = true, musicEnabled = false))
             engine.playClip("letter_taa_name")
-            Thread.sleep(80)
-            assertTrue(engine.activeState.value.isPlayingInstruction)
+            val warmResumed = awaitActiveState(engine) {
+                it.isPlayingInstruction && it.currentClipId == "letter_taa_name"
+            }
+            assertTrue(warmResumed.isPlayingInstruction)
 
             engine.onAppBackgrounded()
             assertFalse(engine.activeState.value.isPlayingInstruction)

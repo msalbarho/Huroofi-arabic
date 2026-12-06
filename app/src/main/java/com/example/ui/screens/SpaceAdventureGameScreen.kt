@@ -62,6 +62,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -110,10 +111,14 @@ import com.example.ui.components.drawSpaceWorldBackdrop
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
@@ -435,13 +440,15 @@ fun SpaceAdventureGameScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
-                    .shadow(6.dp, RoundedCornerShape(22.dp)),
+                    .shadow(7.dp, RoundedCornerShape(22.dp), ambientColor = GoldBevelDark.copy(alpha = 0.25f)),
                 shape = RoundedCornerShape(22.dp),
-                color = CardWhite,
-                border = BorderStroke(2.dp, DeepPurple.copy(alpha = 0.65f))
+                color = CreamCardTop,
+                border = BorderStroke(2.5.dp, GoldBevelMid)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -523,7 +530,7 @@ fun SpaceAdventureGameScreen(
                     .weight(1f)
                     .shadow(10.dp, RoundedCornerShape(30.dp))
                     .clip(RoundedCornerShape(30.dp))
-                    .border(3.5.dp, CardWhite, RoundedCornerShape(30.dp)),
+                    .border(3.5.dp, GoldBevelMid, RoundedCornerShape(30.dp)),
                 shape = RoundedCornerShape(30.dp),
                 color = Color(0xFF0F172A)
             ) {
@@ -591,14 +598,25 @@ fun SpaceAdventureGameScreen(
                                 color = when {
                                     isWrong -> Color(0xFF334155).copy(alpha = 0.72f)
                                     isHintHighlight -> MintLight
-                                    else -> CardWhite
+                                    else -> CreamCardTop
                                 },
                                 border = BorderStroke(
                                     width = if (isHintHighlight) 3.5.dp else 2.5.dp,
-                                    color = if (isHintHighlight) FreshGreen else SkyBlue
+                                    color = if (isHintHighlight) FreshGreen else GoldBevelMid
                                 )
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            when {
+                                                isWrong -> Brush.verticalGradient(listOf(Color(0xFF334155), Color(0xFF1E293B)))
+                                                isHintHighlight -> Brush.verticalGradient(listOf(MintLight, FreshGreen.copy(alpha = 0.2f)))
+                                                else -> Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom))
+                                            }
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     if (!opt.illustrationKey.isNullOrBlank()) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             HuroofiCartoonIllustration(

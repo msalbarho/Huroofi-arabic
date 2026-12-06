@@ -66,6 +66,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -130,10 +131,14 @@ import com.example.ui.components.findCitySlotAtOffset
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
@@ -585,9 +590,9 @@ fun CityBuilderGameScreen(
             // 2.5D Isometric Interactive City Canvas (always visible so child sees their growing world!)
             Surface(
                 shape = RoundedCornerShape(26.dp),
-                color = CardWhite,
+                color = CreamCardTop,
                 shadowElevation = 8.dp,
-                border = BorderStroke(2.5.dp, FreshGreen),
+                border = BorderStroke(3.dp, GoldBevelMid),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(220.dp)
@@ -660,12 +665,16 @@ fun CityBuilderGameScreen(
                 // WORKSHOP SANDBOX CONTROLS (Building, Moving, Recoloring, Zones — NO mastery mutation)
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = CardWhite.copy(alpha = 0.96f),
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(2.dp, SkyBlueLight),
+                    color = CreamCardTop,
+                    shadowElevation = 7.dp,
+                    border = BorderStroke(2.5.dp, GoldBevelMid),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                            .padding(14.dp)
+                    ) {
                         Text(
                             text = "اسْحَبْ أَوِ انْقُرْ عَلَى عُنْصُرٍ ثُمَّ اخْتَرْ مَوْقِعًا فِي الْمَدِينَةِ:",
                             fontSize = 13.sp,
@@ -918,13 +927,15 @@ fun CityBuilderGameScreen(
                 // EDUCATIONAL MISSIONS TAB (5 challenge modes)
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = CardWhite.copy(alpha = 0.96f),
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(2.dp, DeepBlue.copy(alpha = 0.45f)),
+                    color = CreamCardTop,
+                    shadowElevation = 7.dp,
+                    border = BorderStroke(2.5.dp, GoldBevelMid),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier
+                            .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                            .padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Row(
@@ -1126,15 +1137,25 @@ fun CityBuilderGameScreen(
                                         val isUsed = opt.id in usedOptionIds
                                         Surface(
                                             shape = RoundedCornerShape(18.dp),
-                                            color = if (isUsed) MintLight else CardWhite,
-                                            border = BorderStroke(2.dp, if (isUsed) FreshGreen else DeepPurple.copy(alpha = 0.35f)),
+                                            color = if (isUsed) MintLight else CreamCardTop,
+                                            shadowElevation = if (isUsed) 2.dp else 5.dp,
+                                            border = BorderStroke(2.5.dp, if (isUsed) FreshGreen else GoldBevelMid),
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .height(68.dp)
                                                 .clickable(enabled = !isUsed && !roundResolved) { handleMissionOption(opt) }
                                                 .testTag("city_opt_$idx")
                                         ) {
-                                            Box(contentAlignment = Alignment.Center) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .then(
+                                                        if (!isUsed) {
+                                                            Modifier.background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                                        } else Modifier
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
                                                 Text(
                                                     text = opt.displayText,
                                                     fontSize = 24.sp,
@@ -1156,11 +1177,11 @@ fun CityBuilderGameScreen(
                                         val isHighlighted = session.currentChallengeHintLevel > 0 && opt.isCorrect
                                         Surface(
                                             shape = RoundedCornerShape(20.dp),
-                                            color = if (isHighlighted) ButtonGoldTop.copy(alpha = 0.25f) else CardWhite,
-                                            shadowElevation = 5.dp,
+                                            color = if (isHighlighted) ButtonGoldTop.copy(alpha = 0.28f) else CreamCardTop,
+                                            shadowElevation = 6.dp,
                                             border = BorderStroke(
-                                                2.dp,
-                                                if (isHighlighted) ButtonGoldTop else SkyBlue
+                                                2.5.dp,
+                                                if (isHighlighted) GoldBevelDark else GoldBevelMid
                                             ),
                                             modifier = Modifier
                                                 .weight(1f)
@@ -1171,6 +1192,11 @@ fun CityBuilderGameScreen(
                                             Column(
                                                 modifier = Modifier
                                                     .fillMaxSize()
+                                                    .then(
+                                                        if (!isHighlighted) {
+                                                            Modifier.background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                                        } else Modifier
+                                                    )
                                                     .padding(8.dp),
                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                                 verticalArrangement = Arrangement.Center

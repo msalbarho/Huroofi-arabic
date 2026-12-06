@@ -67,6 +67,7 @@ import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiProgressBar
 import com.example.ui.components.HuroofiStarCounter
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MagicalTreehouseLibraryBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.components.StoryBookCover3DCard
@@ -76,10 +77,13 @@ import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlueLight
 import com.example.ui.theme.TextDark
@@ -152,31 +156,11 @@ fun StoryLibraryScreen(
                         testTag = "stories_library_back"
                     )
 
-                    Surface(
-                        shape = RoundedCornerShape(22.dp),
-                        color = CardWhite,
-                        shadowElevation = 4.dp,
-                        border = BorderStroke(1.5.dp, ButtonGoldTop)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.MenuBook,
-                                contentDescription = null,
-                                tint = DeepPurple,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = "مَكْتَبَةُ الْقِصَصِ السِّحْرِيَّةُ",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = DeepBlue
-                            )
-                        }
-                    }
+                    HuroofiWoodHeaderBanner(
+                        title = "مَكْتَبَةُ الْقِصَصِ السِّحْرِيَّةُ",
+                        leadingIcon = Icons.Default.MenuBook,
+                        fontSize = 14
+                    )
 
                     HuroofiStarCounter(stars = stars)
                 }
@@ -250,15 +234,15 @@ fun StoryLibraryScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .shadow(6.dp, RoundedCornerShape(24.dp))
+                        .shadow(7.dp, RoundedCornerShape(24.dp))
                         .clip(RoundedCornerShape(24.dp))
                         .clickable(role = Role.Button) {
                             onOpenStory(recommendation.story, recommendation.suggestedMode)
                         }
                         .testTag("story_recommended_card"),
                     shape = RoundedCornerShape(24.dp),
-                    color = CardWhite,
-                    border = BorderStroke(2.dp, DeepPurple.copy(alpha = 0.45f))
+                    color = CreamCardTop,
+                    border = BorderStroke(2.dp, GoldBevelMid)
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),

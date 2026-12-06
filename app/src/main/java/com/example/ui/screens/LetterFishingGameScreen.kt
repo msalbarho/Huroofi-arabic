@@ -60,6 +60,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -112,10 +113,14 @@ import com.example.ui.components.drawFishingRodOverlay
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
@@ -465,13 +470,15 @@ fun LetterFishingGameScreen(
             if (activeChallenge != null) {
                 Surface(
                     shape = RoundedCornerShape(22.dp),
-                    color = CardWhite.copy(alpha = 0.96f),
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(2.dp, SkyBlue),
+                    color = CreamCardTop,
+                    shadowElevation = 7.dp,
+                    border = BorderStroke(2.5.dp, GoldBevelMid),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier
+                            .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                            .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (activeChallenge.kind == GameChallengeKind.FISHING_PICTURE_START_LETTER) {
@@ -530,8 +537,9 @@ fun LetterFishingGameScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
+                        .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = GoldBevelDark.copy(alpha = 0.25f))
                         .clip(RoundedCornerShape(28.dp))
-                        .border(3.dp, CardWhite, RoundedCornerShape(28.dp))
+                        .border(3.5.dp, GoldBevelMid, RoundedCornerShape(28.dp))
                         .pointerInput(activeChallenge.challengeId) {
                             detectDragGestures { change, _ ->
                                 change.consume()

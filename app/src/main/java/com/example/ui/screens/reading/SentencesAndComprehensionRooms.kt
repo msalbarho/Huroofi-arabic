@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.audio.AudioCatalog
 import com.example.audio.TtsArabicStatus
 import com.example.engine.ActivityType
 import com.example.engine.SkillType
@@ -282,14 +283,19 @@ fun SentencesRoomContent(
                 testTag = "sentences_play_audio"
             )
 
-            val audioReady = ArabicReadingEngine.canScoreListeningExercise(
-                context,
-                sentence.audioClipId,
-                ttsArabicStatus
+            val sentencePolicy = AudioCatalog.evaluateUsagePolicy(
+                context = context,
+                clipId = sentence.audioClipId,
+                ttsStatus = ttsArabicStatus
             )
+            val audioReady = sentencePolicy.canScoreStandardListening
             if (challenge.requiresOfflineAudio && !audioReady) {
                 Text(
-                    text = "مُلَاحَظَةٌ: التَّقْيِيمُ السَّمْعِيُّ لَا يُحْتَسَبُ بِدُونِ صَوْتٍ عَرَبِيٍّ مَحَلِّيٍّ؛ يُمْكِنُكَ التَّدَرُّبُ بِحُرِّيَّةٍ.",
+                    text = if (sentencePolicy.isBundledValid && sentencePolicy.hasUnresolvedReviewFlag) {
+                        "هَذِهِ الْجُمْلَةُ قَيْدُ الْمُرَاجَعَةِ الصَّوْتِيَّةِ — يُمْكِنُكَ الِاسْتِمَاعُ وَالتَّدَرُّبُ بِحُرِّيَّةٍ."
+                    } else {
+                        "الصَّوْتُ غَيْرُ مُتَاحٍ لِلتَّقْيِيمِ السَّمْعِيِّ حَالِيًّا؛ يُمْكِنُكَ التَّدَرُّبُ وَالْقِرَاءَةُ بِحُرِّيَّةٍ."
+                    },
                     fontSize = 11.sp,
                     color = Color(0xFFB45309),
                     textAlign = TextAlign.Center,

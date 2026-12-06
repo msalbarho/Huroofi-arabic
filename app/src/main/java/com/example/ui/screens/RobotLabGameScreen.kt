@@ -68,6 +68,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -138,10 +139,14 @@ import com.example.ui.components.RobotLabStageCanvas
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelDark
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
@@ -554,7 +559,7 @@ fun RobotLabGameScreen(
                 shape = RoundedCornerShape(26.dp),
                 color = Color(0xFF0F172A),
                 shadowElevation = 8.dp,
-                border = BorderStroke(2.5.dp, SkyBlue),
+                border = BorderStroke(3.dp, GoldBevelMid),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(205.dp)
@@ -593,7 +598,8 @@ fun RobotLabGameScreen(
 
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = CardWhite.copy(alpha = 0.90f),
+                            color = CreamCardTop.copy(alpha = 0.94f),
+                            border = BorderStroke(1.5.dp, GoldBevelMid),
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(10.dp)
@@ -635,12 +641,16 @@ fun RobotLabGameScreen(
                 // MODULAR ROBOT DESIGNER & GALLERY SAVE
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = CardWhite.copy(alpha = 0.96f),
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(2.dp, SkyBlueLight),
+                    color = CreamCardTop,
+                    shadowElevation = 7.dp,
+                    border = BorderStroke(2.5.dp, GoldBevelMid),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                            .padding(14.dp)
+                    ) {
                         Text(
                             text = "صَمِّمْ رُوبُوتَكَ (انْقُرْ أَوِ اسْحَبِ الْقِطْعَةَ لِلْمِنَصَّةِ):",
                             fontSize = 13.sp,
@@ -917,13 +927,15 @@ fun RobotLabGameScreen(
                 // EDUCATIONAL MISSIONS TAB (7 challenge modes)
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = CardWhite.copy(alpha = 0.96f),
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(2.dp, DeepPurple.copy(alpha = 0.45f)),
+                    color = CreamCardTop,
+                    shadowElevation = 7.dp,
+                    border = BorderStroke(2.5.dp, GoldBevelMid),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier
+                            .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                            .padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Row(
@@ -1125,15 +1137,25 @@ fun RobotLabGameScreen(
                                         val isUsed = opt.id in usedOptionIds
                                         Surface(
                                             shape = RoundedCornerShape(18.dp),
-                                            color = if (isUsed) MintLight else CardWhite,
-                                            border = BorderStroke(2.dp, if (isUsed) FreshGreen else DeepPurple.copy(alpha = 0.35f)),
+                                            color = if (isUsed) MintLight else CreamCardTop,
+                                            shadowElevation = if (isUsed) 2.dp else 5.dp,
+                                            border = BorderStroke(2.5.dp, if (isUsed) FreshGreen else GoldBevelMid),
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .height(68.dp)
                                                 .clickable(enabled = !isUsed && !roundResolved) { handleMissionOption(opt) }
                                                 .testTag("robot_opt_$idx")
                                         ) {
-                                            Box(contentAlignment = Alignment.Center) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .then(
+                                                        if (!isUsed) {
+                                                            Modifier.background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                                        } else Modifier
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
                                                 Text(
                                                     text = opt.displayText,
                                                     fontSize = 24.sp,
@@ -1155,9 +1177,9 @@ fun RobotLabGameScreen(
                                         val isHighlighted = session.currentChallengeHintLevel > 0 && opt.isCorrect
                                         Surface(
                                             shape = RoundedCornerShape(20.dp),
-                                            color = if (isHighlighted) ButtonGoldTop.copy(alpha = 0.25f) else CardWhite,
-                                            shadowElevation = 5.dp,
-                                            border = BorderStroke(2.dp, if (isHighlighted) ButtonGoldTop else DeepPurple.copy(alpha = 0.35f)),
+                                            color = if (isHighlighted) ButtonGoldTop.copy(alpha = 0.28f) else CreamCardTop,
+                                            shadowElevation = 6.dp,
+                                            border = BorderStroke(2.5.dp, if (isHighlighted) GoldBevelDark else GoldBevelMid),
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .height(114.dp)
@@ -1167,6 +1189,11 @@ fun RobotLabGameScreen(
                                             Column(
                                                 modifier = Modifier
                                                     .fillMaxSize()
+                                                    .then(
+                                                        if (!isHighlighted) {
+                                                            Modifier.background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
+                                                        } else Modifier
+                                                    )
                                                     .padding(8.dp),
                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                                 verticalArrangement = Arrangement.Center

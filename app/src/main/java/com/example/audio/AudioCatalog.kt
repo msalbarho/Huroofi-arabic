@@ -7,9 +7,14 @@ import com.example.reading.ArabicSyllableCatalog
 import com.example.reading.ReadingComprehensionCatalog
 import com.example.reading.ReadingRoomId
 import com.example.story.ArabicStoryCatalog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
 object AudioCatalog {
@@ -842,44 +847,81 @@ object AudioCatalog {
     )
 
     private const val ASSET_METADATA_FILENAME = "audio_asset_metadata.json"
+    private val metadataLoadLock = Any()
+    private val preloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
     private var cachedMetadataEntries: Map<String, BundledAssetMetadataEntry>? = null
 
+    @Volatile
+    private var preloadStartedForPackage: String? = null
+
+    private val rawResourceIdCache = ConcurrentHashMap<String, Int>()
+    private val bundledIntegrityCache = ConcurrentHashMap<String, Boolean>()
+
     fun invalidateMetadataCache() {
-        cachedMetadataEntries = null
+        synchronized(metadataLoadLock) {
+            cachedMetadataEntries = null
+            preloadStartedForPackage = null
+            rawResourceIdCache.clear()
+            bundledIntegrityCache.clear()
+        }
+    }
+
+    fun isMetadataCacheWarm(): Boolean = cachedMetadataEntries != null
+
+    fun preloadMetadataAsync(context: Context) {
+        if (cachedMetadataEntries != null) return
+        val appCtx = context.applicationContext ?: context
+        val pkg = appCtx.packageName
+        if (preloadStartedForPackage == pkg) return
+        preloadStartedForPackage = pkg
+        preloadScope.launch {
+            loadBundledAssetMetadata(appCtx)
+        }
     }
 
     fun loadBundledAssetMetadata(context: Context): Map<String, BundledAssetMetadataEntry> {
         cachedMetadataEntries?.let { return it }
-        val loaded = try {
-            val rawJson = context.assets.open(ASSET_METADATA_FILENAME).bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val root = JSONObject(rawJson)
-            val clipsObj = root.optJSONObject("clips") ?: JSONObject()
-            val map = LinkedHashMap<String, BundledAssetMetadataEntry>()
-            val keys = clipsObj.keys()
-            while (keys.hasNext()) {
-                val clipId = keys.next()
-                val obj = clipsObj.optJSONObject(clipId) ?: continue
-                map[clipId] = BundledAssetMetadataEntry(
-                    fileName = obj.optString("file_name", ""),
-                    availabilityStatus = AudioAvailabilityStatus.fromCode(obj.optString("availability_status")),
-                    recordingSource = AudioRecordingSource.fromCode(obj.optString("recording_source")),
-                    linguisticReviewStatus = LinguisticReviewStatus.fromCode(obj.optString("linguistic_review_status")),
-                    license = obj.optString("license", "Pending studio recording"),
-                    durationMs = obj.optLong("duration_ms", 0L),
-                    fileSizeBytes = obj.optLong("file_size_bytes", 0L),
-                    voiceName = obj.optString("voice_name", "")
-                )
+        synchronized(metadataLoadLock) {
+            cachedMetadataEntries?.let { return it }
+            val loaded = try {
+                val rawJson = context.assets.open(ASSET_METADATA_FILENAME).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val root = JSONObject(rawJson)
+                val clipsObj = root.optJSONObject("clips")
+                if (clipsObj == null) {
+                    emptyMap()
+                } else {
+                    val map = LinkedHashMap<String, BundledAssetMetadataEntry>(clipsObj.length())
+                    val keys = clipsObj.keys()
+                    while (keys.hasNext()) {
+                        val clipId = keys.next()
+                        val obj = clipsObj.optJSONObject(clipId) ?: continue
+                        map[clipId] = BundledAssetMetadataEntry(
+                            fileName = obj.optString("file_name", ""),
+                            availabilityStatus = AudioAvailabilityStatus.fromCode(obj.optString("availability_status")),
+                            recordingSource = AudioRecordingSource.fromCode(obj.optString("recording_source")),
+                            linguisticReviewStatus = LinguisticReviewStatus.fromCode(obj.optString("linguistic_review_status")),
+                            license = obj.optString("license", "Pending studio recording"),
+                            durationMs = obj.optLong("duration_ms", 0L),
+                            fileSizeBytes = obj.optLong("file_size_bytes", 0L),
+                            voiceName = obj.optString("voice_name", ""),
+                            ownerApproval = obj.optString("owner_approval", ""),
+                            humanListened = obj.optBoolean("human_listened", false),
+                            approvedForDevBuild = obj.optBoolean("approved_for_dev_build", false),
+                            futureReviewFlag = obj.optString("future_review_flag", "")
+                        )
+                    }
+                    map.toMap()
+                }
+            } catch (_: Exception) {
+                emptyMap()
             }
-            map.toMap()
-        } catch (_: Exception) {
-            emptyMap()
+            if (loaded.isNotEmpty()) {
+                cachedMetadataEntries = loaded
+            }
+            return loaded
         }
-        if (loaded.isNotEmpty()) {
-            cachedMetadataEntries = loaded
-        }
-        return loaded
     }
 
     fun getMetadataEntry(context: Context, clipId: String): BundledAssetMetadataEntry? =
@@ -908,6 +950,68 @@ object AudioCatalog {
         return resolveRawResourceId(context, spec.rawResourceName) != 0
     }
 
+    fun hasUnresolvedReviewFlag(context: Context, clipId: String?): Boolean {
+        if (clipId.isNullOrBlank()) return false
+        return getMetadataEntry(context, clipId)?.futureReviewFlag?.isNotBlank() == true
+    }
+
+    fun verifyBundledClipIntegrity(
+        context: Context,
+        clipId: String,
+        metadataOverride: Map<String, BundledAssetMetadataEntry>? = null
+    ): Boolean {
+        val spec = clipsById[clipId] ?: return false
+        val rawResId = resolveRawResourceId(context, spec.rawResourceName)
+        if (rawResId == 0) return false
+
+        val metadata = metadataOverride ?: loadBundledAssetMetadata(context)
+        val meta = metadata[clipId] ?: return false
+        if (meta.fileName != "${spec.rawResourceName}.ogg") return false
+
+        if (metadataOverride == null) {
+            val cacheKey = "${context.packageName}:$clipId:$rawResId"
+            bundledIntegrityCache[cacheKey]?.let { return it }
+            val verified = checkRawOggIntegrity(context, rawResId, meta.fileSizeBytes)
+            bundledIntegrityCache[cacheKey] = verified
+            return verified
+        }
+        return checkRawOggIntegrity(context, rawResId, meta.fileSizeBytes)
+    }
+
+    private fun checkRawOggIntegrity(context: Context, rawResId: Int, expectedSizeBytes: Long): Boolean {
+        return try {
+            context.resources.openRawResource(rawResId).use { input ->
+                val header = ByteArray(4)
+                var headerRead = 0
+                while (headerRead < 4) {
+                    val r = input.read(header, headerRead, 4 - headerRead)
+                    if (r <= 0) break
+                    headerRead += r
+                }
+                if (headerRead < 4) return false
+                if (header[0] != 'O'.code.toByte() ||
+                    header[1] != 'g'.code.toByte() ||
+                    header[2] != 'g'.code.toByte() ||
+                    header[3] != 'S'.code.toByte()
+                ) {
+                    return false
+                }
+                var totalBytes = headerRead.toLong()
+                val buf = ByteArray(4096)
+                while (true) {
+                    val read = input.read(buf)
+                    if (read <= 0) break
+                    totalBytes += read
+                }
+                if (totalBytes <= 0L) return false
+                if (expectedSizeBytes > 0L && totalBytes != expectedSizeBytes) return false
+                true
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun getClipAvailability(context: Context, clipId: String): AudioAvailabilityStatus {
         val spec = clipsById[clipId] ?: return AudioAvailabilityStatus.MISSING_STUDIO_ASSET
         if (resolveRawResourceId(context, spec.rawResourceName) == 0) {
@@ -926,6 +1030,122 @@ object AudioCatalog {
             AudioAvailabilityStatus.BUNDLED_UNREVIEWED
         }
     }
+
+    /**
+     * Explicit 5-level audio policy separating:
+     * 1) Playback permission
+     * 2) Educational practice permission
+     * 3) Standard listening-choice scoring (requires valid bundled file + metadata parity + owner approval + no unresolved review flag)
+     * 4) Sensitive phonetic contrast / harakat / madd scoring (strictly requires human-listened review)
+     * 5) Child pronunciation inference (never inferred from model audio or local voice mirror)
+     */
+    fun evaluateUsagePolicy(
+        context: Context?,
+        clipId: String?,
+        ttsStatus: TtsArabicStatus,
+        metadataOverride: Map<String, BundledAssetMetadataEntry>? = null
+    ): AudioUsagePolicyDecision {
+        val spec = clipId?.let { clipsById[it] }
+        val isTtsReady = ttsStatus == TtsArabicStatus.READY_OFFLINE
+
+        if (context == null || clipId.isNullOrBlank()) {
+            return AudioUsagePolicyDecision(
+                clipId = clipId,
+                canPlayAudio = isTtsReady,
+                canUseInPractice = isTtsReady,
+                canScoreStandardListening = (clipId == null && isTtsReady),
+                canScoreSensitivePhonetics = false,
+                canInferChildPronunciation = false,
+                isBundledValid = false,
+                hasUnresolvedReviewFlag = false,
+                approvalTier = AudioApprovalTier.UNAPPROVED_OR_MISSING,
+                blockReason = if (context == null) "MISSING_CONTEXT" else "MISSING_CLIP_ID"
+            )
+        }
+
+        if (spec == null) {
+            return AudioUsagePolicyDecision(
+                clipId = clipId,
+                canPlayAudio = isTtsReady,
+                canUseInPractice = isTtsReady,
+                canScoreStandardListening = isTtsReady,
+                canScoreSensitivePhonetics = false,
+                canInferChildPronunciation = false,
+                isBundledValid = false,
+                hasUnresolvedReviewFlag = false,
+                approvalTier = AudioApprovalTier.UNAPPROVED_OR_MISSING,
+                blockReason = if (isTtsReady) null else "CLIP_NOT_IN_CATALOG"
+            )
+        }
+
+        val metadata = metadataOverride ?: loadBundledAssetMetadata(context)
+        val meta = metadata[clipId]
+        val rawResId = resolveRawResourceId(context, spec.rawResourceName)
+        val isBundledValid = rawResId != 0 && verifyBundledClipIntegrity(context, clipId, metadata)
+        val hasFlag = meta?.futureReviewFlag?.isNotBlank() == true
+
+        if (!spec.isSpeechAsset) {
+            return AudioUsagePolicyDecision(
+                clipId = clipId,
+                canPlayAudio = isBundledValid,
+                canUseInPractice = isBundledValid,
+                canScoreStandardListening = isBundledValid,
+                canScoreSensitivePhonetics = false,
+                canInferChildPronunciation = false,
+                isBundledValid = isBundledValid,
+                hasUnresolvedReviewFlag = false,
+                approvalTier = if (isBundledValid) AudioApprovalTier.SYNTHESIZED_SFX else AudioApprovalTier.UNAPPROVED_OR_MISSING,
+                blockReason = if (isBundledValid) null else "CORRUPT_OR_MISSING_SFX"
+            )
+        }
+
+        val isOwnerListened = meta?.availabilityStatus == AudioAvailabilityStatus.BUNDLED_REVIEWED &&
+            meta.linguisticReviewStatus == LinguisticReviewStatus.APPROVED &&
+            (meta.humanListened || meta.ownerApproval == "OWNER_APPROVED_LISTENED" || meta.ownerApproval.isBlank())
+
+        val isOwnerBulkApproved = !isOwnerListened &&
+            meta?.availabilityStatus == AudioAvailabilityStatus.BUNDLED_UNREVIEWED &&
+            (meta.approvedForDevBuild || meta.ownerApproval == "OWNER_APPROVED_BULK")
+
+        val approvalTier = when {
+            !isBundledValid -> AudioApprovalTier.UNAPPROVED_OR_MISSING
+            isOwnerListened -> AudioApprovalTier.OWNER_APPROVED_LISTENED
+            isOwnerBulkApproved -> AudioApprovalTier.OWNER_APPROVED_BULK
+            else -> AudioApprovalTier.UNAPPROVED_OR_MISSING
+        }
+
+        val canPlay = isBundledValid || isTtsReady
+        val canScoreStandard = isBundledValid &&
+            !hasFlag &&
+            (isOwnerListened || isOwnerBulkApproved)
+        val canScoreSensitive = isBundledValid &&
+            !hasFlag &&
+            isOwnerListened
+
+        val blockReason = when {
+            !isBundledValid && rawResId == 0 -> "MISSING_BUNDLED_AUDIO"
+            !isBundledValid -> "CORRUPT_OR_METADATA_MISMATCH"
+            hasFlag -> "UNRESOLVED_REVIEW_FLAG:${meta?.futureReviewFlag}"
+            !isOwnerListened && !isOwnerBulkApproved -> "UNAPPROVED_AUDIO"
+            !isOwnerListened -> "SENSITIVE_REQUIRES_LISTENED_REVIEW"
+            else -> null
+        }
+
+        return AudioUsagePolicyDecision(
+            clipId = clipId,
+            canPlayAudio = canPlay,
+            canUseInPractice = canPlay,
+            canScoreStandardListening = canScoreStandard,
+            canScoreSensitivePhonetics = canScoreSensitive,
+            canInferChildPronunciation = false,
+            isBundledValid = isBundledValid,
+            hasUnresolvedReviewFlag = hasFlag,
+            approvalTier = approvalTier,
+            blockReason = blockReason
+        )
+    }
+
+    fun canInferChildPronunciationAccuracy(@Suppress("UNUSED_PARAMETER") clipId: String? = null): Boolean = false
 
     fun resolvePlaybackTier(
         context: Context,
@@ -948,15 +1168,21 @@ object AudioCatalog {
     }
 
     fun isClipApprovedForEvaluation(context: Context, clipId: String): Boolean =
-        getClipAvailability(context, clipId) == AudioAvailabilityStatus.BUNDLED_REVIEWED
+        evaluateUsagePolicy(context, clipId, TtsArabicStatus.UNINITIALIZED).canScoreSensitivePhonetics
 
     fun resolveRawResourceId(context: Context, rawResourceName: String): Int {
         if (rawResourceName.isBlank()) return 0
-        return try {
+        val cacheKey = "${context.packageName}:$rawResourceName"
+        rawResourceIdCache[cacheKey]?.let { return it }
+        val resolved = try {
             context.resources.getIdentifier(rawResourceName, "raw", context.packageName)
         } catch (_: Exception) {
             0
         }
+        if (resolved != 0) {
+            rawResourceIdCache[cacheKey] = resolved
+        }
+        return resolved
     }
 
     private fun readRawResourceByteCount(context: Context, rawResId: Int): Long {

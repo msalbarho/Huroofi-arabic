@@ -70,10 +70,13 @@ import com.example.ui.theme.ButtonGoldShadow
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelLight
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.GoldenYellow
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.MintLight
@@ -185,9 +188,14 @@ fun StoryPageSceneStage(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(210.dp)
+                .height(216.dp)
+                .shadow(8.dp, RoundedCornerShape(24.dp))
                 .clip(RoundedCornerShape(24.dp))
-                .border(2.5.dp, if (scene.isNightScene) Color(0xFF818CF8) else MintLight, RoundedCornerShape(24.dp))
+                .border(
+                    width = 3.dp,
+                    color = if (scene.isNightScene) Color(0xFF818CF8) else GoldBevelMid,
+                    shape = RoundedCornerShape(24.dp)
+                )
                 .clickable(role = Role.Button, onClick = onInteractiveTap)
                 .testTag("story_scene_canvas")
         ) {
@@ -428,8 +436,11 @@ fun StoryBookCover3DCard(
                 .clickable(role = Role.Button, onClick = onOpenStory)
                 .testTag("story_card_${story.id}"),
             shape = RoundedCornerShape(24.dp),
-            color = CardWhite,
-            border = BorderStroke(if (isRecommended) 3.dp else 2.dp, if (isRecommended) ButtonGoldTop else accent.copy(alpha = 0.55f))
+            color = CreamCardTop,
+            border = BorderStroke(
+                width = if (isRecommended) 3.dp else 2.dp,
+                color = if (isRecommended) GoldBevelMid else accent.copy(alpha = 0.6f)
+            )
         ) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 // Book Spine Ribbon
@@ -649,9 +660,9 @@ fun MagicalTreehouseLibraryBanner(
         modifier = modifier
             .fillMaxWidth()
             .shadow(10.dp, RoundedCornerShape(28.dp))
-            .border(3.dp, CardWhite, RoundedCornerShape(28.dp)),
+            .border(3.dp, GoldBevelMid, RoundedCornerShape(28.dp)),
         shape = RoundedCornerShape(28.dp),
-        color = CardWhite
+        color = CreamCardTop
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Box(

@@ -67,6 +67,7 @@ import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiSpeechBubble
 import com.example.ui.components.HuroofiStarCounter
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.theme.ButtonGoldShadow
 import com.example.ui.theme.ButtonGoldTop
@@ -74,10 +75,12 @@ import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlueLight
 import com.example.ui.theme.TextDark
@@ -139,6 +142,7 @@ fun PhoneticDiscriminationScreen(
     val questionNonce = remember(roundIndex) { UUID.randomUUID().toString() }
     var answeredCorrectly by remember(questionNonce) { mutableStateOf<Boolean?>(null) }
     var wrongAttemptsInRound by remember(questionNonce) { mutableIntStateOf(0) }
+    var useVisualAlternative by remember(questionNonce) { mutableStateOf(false) }
 
     fun playCurrentPromptAudio() {
         val clipId = question.audioClipId
@@ -194,31 +198,11 @@ fun PhoneticDiscriminationScreen(
                     testTag = "phonetic_back_button"
                 )
 
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = CardWhite,
-                    shadowElevation = 4.dp,
-                    border = BorderStroke(1.5.dp, SkyBlueLight)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Hearing,
-                            contentDescription = null,
-                            tint = DeepPurple,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "التَّمْيِيزُ الصَّوْتِيُّ (${roundIndex + 1})",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = DeepBlue
-                        )
-                    }
-                }
+                HuroofiWoodHeaderBanner(
+                    title = "التَّمْيِيزُ الصَّوْتِيُّ (${roundIndex + 1})",
+                    leadingIcon = Icons.Default.Hearing,
+                    fontSize = 14
+                )
 
                 HuroofiStarCounter(stars = stars)
             }
@@ -228,62 +212,101 @@ fun PhoneticDiscriminationScreen(
             val context = LocalContext.current
             val requireReviewedSpeech = question.mode == PhoneticExerciseMode.CONFUSABLE_PAIR ||
                 question.mode == PhoneticExerciseMode.HARAKAT_SHORT_VS_LONG
-            val canScoreListening = ArabicReadingEngine.canScoreListeningExercise(
+            val policyDecision = AudioCatalog.evaluateUsagePolicy(
                 context = context,
                 clipId = question.audioClipId,
-                ttsStatus = ttsArabicStatus,
-                requireReviewedSpeech = requireReviewedSpeech
+                ttsStatus = ttsArabicStatus
             )
+            val canScoreListening = if (requireReviewedSpeech) {
+                policyDecision.canScoreSensitivePhonetics
+            } else {
+                policyDecision.canScoreStandardListening
+            }
             val showAudioReadinessBanner = !canScoreListening && (
-                requireReviewedSpeech || ttsArabicStatus in setOf(
-                    TtsArabicStatus.MISSING_LANGUAGE_DATA,
-                    TtsArabicStatus.UNSUPPORTED,
-                    TtsArabicStatus.READY_NETWORK_ONLY,
-                    TtsArabicStatus.ENGINE_ERROR
-                )
+                requireReviewedSpeech || !policyDecision.canPlayAudio || policyDecision.hasUnresolvedReviewFlag
             )
             if (showAudioReadinessBanner) {
+                val hasBundledClip = policyDecision.isBundledValid
+                val bannerTitle = when {
+                    useVisualAlternative -> "تَحَدِّي التَّمْيِيزِ الْبَصَرِيِّ الْبَدِيلُ"
+                    hasBundledClip && policyDecision.hasUnresolvedReviewFlag ->
+                        "تَدْرِيبٌ سَمْعِيٌّ حُرٌّ (قَيْدُ الْمُرَاجَعَةِ الصَّوْتِيَّةِ)"
+                    hasBundledClip ->
+                        "تَدْرِيبٌ سَمْعِيٌّ حُرٌّ — صَوْتُ التَّطْبِيقِ يَعْمَلُ دُونَ إِنْتَرْنِت"
+                    else ->
+                        "الصَّوْتُ غَيْرُ مُتَاحٍ لِهَذَا التَّمْرِينِ حَالِيًّا"
+                }
+                val bannerBody = when {
+                    useVisualAlternative ->
+                        "تَتَدَرَّبُ الْآنَ عَلَى التَّمْيِيزِ الْبَصَرِيِّ لِلْحَرْفِ وَالْحَرَكَةِ، وَتُحْتَسَبُ نُجُومُ التَّمْيِيزِ الْبَصَرِيِّ فَقَطْ."
+                    hasBundledClip && policyDecision.hasUnresolvedReviewFlag ->
+                        "يُمْكِنُكَ سَمَاعُ الْمَقْطَعِ وَالتَّدَرُّبُ بِحُرِّيَّةٍ؛ وَلِحِفْظِ تَقَدُّمِكَ يُمْكِنُكَ اخْتِيَارُ التَّحَدِّي الْبَصَرِيِّ أَدْنَاهُ."
+                    hasBundledClip ->
+                        "يُمْكِنُكَ الِاسْتِمَاعُ بِحُرِّيَّةٍ (تُحْتَسَبُ نُجُومُ الِاسْتِمَاعِ بَعْدَ الْمُرَاجَعَةِ السَّمْعِيَّةِ). يُمْكِنُكَ أَيْضًا تَجْرِبَةُ التَّحَدِّي الْبَصَرِيِّ لِكَسْبِ التَّقَدُّمِ!"
+                    else ->
+                        "يُمْكِنُكَ مُتَابَعَةُ التَّعَلُّمِ عَبْرَ التَّحَدِّي الْبَصَرِيِّ الْبَدِيلِ أَدْنَاهُ دُونَ تَوَقُّفٍ."
+                }
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = ButtonGoldTop.copy(alpha = 0.25f),
-                    border = BorderStroke(1.5.dp, ButtonGoldShadow),
+                    color = if (useVisualAlternative) MintLight else ButtonGoldTop.copy(alpha = 0.25f),
+                    border = BorderStroke(1.5.dp, if (useVisualAlternative) FreshGreen else ButtonGoldShadow),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 10.dp)
                         .testTag("phonetic_tts_warning_banner")
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Warning,
-                            contentDescription = null,
-                            tint = CheerfulRed,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (requireReviewedSpeech && ttsArabicStatus == TtsArabicStatus.READY_OFFLINE) {
-                                    "تَدْرِيبٌ سَمْعِيٌّ حُرٌّ (بِانْتِظَارِ تَسْجِيلٍ بَشَرِيٍّ مُرَاجَعٍ)"
-                                } else {
-                                    ttsArabicStatus.labelAr
-                                },
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = DeepBlue
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (useVisualAlternative) Icons.Default.CheckCircle else Icons.Default.Warning,
+                                contentDescription = null,
+                                tint = if (useVisualAlternative) DarkGreen else CheerfulRed,
+                                modifier = Modifier.size(22.dp)
                             )
-                            Text(
-                                text = if (requireReviewedSpeech && ttsArabicStatus == TtsArabicStatus.READY_OFFLINE) {
-                                    "تَدْرِيبٌ حُرٌّ دُونَ احْتِسَابِ نُجُومٍ أَوْ إِتْقَانٍ لِهَذَا التَّمْرِينِ السَّمْعِيِّ الدَّقِيقِ حَتَّى تُضَافَ تَسْجِيلَاتٌ بَشَرِيَّةٌ مُعْتَمَدَةٌ."
-                                } else {
-                                    "تَدْرِيبٌ حُرٌّ دُونَ احْتِسَابِ نُجُومٍ أَوْ إِتْقَانٍ حَتَّى يَتَوَفَّرَ الصَّوْتُ الْعَرَبِيُّ الْمَحَلِّيُّ؛ يُرْجَى تَنْزِيلُ حِزْمَةِ الصَّوْتِ الْعَرَبِيَّةِ فِي إِعْدَادَاتِ الْجِهَازِ."
-                                },
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextDark
-                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = bannerTitle,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = DeepBlue
+                                )
+                                Text(
+                                    text = bannerBody,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextDark
+                                )
+                            }
+                        }
+                        if (!useVisualAlternative) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = DeepPurple,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        useVisualAlternative = true
+                                        answeredCorrectly = null
+                                        wrongAttemptsInRound = 0
+                                    }
+                                    .testTag("phonetic_switch_visual_alternative")
+                            ) {
+                                Text(
+                                    text = "جَرِّبِ التَّحَدِّيَ الْبَصَرِيَّ الْبَدِيلَ لِكَسْبِ النُّجُومِ",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = CardWhite,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -295,8 +318,8 @@ fun PhoneticDiscriminationScreen(
                     .fillMaxWidth()
                     .shadow(8.dp, RoundedCornerShape(28.dp)),
                 shape = RoundedCornerShape(28.dp),
-                color = CardWhite,
-                border = BorderStroke(2.5.dp, CardWhite)
+                color = CreamCardTop,
+                border = BorderStroke(2.5.dp, GoldBevelMid)
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
@@ -319,12 +342,52 @@ fun PhoneticDiscriminationScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = question.promptTextAr,
+                        text = if (useVisualAlternative) {
+                            "التَّحَدِّي الْبَصَرِيُّ: طَابِقْ مَا تَرَاهُ أَمَامَكَ مَعَ الْخِيَارِ الصَّحِيحِ!"
+                        } else {
+                            question.promptTextAr
+                        },
                         fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = DeepBlue,
                         textAlign = TextAlign.Center
                     )
+
+                    if (useVisualAlternative) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        val visualHint = AudioCatalog.getConfusionGroupFor(question.targetId)?.hintArabic
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = SkyBlueLight.copy(alpha = 0.4f),
+                            border = BorderStroke(1.5.dp, DeepBlue.copy(alpha = 0.35f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("phonetic_visual_clue_box")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "الْمَطْلُوبُ بَصَرِيًّا: ${question.spokenPromptText}",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = DeepPurple,
+                                    textAlign = TextAlign.Center
+                                )
+                                if (!visualHint.isNullOrBlank()) {
+                                    Text(
+                                        text = visualHint,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextDark,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -383,33 +446,49 @@ fun PhoneticDiscriminationScreen(
                             .clip(RoundedCornerShape(24.dp))
                             .border(
                                 width = if (isWinnerShown) 3.5.dp else 2.dp,
-                                color = if (isWinnerShown) FreshGreen else DeepBlue.copy(alpha = 0.45f),
+                                color = if (isWinnerShown) FreshGreen else GoldBevelMid,
                                 shape = RoundedCornerShape(24.dp)
                             )
                             .clickable(enabled = answeredCorrectly != true) {
+                                val visualSkill = when (question.mode) {
+                                    PhoneticExerciseMode.CONFUSABLE_PAIR -> SkillType.SIMILAR_LETTERS_DISCRIMINATION
+                                    PhoneticExerciseMode.HARAKAT_SHORT_VS_LONG -> SkillType.HARAKAT
+                                    else -> SkillType.VISUAL_RECOGNITION
+                                }
+                                val visualActivity = when (question.mode) {
+                                    PhoneticExerciseMode.CONFUSABLE_PAIR -> ActivityType.SIMILAR_LETTER_QUIZ
+                                    PhoneticExerciseMode.HARAKAT_SHORT_VS_LONG -> ActivityType.HARAKAT_QUIZ
+                                    else -> ActivityType.LETTER_QUIZ
+                                }
+                                val allowAttemptScoring = canScoreListening || useVisualAlternative
+                                val activeSkill = if (useVisualAlternative) visualSkill else question.skillType
+                                val activeActivity = if (useVisualAlternative) visualActivity else ActivityType.PHONETIC_DISCRIMINATION
+                                val claimPrefix = if (useVisualAlternative) "phonetic_visual" else "phonetic"
+                                val attemptIdPrefix = if (useVisualAlternative) "phon_vis" else "phon"
+
                                 if (opt.isCorrect) {
                                     answeredCorrectly = true
-                                    if (canScoreListening) {
+                                    if (allowAttemptScoring) {
                                         onRecordAttempt(
-                                            "phon_${sessionId}_r${roundIndex}_ok",
+                                            "${attemptIdPrefix}_${sessionId}_r${roundIndex}_ok",
                                             question.targetId,
-                                            question.skillType,
-                                            ActivityType.PHONETIC_DISCRIMINATION,
+                                            activeSkill,
+                                            activeActivity,
                                             true,
                                             question.linkedLetterChar,
-                                            "phonetic_${question.mode.name}_${question.targetId}"
+                                            "${claimPrefix}_${question.mode.name}_${question.targetId}"
                                         )
                                     }
                                     onPlayClip("feedback_excellent", "مُمْتَازٌ يَا بَطَلُ! إِجَابَةٌ صَحِيحَةٌ!")
                                 } else {
                                     wrongAttemptsInRound += 1
                                     answeredCorrectly = false
-                                    if (canScoreListening) {
+                                    if (allowAttemptScoring) {
                                         onRecordAttempt(
-                                            "phon_${sessionId}_r${roundIndex}_err_$wrongAttemptsInRound",
+                                            "${attemptIdPrefix}_${sessionId}_r${roundIndex}_err_$wrongAttemptsInRound",
                                             question.targetId,
-                                            question.skillType,
-                                            ActivityType.PHONETIC_DISCRIMINATION,
+                                            activeSkill,
+                                            activeActivity,
                                             false,
                                             question.linkedLetterChar,
                                             null
@@ -420,7 +499,7 @@ fun PhoneticDiscriminationScreen(
                             }
                             .testTag("phonetic_choice_$idx"),
                         shape = RoundedCornerShape(24.dp),
-                        color = if (isWinnerShown) MintLight else CardWhite
+                        color = if (isWinnerShown) MintLight else CreamCardTop
                     ) {
                         Column(
                             modifier = Modifier

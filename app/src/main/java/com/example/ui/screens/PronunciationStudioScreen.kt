@@ -83,6 +83,7 @@ import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiStarCounter
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldShadow
@@ -91,10 +92,12 @@ import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LilacLight
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
@@ -220,30 +223,11 @@ fun PronunciationStudioScreen(
                         testTag = "pronunciation_back_button"
                     )
 
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = CardWhite,
-                        shadowElevation = 4.dp
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Mic,
-                                contentDescription = null,
-                                tint = DeepPurple,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = "اسْتُودْيُو النُّطْقِ",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = DeepBlue
-                            )
-                        }
-                    }
+                    HuroofiWoodHeaderBanner(
+                        title = "اسْتُودْيُو النُّطْقِ",
+                        leadingIcon = Icons.Default.Mic,
+                        fontSize = 15
+                    )
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -300,7 +284,7 @@ fun PronunciationStudioScreen(
                             )
                             if (activeAudioState.missingStudioAssetClipId != null) {
                                 Text(
-                                    text = "مُلَاحَظَةٌ: مَلَفُّ النُّطْقِ الْبَشَرِيِّ (${activeAudioState.missingStudioAssetClipId}) غَيْرُ مُضَمَّنٍ بَعْدُ — يَعْمَلُ النُّطْقُ التَّوْجِيهِيُّ الْمُؤَقَّتُ.",
+                                    text = "مُلَاحَظَةٌ: يَعْمَلُ النُّطْقُ التَّوْجِيهِيُّ لِهَذَا الْمَقْطَعِ حَالِيًّا.",
                                     fontSize = 10.sp,
                                     color = AmberDark,
                                     fontWeight = FontWeight.SemiBold
@@ -319,9 +303,9 @@ fun PronunciationStudioScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .shadow(8.dp, RoundedCornerShape(28.dp))
-                        .border(3.dp, CardWhite, RoundedCornerShape(28.dp)),
+                        .border(2.5.dp, GoldBevelMid, RoundedCornerShape(28.dp)),
                     shape = RoundedCornerShape(28.dp),
-                    color = CardWhite
+                    color = CreamCardTop
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),

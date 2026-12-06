@@ -334,12 +334,38 @@ fun HarakatRoomContent(
                             testTag = "harakat_listen_play"
                         )
                         if (!audioReady) {
-                            Text(
-                                text = "لِنُطْقٍ سَمْعِيٍّ دَقِيقٍ يُفَضَّلُ تَوَفُّرُ الصَّوْتِ دُونَ اتِّصَالٍ. التَّحَدِّي التَّفَاعُلِيُّ يَبْقَى مُتَاحًا.",
-                                fontSize = 11.sp,
-                                color = Color(0xFFB45309),
-                                textAlign = TextAlign.Center
-                            )
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "صَوْتُ التَّطْبِيقِ يَعْمَلُ دُونَ إِنْتَرْنِت لِلتَّدْرِيبِ السَّمْعِيِّ الْحُرِّ، وَلِكَسْبِ النُّجُومِ وَالْإِتْقَانِ يُمْكِنُكَ الْبَدْءُ بِالتَّمْرِينِ الْبَصَرِيِّ.",
+                                    fontSize = 11.sp,
+                                    color = Color(0xFFB45309),
+                                    textAlign = TextAlign.Center
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = WarmOrange,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable {
+                                            mode = HarakatRoomMode.DISCRIMINATE_MARK
+                                            usedHintOnItem = false
+                                            callbacks.onSaveSession(ReadingRoomId.HARAKAT_ROOM, mode.name, itemIdx)
+                                        }
+                                        .testTag("harakat_switch_visual_mode")
+                                ) {
+                                    Text(
+                                        text = "الِانْتِقَالُ لِتَمْرِينِ الْحَرَكَةِ الْبَصَرِيِّ",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = CardWhite,
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+                                    )
+                                }
+                            }
                         }
                     } else {
                         Box(
@@ -592,12 +618,38 @@ fun MaddRoomContent(
                         testTag = "madd_hear_quiz_play"
                     )
                     if (!audioReady) {
-                        Text(
-                            text = "تَدْرِيبٌ حُرٌّ دُونَ احْتِسَابِ نُجُومٍ حَتَّى تَتَوَفَّرَ تَسْجِيلَاتٌ بَشَرِيَّةٌ مُرَاجَعَةٌ لِفُرُوقِ الْمَدِّ.",
-                            fontSize = 11.sp,
-                            color = Color(0xFFB45309),
-                            textAlign = TextAlign.Center
-                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "صَوْتُ التَّطْبِيقِ يَعْمَلُ دُونَ إِنْتَرْنِت لِلِاسْتِمَاعِ الْحُرِّ؛ وَلِاحْتِسَابِ النُّجُومِ وَالتَّقَدُّمِ انْتَقِلْ لِتَمْرِينِ الْمَدِّ الْبَصَرِيِّ.",
+                                fontSize = 11.sp,
+                                color = Color(0xFFB45309),
+                                textAlign = TextAlign.Center
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color(0xFF0284C7),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        mode = MaddRoomMode.ATTACH_MADD
+                                        usedHint = false
+                                        callbacks.onSaveSession(ReadingRoomId.MADD_ROOM, mode.name, pairIdx)
+                                    }
+                                    .testTag("madd_switch_visual_mode")
+                            ) {
+                                Text(
+                                    text = "الِانْتِقَالُ لِتَمْرِينِ الْمَدِّ الْبَصَرِيِّ",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = CardWhite,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+                                )
+                            }
+                        }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),

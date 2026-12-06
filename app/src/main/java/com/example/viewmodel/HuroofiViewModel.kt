@@ -323,6 +323,7 @@ class HuroofiViewModel(application: Application) : AndroidViewModel(application)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ParentsDashboardSnapshot())
 
     init {
+        AudioCatalog.preloadMetadataAsync(application)
         viewModelScope.launch {
             repository.operationCoordinator.runExclusive(markMaintenance = true) {
                 profileSwitchMutex.withLock {

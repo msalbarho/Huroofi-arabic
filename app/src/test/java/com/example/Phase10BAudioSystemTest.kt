@@ -43,6 +43,7 @@ import com.example.ui.screens.stories.StoryReaderScreen
 import com.example.ui.theme.HuroofiTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -242,11 +243,15 @@ class Phase10BAudioSystemTest {
         val engine = EducationalAudioEngine(context, enableTts = false, enableAudioHardware = false)
         try {
             engine.playClip("letter_alif_name")
-            Thread.sleep(100)
-            assertTrue(engine.activeState.value.isPlayingInstruction)
-            assertFalse(engine.activeState.value.isPaused)
-            assertEquals(AudioPlaybackTier.BUNDLED_UNREVIEWED, engine.activeState.value.playbackTier)
-            assertFalse(engine.activeState.value.usedTtsFallback)
+            val started = runBlocking {
+                withTimeout(5_000L) {
+                    engine.activeState.first { it.isPlayingInstruction && it.currentClipId == "letter_alif_name" }
+                }
+            }
+            assertTrue(started.isPlayingInstruction)
+            assertFalse(started.isPaused)
+            assertEquals(AudioPlaybackTier.BUNDLED_UNREVIEWED, started.playbackTier)
+            assertFalse(started.usedTtsFallback)
 
             engine.pauseInstructionalAudio()
             assertFalse(engine.activeState.value.isPlayingInstruction)
@@ -254,10 +259,14 @@ class Phase10BAudioSystemTest {
             assertEquals("letter_alif_name", engine.activeState.value.currentClipId)
 
             engine.resumeInstructionalAudio()
-            Thread.sleep(80)
-            assertTrue(engine.activeState.value.isPlayingInstruction)
-            assertFalse(engine.activeState.value.isPaused)
-            assertEquals("letter_alif_name", engine.activeState.value.currentClipId)
+            val resumed = runBlocking {
+                withTimeout(5_000L) {
+                    engine.activeState.first { it.isPlayingInstruction && !it.isPaused && it.currentClipId == "letter_alif_name" }
+                }
+            }
+            assertTrue(resumed.isPlayingInstruction)
+            assertFalse(resumed.isPaused)
+            assertEquals("letter_alif_name", resumed.currentClipId)
 
             engine.onAppBackgrounded()
             assertFalse(engine.activeState.value.isPlayingInstruction)

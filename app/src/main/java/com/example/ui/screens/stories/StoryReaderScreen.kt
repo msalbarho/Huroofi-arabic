@@ -84,8 +84,11 @@ import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.Huroofi3DButton
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
+import com.example.ui.components.HuroofiGlossyStarRow
 import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiRewardChestGraphic
 import com.example.ui.components.HuroofiStarCounter
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.components.StoryPageSceneStage
 import com.example.ui.components.StoryVisualKeyIcon
@@ -96,11 +99,13 @@ import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.CreamWhite
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlueLight
@@ -260,31 +265,14 @@ fun StoryReaderScreen(
                         }
                     }
 
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = CardWhite,
-                        border = BorderStroke(1.5.dp, accent.copy(alpha = 0.5f)),
-                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = story.titleAr,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = DeepBlue,
-                                maxLines = 1
-                            )
-                            Text(
-                                text = "صَفْحَةُ ${currentPageIndex + 1} / ${story.pages.size}",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = accent
-                            )
-                        }
-                    }
+                    HuroofiWoodHeaderBanner(
+                        title = story.titleAr,
+                        subtitle = "صَفْحَةُ ${currentPageIndex + 1} / ${story.pages.size}",
+                        fontSize = 13,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 8.dp)
+                    )
 
                     HuroofiStarCounter(stars = stars)
                 }
@@ -354,9 +342,9 @@ fun StoryReaderScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .shadow(10.dp, RoundedCornerShape(28.dp))
-                            .border(3.dp, CardWhite, RoundedCornerShape(28.dp)),
+                            .border(2.5.dp, GoldBevelMid, RoundedCornerShape(28.dp)),
                         shape = RoundedCornerShape(28.dp),
-                        color = CardWhite
+                        color = CreamCardTop
                     ) {
                         Column(
                             modifier = Modifier
@@ -383,8 +371,8 @@ fun StoryReaderScreen(
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(20.dp),
-                                color = CreamWhite,
-                                border = BorderStroke(1.5.dp, SkyBlueLight)
+                                color = CardWhite,
+                                border = BorderStroke(1.5.dp, GoldBevelMid.copy(alpha = 0.7f))
                             ) {
                                 Text(
                                     text = page.textAr,
@@ -662,11 +650,22 @@ fun StoryReaderScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             if (storyCompletedAllQuestions) {
-                                HuroofiMascot(
-                                    companion = CharacterCompanion.GIRL,
-                                    mood = MascotMood.CELEBRATING,
-                                    size = 72.dp
-                                )
+                                HuroofiGlossyStarRow(earnedCount = 3, totalCount = 3, starSize = 26.dp)
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    HuroofiMascot(
+                                        companion = CharacterCompanion.GIRL,
+                                        mood = MascotMood.CELEBRATING,
+                                        size = 70.dp
+                                    )
+                                    HuroofiRewardChestGraphic(
+                                        isOpen = true,
+                                        modifier = Modifier.size(64.dp)
+                                    )
+                                }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = "أَحْسَنْتَ! أَكْمَلْتَ قِصَّةَ: ${story.titleAr}",
@@ -719,7 +718,7 @@ fun StoryReaderScreen(
                                             .testTag("story_audio_offline_notice")
                                     ) {
                                         Text(
-                                            text = ttsArabicStatus.labelAr,
+                                            text = "صَوْتُ السُّؤَالِ غَيْرُ مُؤَهَّلٍ لِلتَّقْيِيمِ السَّمْعِيِّ حَالِيًّا — يُمْكِنُكَ قِرَاءَةُ السُّؤَالِ وَالْإِجَابَةُ بِحُرِّيَّةٍ.",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = AmberDark,

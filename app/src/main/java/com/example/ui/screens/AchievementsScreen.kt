@@ -57,8 +57,12 @@ import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
+import com.example.ui.components.HuroofiGlossyStarRow
 import com.example.ui.components.HuroofiProgressBar
+import com.example.ui.components.HuroofiRewardChestGraphic
+import com.example.ui.components.HuroofiRewardMedalGraphic
 import com.example.ui.components.HuroofiStarCounter
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.ModularRobotCanvas
 import com.example.ui.components.StoryVisualKeyIcon
 import com.example.ui.theme.AmberDark
@@ -66,10 +70,14 @@ import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelLight
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.GoldenYellow
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.TextDark
@@ -118,70 +126,67 @@ fun AchievementsScreen(
                     testTag = "achievements_back"
                 )
 
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = CardWhite,
-                    shadowElevation = 4.dp,
-                    border = BorderStroke(1.5.dp, ButtonGoldTop.copy(alpha = 0.65f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.EmojiEvents,
-                            contentDescription = null,
-                            tint = AmberDark,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "قَصْرُ الْإِنْجَازَاتِ",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = DeepBlue
-                        )
-                    }
-                }
+                HuroofiWoodHeaderBanner(
+                    title = "قَصْرُ الْإِنْجَازَاتِ",
+                    leadingIcon = Icons.Default.EmojiEvents,
+                    fontSize = 15
+                )
 
                 HuroofiStarCounter(stars = stars)
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Trophy Hero Banner
+            // Trophy & Treasure Hero Banner (06_Rewards_sheet.jpg aesthetic)
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .shadow(10.dp, RoundedCornerShape(30.dp))
                     .clip(RoundedCornerShape(30.dp))
-                    .border(3.dp, CardWhite, RoundedCornerShape(30.dp)),
+                    .border(2.5.dp, GoldBevelMid, RoundedCornerShape(30.dp)),
                 shape = RoundedCornerShape(30.dp),
-                color = CardWhite
+                color = CreamCardTop
             ) {
                 Row(
                     modifier = Modifier
                         .background(
                             Brush.horizontalGradient(
-                                listOf(CardWhite, ButtonGoldTop.copy(alpha = 0.14f))
+                                listOf(CreamCardTop, CreamCardBottom, GoldBevelLight.copy(alpha = 0.24f))
                             )
                         )
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .data(R.drawable.huroofi_trophy)
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = "كَأْسُ الْإِنْجَازَاتِ",
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(132.dp)
-                    )
+                    Box(contentAlignment = Alignment.BottomEnd) {
+                        AsyncImage(
+                            model = ImageRequest.Builder(LocalContext.current)
+                                .data(R.drawable.huroofi_trophy)
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = "كَأْسُ الْإِنْجَازَاتِ",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(124.dp)
+                        )
+                        HuroofiRewardChestGraphic(
+                            isOpen = unlockedCount > 0,
+                            modifier = Modifier.size(54.dp)
+                        )
+                    }
 
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
+                        HuroofiGlossyStarRow(
+                            earnedCount = when {
+                                unlockedCount >= 3 -> 3
+                                unlockedCount >= 1 -> 2
+                                stars > 0 -> 1
+                                else -> 0
+                            },
+                            totalCount = 3,
+                            starSize = 22.dp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "بَطَلُ حُرُوفِي!",
                             fontSize = 20.sp,
@@ -243,11 +248,11 @@ fun AchievementsScreen(
                         .fillMaxWidth()
                         .padding(vertical = 5.dp),
                     shape = RoundedCornerShape(22.dp),
-                    color = if (isUnlocked) CardWhite else CardWhite.copy(alpha = 0.78f),
+                    color = if (isUnlocked) CreamCardTop else CardWhite.copy(alpha = 0.80f),
                     shadowElevation = if (isUnlocked) 5.dp else 2.dp,
                     border = BorderStroke(
                         width = if (isUnlocked) 2.dp else 1.dp,
-                        color = if (isUnlocked) ButtonGoldTop else Color(0xFFCBD5E1)
+                        color = if (isUnlocked) GoldBevelMid else Color(0xFFCBD5E1)
                     )
                 ) {
                     Row(
@@ -255,23 +260,20 @@ fun AchievementsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isUnlocked) ButtonGoldTop.copy(alpha = 0.25f) else Color(0xFFE2E8F0)
-                                )
-                                .border(
-                                    2.dp,
-                                    if (isUnlocked) ButtonGoldTop else Color(0xFFCBD5E1),
-                                    CircleShape
-                                ),
+                            modifier = Modifier.size(60.dp),
                             contentAlignment = Alignment.Center
                         ) {
+                            HuroofiRewardMedalGraphic(
+                                badgeColor = if (isUnlocked) ButtonGoldTop else Color(0xFF94A3B8),
+                                isUnlocked = isUnlocked,
+                                modifier = Modifier.fillMaxSize()
+                            )
                             HuroofiCartoonIllustration(
                                 key = ach.iconType,
                                 contentDescription = ach.title,
-                                modifier = Modifier.size(40.dp),
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .padding(bottom = 6.dp),
                                 preferPhoto = false
                             )
                         }
@@ -594,11 +596,11 @@ fun AchievementsScreen(
                         .padding(vertical = 4.dp)
                         .testTag("story_badge_${badge.id}"),
                     shape = RoundedCornerShape(18.dp),
-                    color = if (isBadgeUnlocked) CardWhite else CardWhite.copy(alpha = 0.78f),
+                    color = if (isBadgeUnlocked) CreamCardTop else CardWhite.copy(alpha = 0.78f),
                     shadowElevation = if (isBadgeUnlocked) 4.dp else 1.dp,
                     border = BorderStroke(
                         width = if (isBadgeUnlocked) 1.5.dp else 1.dp,
-                        color = if (isBadgeUnlocked) ButtonGoldTop else Color(0xFFCBD5E1)
+                        color = if (isBadgeUnlocked) GoldBevelMid else Color(0xFFCBD5E1)
                     )
                 ) {
                     Row(
@@ -606,18 +608,20 @@ fun AchievementsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isBadgeUnlocked) ButtonGoldTop.copy(alpha = 0.22f) else Color(0xFFE2E8F0)
-                                ),
+                            modifier = Modifier.size(54.dp),
                             contentAlignment = Alignment.Center
                         ) {
+                            HuroofiRewardMedalGraphic(
+                                badgeColor = if (isBadgeUnlocked) DeepPurple else Color(0xFF94A3B8),
+                                isUnlocked = isBadgeUnlocked,
+                                modifier = Modifier.fillMaxSize()
+                            )
                             StoryVisualKeyIcon(
                                 visualKey = badge.iconKey,
                                 contentDescription = badge.titleAr,
-                                modifier = Modifier.size(34.dp)
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .padding(bottom = 5.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))

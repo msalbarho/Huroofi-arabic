@@ -82,8 +82,10 @@ import com.example.ui.components.HuroofiAdventureCard
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
+import com.example.ui.components.HuroofiGoldCreamCard
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiStarCounter
+import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
 import com.example.ui.theme.ButtonGoldShadow
 import com.example.ui.theme.ButtonGoldTop
@@ -91,11 +93,15 @@ import com.example.ui.theme.ButtonPurpleBottom
 import com.example.ui.theme.ButtonPurpleShadow
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CheerfulRed
+import com.example.ui.theme.CreamCardBottom
+import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.CreamWhite
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
+import com.example.ui.theme.GoldBevelLight
+import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LilacLight
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.MintLight
@@ -201,37 +207,11 @@ fun LetterLearningScreen(
 
                     HuroofiStarCounter(stars = stars)
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = CardWhite.copy(alpha = 0.94f),
-                            shadowElevation = 2.dp
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Box(modifier = Modifier.size(20.dp)) {
-                                    HuroofiCartoonIllustration(
-                                        key = "crown",
-                                        contentDescription = null,
-                                        modifier = Modifier.fillMaxSize(),
-                                        preferPhoto = false
-                                    )
-                                }
-                                Text(
-                                    text = "${safeIndex + 1} / ${ArabicCurriculum.letters.size}",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = DeepPurple
-                                )
-                            }
-                        }
-                    }
+                    HuroofiWoodHeaderBanner(
+                        title = "حَرْفُ ${letter.name}",
+                        subtitle = "${safeIndex + 1} / ${ArabicCurriculum.letters.size}",
+                        fontSize = 14
+                    )
 
                     CircularIconButton3D(
                         icon = Icons.Default.Home,
@@ -246,14 +226,12 @@ fun LetterLearningScreen(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // Main Interactive Storybook Frame
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .shadow(10.dp, RoundedCornerShape(32.dp))
-                        .border(4.dp, CardWhite, RoundedCornerShape(32.dp)),
-                    shape = RoundedCornerShape(32.dp),
-                    color = CardWhite.copy(alpha = 0.96f)
+                // Main Interactive Storybook Frame (Cream-Gold 3D Alphabet Card Aesthetic)
+                HuroofiGoldCreamCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 32.dp,
+                    borderColor = GoldBevelMid,
+                    shadowElevation = 12.dp
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -272,7 +250,7 @@ fun LetterLearningScreen(
                                     .height(156.dp)
                                     .scale(imageBounce.value)
                                     .clip(RoundedCornerShape(26.dp))
-                                    .border(3.dp, SkyBlueLight, RoundedCornerShape(26.dp))
+                                    .border(2.5.dp, GoldBevelMid, RoundedCornerShape(26.dp))
                                     .clickable {
                                         if (!reduceMotion) {
                                             scope.launch {
@@ -283,8 +261,8 @@ fun LetterLearningScreen(
                                         onSpeak("${letter.word}... ${letter.englishTranslation}")
                                     },
                                 shape = RoundedCornerShape(26.dp),
-                                color = CreamWhite,
-                                shadowElevation = 4.dp
+                                color = CreamCardTop,
+                                shadowElevation = 5.dp
                             ) {
                                 Box(modifier = Modifier.fillMaxSize()) {
                                     HuroofiCartoonIllustration(
@@ -321,8 +299,8 @@ fun LetterLearningScreen(
                                     .height(156.dp)
                                     .clip(RoundedCornerShape(26.dp))
                                     .border(
-                                        width = 3.dp,
-                                        color = Color(letter.accentColor).copy(alpha = 0.65f),
+                                        width = 2.5.dp,
+                                        color = GoldBevelMid,
                                         shape = RoundedCornerShape(26.dp)
                                     )
                                     .clickable {
@@ -330,7 +308,7 @@ fun LetterLearningScreen(
                                     }
                                     .testTag("letter_big_card"),
                                 shape = RoundedCornerShape(26.dp),
-                                color = CardWhite,
+                                color = CreamCardTop,
                                 shadowElevation = 6.dp
                             ) {
                                 Box(
@@ -338,7 +316,11 @@ fun LetterLearningScreen(
                                         .fillMaxSize()
                                         .background(
                                             Brush.verticalGradient(
-                                                listOf(CardWhite, Color(letter.accentColor).copy(alpha = 0.08f))
+                                                listOf(
+                                                    CreamCardTop,
+                                                    CreamCardBottom,
+                                                    Color(letter.accentColor).copy(alpha = 0.12f)
+                                                )
                                             )
                                         ),
                                     contentAlignment = Alignment.Center
@@ -398,10 +380,10 @@ fun LetterLearningScreen(
                             modifier = Modifier
                                 .fillMaxWidth(0.90f)
                                 .clip(RoundedCornerShape(24.dp))
-                                .border(2.5.dp, SkyBlueLight, RoundedCornerShape(24.dp))
+                                .border(2.5.dp, GoldBevelMid, RoundedCornerShape(24.dp))
                                 .clickable { onSpeak(letter.word) },
                             shape = RoundedCornerShape(24.dp),
-                            color = CardWhite,
+                            color = CreamCardTop,
                             shadowElevation = 4.dp
                         ) {
                             Box(
@@ -643,7 +625,7 @@ fun LetterLearningScreen(
                                             when {
                                                 isCurrent -> DeepBlue
                                                 isMastered -> MintLight
-                                                else -> LilacLight
+                                                else -> CreamCardTop
                                             }
                                         )
                                         .border(
@@ -651,7 +633,7 @@ fun LetterLearningScreen(
                                             color = when {
                                                 isCurrent -> ButtonGoldTop
                                                 isMastered -> FreshGreen
-                                                else -> Color.Transparent
+                                                else -> GoldBevelLight
                                             },
                                             shape = RoundedCornerShape(14.dp)
                                         )

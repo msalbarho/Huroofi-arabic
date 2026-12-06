@@ -230,12 +230,12 @@ object ArabicReadingEngine {
         ttsStatus: TtsArabicStatus,
         requireReviewedSpeech: Boolean = false
     ): Boolean {
-        if (requireReviewedSpeech) {
-            return context != null && clipId != null && AudioCatalog.isClipApprovedForEvaluation(context, clipId)
+        val decision = AudioCatalog.evaluateUsagePolicy(context, clipId, ttsStatus)
+        return if (requireReviewedSpeech) {
+            decision.canScoreSensitivePhonetics
+        } else {
+            decision.canScoreStandardListening
         }
-        if (ttsStatus == TtsArabicStatus.READY_OFFLINE) return true
-        if (context != null && clipId != null && AudioCatalog.isLocalAssetBundled(context, clipId)) return true
-        return false
     }
 
     fun buildWordChallenge(
@@ -578,7 +578,7 @@ object ArabicReadingEngine {
         recentErrorsInRoom: Int,
         ttsStatus: TtsArabicStatus
     ): String {
-        if (ttsStatus != TtsArabicStatus.READY_OFFLINE && recentErrorsInRoom == 0) {
+        if (recentErrorsInRoom == 0 && ttsStatus == TtsArabicStatus.ENGINE_ERROR) {
             return when (roomId) {
                 ReadingRoomId.HARAKAT_ROOM -> "انْظُرْ إِلَى مَوْقِعِ الْحَرَكَةِ فَوْقَ الْحَرْفِ أَوْ تَحْتَهُ، وَاخْتَرِ الصَّحِيحَةَ!"
                 ReadingRoomId.MADD_ROOM -> "تَذَكَّرْ: الْفَتْحَةُ يُطِيلُهَا (ا)، وَالضَّمَّةُ يُطِيلُهَا (و)، وَالْكَسْرَةُ يُطِيلُهَا (ي)."
