@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "consumed_chars_by_family": {
+    "chirp3_hd": 35916,
+    "wavenet": 0,
+    "standard": 0
+  },
+  "requests_made": 1693,
+  "retries_made": 21,
+  "failures": 0,
+  "notes": [
+    "diagnostic volumeGainDb test: 158 chars, 6 requests (P0 clipping investigation)",
+    "volumeGainDb verification: 178 chars, 4 requests"
+  ]
+}

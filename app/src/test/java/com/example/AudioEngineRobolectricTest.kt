@@ -50,12 +50,22 @@ class AudioEngineRobolectricTest {
         val bundled = AudioCatalog.getBundledAudioClips(context)
         val inventory = AudioCatalog.getAssetInventory(context)
 
-        assertEquals(inventory.speechClips, missing.size)
-        assertEquals(inventory.syntheticSfxAndMusicClips, bundled.size)
-        assertTrue(bundled.none { it.isSpeechAsset })
-        assertEquals(0, inventory.bundledSpeechClips)
-        assertEquals(0, inventory.reviewedSpeechClips)
-        assertEquals(0, inventory.speechCoveragePercent)
+        // Phase 10B.3: all 1269 speech clips are bundled (Google Cloud TTS, Sulafat) + 24 original SFX/music.
+        // Missing-asset detection must still be honest: nothing is reported missing, nothing is human studio.
+        assertEquals(0, missing.size)
+        assertEquals(0, inventory.missingSpeechClips)
+        assertEquals(1293, inventory.totalClips)
+        assertEquals(1293, bundled.size)
+        assertEquals(1269, bundled.count { it.isSpeechAsset })
+        assertEquals(inventory.syntheticSfxAndMusicClips, bundled.count { !it.isSpeechAsset })
+        assertEquals(24, inventory.syntheticSfxAndMusicClips)
+        assertEquals(1269, inventory.bundledSpeechClips)
+        assertEquals(1269, inventory.googleCloudGeneratedClips)
+        assertEquals(0, inventory.humanStudioClips)
+        // Only the 10 clips the owner actually listened to count as reviewed; bulk approval does not.
+        assertEquals(10, inventory.reviewedSpeechClips)
+        assertEquals(1259, inventory.unreviewedBundledClips)
+        assertEquals(100, inventory.speechCoveragePercent)
 
         val engine = EducationalAudioEngine(context, enableTts = false, enableAudioHardware = false)
         try {
@@ -63,8 +73,10 @@ class AudioEngineRobolectricTest {
             Thread.sleep(150)
             val state = engine.activeState.value
             assertTrue(state.isPlayingInstruction)
-            assertTrue(state.usedTtsFallback)
-            assertEquals("letter_alif_name", state.missingStudioAssetClipId)
+            // Bundled local clip is used (no TTS fallback, not reported as a missing studio asset)
+            assertFalse(state.usedTtsFallback)
+            assertEquals(null, state.missingStudioAssetClipId)
+            assertEquals(com.example.audio.AudioPlaybackTier.BUNDLED_UNREVIEWED, state.playbackTier)
             assertEquals("letter_alif_name", state.currentClipId)
         } finally {
             engine.release()

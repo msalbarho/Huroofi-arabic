@@ -247,14 +247,32 @@ class Phase08BReadingCastleTest {
     @Test
     fun offlineAudioGuard_blocksListeningScoringWhenArabicTtsMissingAndNoLocalClip() {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        // No local clip + no offline TTS -> listening scoring stays blocked
+        assertFalse(AudioCatalog.isLocalAssetBundled(context, "phase10b3_nonexistent_clip"))
         assertFalse(
+            ArabicReadingEngine.canScoreListeningExercise(
+                context = context,
+                clipId = "phase10b3_nonexistent_clip",
+                ttsStatus = TtsArabicStatus.MISSING_LANGUAGE_DATA
+            )
+        )
+        assertFalse(
+            ArabicReadingEngine.canScoreListeningExercise(
+                context = context,
+                clipId = null,
+                ttsStatus = TtsArabicStatus.UNSUPPORTED
+            )
+        )
+        // reading_s_001 is now a bundled local clip (Phase 10B.3), so it works offline without TTS
+        assertTrue(AudioCatalog.isLocalAssetBundled(context, "reading_s_001"))
+        assertTrue(
             ArabicReadingEngine.canScoreListeningExercise(
                 context = context,
                 clipId = "reading_s_001",
                 ttsStatus = TtsArabicStatus.MISSING_LANGUAGE_DATA
             )
         )
-        assertFalse(
+        assertTrue(
             ArabicReadingEngine.canScoreListeningExercise(
                 context = context,
                 clipId = "reading_s_001",
@@ -445,7 +463,8 @@ class Phase08BReadingCastleTest {
         // 3. Room 1: Harakat Room -> Hint button -> Discriminate -> Answer
         composeRule.onNodeWithTag("reading_room_harakat_room").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("reading_audio_offline_notice").assertIsDisplayed()
+        // Room intro clip is bundled locally, so no offline-audio warning is shown in the room
+        composeRule.onNodeWithTag("reading_audio_offline_notice").assertDoesNotExist()
         composeRule.onNodeWithTag("reading_room_hint_button").performClick()
         composeRule.onNodeWithTag("harakat_room_mode_DISCRIMINATE_MARK").performScrollTo().performClick()
         composeRule.waitForIdle()
@@ -494,7 +513,8 @@ class Phase08BReadingCastleTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("comp_mode_${ReadingInteractionMode.SPOKEN_LISTENING.name}").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("comp_listen_offline_notice").performScrollTo().assertIsDisplayed()
+        // Listening item clip is bundled locally, so the offline-listening notice is not needed
+        composeRule.onNodeWithTag("comp_listen_offline_notice").assertDoesNotExist()
         composeRule.onNodeWithTag("comp_mode_${ReadingInteractionMode.WRITTEN_READING.name}").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("comp_option_0").performScrollTo().performClick()

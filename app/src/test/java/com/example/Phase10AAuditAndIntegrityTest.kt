@@ -493,10 +493,29 @@ class Phase10AAuditAndIntegrityTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("phonetic_tts_warning_banner").assertIsDisplayed()
+        // Phase 10B.3: round-0 letter clip is bundled locally, so it is playable and scorable offline
+        // even with Arabic TTS missing; no misleading warning banner is shown.
+        val context = testContext()
+        composeRule.onNodeWithTag("phonetic_tts_warning_banner").assertDoesNotExist()
         composeRule.onNodeWithTag("phonetic_choice_0").performScrollTo().performClick()
         composeRule.waitForIdle()
-        assertEquals(0, recordedWhenMissing.get())
+        assertEquals(1, recordedWhenMissing.get())
+
+        // When offline audio is genuinely unavailable (no bundled clip, no offline TTS) scoring stays blocked
+        assertFalse(
+            com.example.reading.ArabicReadingEngine.canScoreListeningExercise(
+                context = context,
+                clipId = "phase10b3_nonexistent_clip",
+                ttsStatus = TtsArabicStatus.MISSING_LANGUAGE_DATA
+            )
+        )
+        assertFalse(
+            com.example.reading.ArabicReadingEngine.canScoreListeningExercise(
+                context = null,
+                clipId = "letter_alif_name",
+                ttsStatus = TtsArabicStatus.MISSING_LANGUAGE_DATA
+            )
+        )
     }
 
     @Test

@@ -99,16 +99,21 @@ class Phase10BAudioSystemTest {
             assertNotNull("Missing AudioClipSpec for '$resolvedId'", AudioCatalog.getClip(resolvedId))
         }
 
-        // Honest inventory: 0% human speech bundled, 24 P3 original SFX & ambient music bundled
+        // Honest inventory (Phase 10B.3): 1269 Google Cloud TTS speech clips + 24 P3 original SFX & ambient music.
+        // Only the 10 owner-listened clips count as reviewed; 1259 bulk-approved clips stay unreviewed.
         val inventory = AudioCatalog.getAssetInventory(context)
-        assertEquals(0, inventory.bundledSpeechClips)
-        assertEquals(0, inventory.reviewedSpeechClips)
-        assertEquals(0, inventory.unreviewedBundledClips)
-        assertEquals(0, inventory.speechCoveragePercent)
+        assertEquals(1269, inventory.speechClips)
+        assertEquals(1269, inventory.bundledSpeechClips)
+        assertEquals(10, inventory.reviewedSpeechClips)
+        assertEquals(1259, inventory.unreviewedBundledClips)
+        assertEquals(100, inventory.speechCoveragePercent)
         assertEquals(24, inventory.syntheticSfxAndMusicClips)
-        assertEquals(24, inventory.bundledClips)
-        assertEquals(inventory.speechClips, inventory.missingSpeechClips)
-        assertTrue(inventory.totalBundledSizeBytes > 10_000L)
+        assertEquals(1293, inventory.bundledClips)
+        assertEquals(0, inventory.missingSpeechClips)
+        assertEquals(0, inventory.missingCriticalP0Clips)
+        assertEquals(1269, inventory.googleCloudGeneratedClips)
+        assertEquals(0, inventory.humanStudioClips)
+        assertTrue(inventory.totalBundledSizeBytes > 20_000_000L)
 
         // Verify 14-column production CSV and JSON manifest consistency
         val prodCsv = AudioCatalog.exportProductionManifestCsv(context)
@@ -124,9 +129,13 @@ class Phase10BAudioSystemTest {
         assertEquals(1, prodJson.getInt("schema_version"))
         assertEquals("com.aistudio.huroofi.kidapp", prodJson.getString("app_id"))
         assertEquals(inventory.totalClips, prodJson.getInt("total_clips"))
-        assertEquals(0, prodJson.getInt("bundled_speech_clips"))
-        assertEquals(0, prodJson.getInt("reviewed_speech_clips"))
+        assertEquals(1269, prodJson.getInt("bundled_speech_clips"))
+        assertEquals(10, prodJson.getInt("reviewed_speech_clips"))
+        assertEquals(1259, prodJson.getInt("unreviewed_bundled_clips"))
+        assertEquals(0, prodJson.getInt("missing_speech_clips"))
         assertEquals(24, prodJson.getInt("synthetic_sfx_and_music_clips"))
+        assertFalse(prodCsv.contains("MISSING_STUDIO_ASSET"))
+        assertFalse(prodCsv.contains("HUMAN_STUDIO"))
         assertEquals(inventory.totalClips, prodJson.getJSONArray("clips").length())
 
         val rootDir = generateSequence(File(".").canonicalFile) { it.parentFile }
@@ -151,7 +160,8 @@ class Phase10BAudioSystemTest {
     fun p3SfxAndAmbientLoop_existInResRaw_andMatchAssetMetadata() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val metadata = AudioCatalog.loadBundledAssetMetadata(context)
-        assertEquals(24, metadata.size)
+        assertEquals(1293, metadata.size)
+        assertEquals(24, metadata.values.count { it.recordingSource == AudioRecordingSource.SYNTHESIZED_ORIGINAL_SFX })
 
         val p3Ids = SoundEffectType.values().map { AudioCatalog.rawNameForSfx(it) } +
             AudioCatalog.AMBIENT_MUSIC_CLIP_ID
@@ -175,6 +185,31 @@ class Phase10BAudioSystemTest {
             assertEquals(LinguisticReviewStatus.NOT_APPLICABLE_SFX, meta.linguisticReviewStatus)
             assertEquals(bytes.size.toLong(), meta.fileSizeBytes)
         }
+
+        // Phase 10B.3: every one of the 1269 speech clips is a real, valid, bundled Ogg file matching metadata
+        val speechClips = AudioCatalog.allClips.filter { it.isSpeechAsset }
+        assertEquals(1269, speechClips.size)
+        speechClips.forEach { clip ->
+            val rawId = AudioCatalog.resolveRawResourceId(context, clip.rawResourceName)
+            assertTrue("Missing res/raw speech resource for ${clip.id}", rawId != 0)
+            val bytes = context.resources.openRawResource(rawId).use { it.readBytes() }
+            assertTrue("Suspiciously small speech clip ${clip.id}", bytes.size > 2_000)
+            assertEquals('O'.code.toByte(), bytes[0])
+            assertEquals('g'.code.toByte(), bytes[1])
+            assertEquals('g'.code.toByte(), bytes[2])
+            assertEquals('S'.code.toByte(), bytes[3])
+            val meta = metadata[clip.id]
+            assertNotNull("Missing metadata entry for ${clip.id}", meta)
+            assertTrue(meta!!.recordingSource.isGoogleCloudGenerated)
+            assertEquals("ar-XA-Chirp3-HD-Sulafat", meta.voiceName)
+            assertEquals("${clip.rawResourceName}.ogg", meta.fileName)
+            assertEquals(bytes.size.toLong(), meta.fileSizeBytes)
+            assertTrue("Implausible duration for ${clip.id}", meta.durationMs in 300L..60_000L)
+            assertTrue(
+                AudioCatalog.getClipAvailability(context, clip.id) in
+                    setOf(AudioAvailabilityStatus.BUNDLED_REVIEWED, AudioAvailabilityStatus.BUNDLED_UNREVIEWED)
+            )
+        }
     }
 
     @Test
@@ -185,13 +220,23 @@ class Phase10BAudioSystemTest {
             AudioPlaybackTier.BUNDLED_REVIEWED,
             AudioCatalog.resolvePlaybackTier(context, AudioCatalog.AMBIENT_MUSIC_CLIP_ID, TtsArabicStatus.MISSING_LANGUAGE_DATA)
         )
+        // Bundled speech clip is preferred over TTS and plays offline even without Arabic TTS data
         assertEquals(
-            AudioPlaybackTier.LOCAL_OFFLINE_TTS,
+            AudioPlaybackTier.BUNDLED_UNREVIEWED,
             AudioCatalog.resolvePlaybackTier(context, "letter_alif_name", TtsArabicStatus.READY_OFFLINE)
         )
         assertEquals(
-            AudioPlaybackTier.UNAVAILABLE,
+            AudioPlaybackTier.BUNDLED_UNREVIEWED,
             AudioCatalog.resolvePlaybackTier(context, "letter_alif_name", TtsArabicStatus.MISSING_LANGUAGE_DATA)
+        )
+        // Fallback chain still honest for a clip with no bundled file
+        assertEquals(
+            AudioPlaybackTier.LOCAL_OFFLINE_TTS,
+            AudioCatalog.resolvePlaybackTier(context, "phase10b3_nonexistent_clip", TtsArabicStatus.READY_OFFLINE)
+        )
+        assertEquals(
+            AudioPlaybackTier.UNAVAILABLE,
+            AudioCatalog.resolvePlaybackTier(context, "phase10b3_nonexistent_clip", TtsArabicStatus.MISSING_LANGUAGE_DATA)
         )
 
         val engine = EducationalAudioEngine(context, enableTts = false, enableAudioHardware = false)
@@ -200,7 +245,8 @@ class Phase10BAudioSystemTest {
             Thread.sleep(100)
             assertTrue(engine.activeState.value.isPlayingInstruction)
             assertFalse(engine.activeState.value.isPaused)
-            assertEquals(AudioPlaybackTier.UNAVAILABLE, engine.activeState.value.playbackTier)
+            assertEquals(AudioPlaybackTier.BUNDLED_UNREVIEWED, engine.activeState.value.playbackTier)
+            assertFalse(engine.activeState.value.usedTtsFallback)
 
             engine.pauseInstructionalAudio()
             assertFalse(engine.activeState.value.isPlayingInstruction)
@@ -235,8 +281,18 @@ class Phase10BAudioSystemTest {
                 requireReviewedSpeech = false
             )
         )
-        // Sensitive phonetic contrast strictly requires BUNDLED_REVIEWED studio recording
+        // Sensitive phonetic contrast strictly requires BUNDLED_REVIEWED + APPROVED speech:
+        // a bulk owner-approved clip (never individually listened to) must NOT unlock scoring
         assertFalse(
+            ArabicReadingEngine.canScoreListeningExercise(
+                context = context,
+                clipId = "letter_baa_kasra",
+                ttsStatus = TtsArabicStatus.READY_OFFLINE,
+                requireReviewedSpeech = true
+            )
+        )
+        // ...while a clip the owner actually listened to and approved does pass the gate
+        assertTrue(
             ArabicReadingEngine.canScoreListeningExercise(
                 context = context,
                 clipId = "letter_baa_fatha",

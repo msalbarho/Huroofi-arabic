@@ -254,15 +254,62 @@ def probe_audio_quality(path: pathlib.Path) -> Tuple[bool, int, Optional[float],
     return True, dur_ms, max_vol, "ok"
 
 
-def convert_wav_to_huroofi_ogg(src_wav: pathlib.Path, dst_ogg: pathlib.Path) -> None:
-    """
-    Convert LINEAR16 WAV from Google Cloud TTS to 24 kHz mono OGG Vorbis (~48-64 kbps),
-    applying gentle headroom leveling (-1.5 dB peak ceiling) and safe leading/trailing breath padding
-    so Arabic start/end consonants are never clipped.
-    """
-    dst_ogg.parent.mkdir(parents=True, exist_ok=True)
-    # Use highpass 60Hz rumble filter + gentle peak-limited loudness balance + 25ms tail pad
-    af_chain = "highpass=f=60,alimiter=limit=0.85:attack=5:release=50,apad=pad_dur=0.03"
+
+LOUDNORM_TARGET_I = -18.0
+LOUDNORM_TARGET_TP = -1.5
+LOUDNORM_TARGET_LRA = 11
+TTS_SOURCE_VOLUME_GAIN_DB = -6.0    # requested from Google so the 16-bit source keeps headroom
+RAW_CLIP_FULL_SCALE = 32767          # |sample| >= this (or == -32768) counts as a full-scale sample
+RAW_CLIP_MAX_RUN = 3                 # >= 3 consecutive full-scale samples = true source clipping
+RAW_CLIP_FLAG_TOTAL = 10             # > 10 isolated full-scale touches: keep, but flag for listening review
+
+
+def analyze_raw_source_clipping(path: pathlib.Path) -> Dict[str, object]:
+    """Inspect the UNPROCESSED LINEAR16 TTS WAV for genuine clipping before any gain or limiting."""
+    import array
+    import math
+    import wave
+
+    with wave.open(str(path), "rb") as w:
+        if w.getsampwidth() != 2:
+            return {"ok": False, "reason": f"unexpected sample width {w.getsampwidth()}"}
+        frames = w.readframes(w.getnframes())
+    samples = array.array("h")
+    samples.frombytes(frames)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    peak = 0
+    full_scale = 0
+    run = 0
+    max_run = 0
+    for s in samples:
+        a = -s if s < 0 else s
+        if a > peak:
+            peak = a
+        if s >= RAW_CLIP_FULL_SCALE or s <= -RAW_CLIP_FULL_SCALE:
+            full_scale += 1
+            run += 1
+            if run > max_run:
+                max_run = run
+        else:
+            run = 0
+    peak_dbfs = -120.0 if peak == 0 else round(20.0 * math.log10(peak / 32768.0), 2)
+    clipped = max_run >= RAW_CLIP_MAX_RUN
+    return {
+        "ok": not clipped,
+        "flag_many_full_scale_touches": (not clipped) and full_scale > RAW_CLIP_FLAG_TOTAL,
+        "raw_peak_dbfs": peak_dbfs,
+        "raw_full_scale_samples": full_scale,
+        "raw_max_consecutive_full_scale": max_run,
+        "reason": (
+            f"true source clipping (full_scale_samples={full_scale}, max_consecutive={max_run})" if clipped else "ok"
+        ),
+    }
+
+
+def apply_peak_headroom(src: pathlib.Path, headroom_db: float = 3.0) -> None:
+    """Lower TTS peaks by ~3 dB and cap at -1 dBFS so the QC clipping check stays meaningful."""
+    tmp = src.with_suffix(src.suffix + ".headroom.wav")
     subprocess.run(
         [
             "ffmpeg",
@@ -270,17 +317,57 @@ def convert_wav_to_huroofi_ogg(src_wav: pathlib.Path, dst_ogg: pathlib.Path) -> 
             "-v",
             "error",
             "-i",
-            str(src_wav),
+            str(src),
             "-af",
-            af_chain,
+            f"volume=-{headroom_db}dB,alimiter=limit=0.89:attack=1:release=50:level=disabled",
             "-c:a",
-            "libvorbis",
+            "pcm_s16le",
             "-ar",
             "24000",
             "-ac",
             "1",
-            "-b:a",
-            "56k",
+            str(tmp),
+        ],
+        check=True,
+    )
+    tmp.replace(src)
+
+
+def convert_wav_to_huroofi_ogg(src_wav: pathlib.Path, dst_ogg: pathlib.Path) -> None:
+    """
+    Convert LINEAR16 WAV from Google Cloud TTS to 24 kHz mono OGG Vorbis 56 kbps.
+    Loudness is made uniform with a measured two-pass (linear) EBU R128 normalisation to
+    LOUDNORM_TARGET_I LUFS / LOUDNORM_TARGET_TP dBTP, followed by a -1 dBFS safety limiter with
+    auto-level disabled (it never pushes peaks back up to 0 dBFS), highpass and a 30 ms tail pad.
+    """
+    dst_ogg.parent.mkdir(parents=True, exist_ok=True)
+    target = f"I={LOUDNORM_TARGET_I}:TP={LOUDNORM_TARGET_TP}:LRA={LOUDNORM_TARGET_LRA}"
+    measure = subprocess.run(
+        [
+            "ffmpeg", "-hide_banner", "-nostats", "-i", str(src_wav),
+            "-af", f"highpass=f=60,loudnorm={target}:print_format=json",
+            "-f", "null", "-",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", measure.stderr, re.S)
+    norm = f"loudnorm={target}"
+    if m:
+        st = json.loads(m.group(0))
+        if st.get("input_i") not in (None, "-inf") and st.get("input_tp") not in (None, "-inf"):
+            norm = (
+                f"loudnorm={target}:measured_I={st['input_i']}:measured_TP={st['input_tp']}"
+                f":measured_LRA={st['input_lra']}:measured_thresh={st['input_thresh']}"
+                f":offset={st['target_offset']}:linear=true"
+            )
+    af_chain = f"highpass=f=60,{norm},alimiter=limit=0.89:attack=1:release=50:level=disabled,apad=pad_dur=0.03"
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-v", "error", "-i", str(src_wav),
+            "-af", af_chain,
+            "-c:a", "libvorbis", "-ar", "24000", "-ac", "1", "-b:a", "56k",
             str(dst_ogg),
         ],
         check=True,
@@ -334,6 +421,8 @@ class _RestTtsNamespace:
         }
         if "speaking_rate" in kwargs:
             cfg["speakingRate"] = kwargs["speaking_rate"]
+        if "volume_gain_db" in kwargs:
+            cfg["volumeGainDb"] = kwargs["volume_gain_db"]
         return cfg
 
 
@@ -620,6 +709,7 @@ def synthesize_batch(
         audio_cfg_kwargs = {
             "audio_encoding": tts_mod.AudioEncoding.LINEAR16,
             "sample_rate_hertz": 24000,
+            "volume_gain_db": TTS_SOURCE_VOLUME_GAIN_DB,
         }
         # Only set speaking_rate if not already controlled inside SSML
         if not is_ssml:
@@ -683,6 +773,26 @@ def synthesize_batch(
         with tempfile.TemporaryDirectory() as tmpdir:
             wav_path = pathlib.Path(tmpdir) / f"{audio_id}.wav"
             wav_path.write_bytes(response.audio_content)
+            raw_clip = analyze_raw_source_clipping(wav_path)
+            if not raw_clip["ok"]:
+                state["clips"][audio_id] = {
+                    "status": "FAILED_RAW_SOURCE_CLIPPING",
+                    "error": raw_clip["reason"],
+                    "voice_name": chosen_voice,
+                    "chars_billed": char_count,
+                    "raw_source": raw_clip,
+                }
+                review_items["clips_requiring_human_review"][audio_id] = {
+                    "category": row.get("category"),
+                    "arabic_script_tashkeel": row.get("arabic_script_tashkeel"),
+                    "reason": f"Raw TTS source clipping: {raw_clip['reason']}",
+                }
+                save_json_dict(ledger_path, ledger)
+                save_json_dict(state_path, state)
+                save_json_dict(review_list_path, review_items)
+                print(f"[RAW CLIPPING REJECT] {audio_id}: {raw_clip['reason']}", file=sys.stderr)
+                continue
+            apply_peak_headroom(wav_path)
             raw_ok, raw_dur, raw_vol, raw_msg = probe_audio_quality(wav_path)
             if not raw_ok:
                 state["clips"][audio_id] = {
@@ -737,6 +847,7 @@ def synthesize_batch(
             "chars_billed": char_count,
             "duration_ms": out_dur_ms,
             "max_volume_db": out_vol,
+            "raw_source": raw_clip,
         }
         generated_ok += 1
         if idx % 20 == 0 or idx == len(to_generate):

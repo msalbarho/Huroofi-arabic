@@ -360,6 +360,86 @@ class AudioPipelineTestCase(unittest.TestCase):
             self.assertEqual(0, rc_pilot)
 
 
+    # ---- Phase 10B.1/10B.2 generator fixes: source headroom, raw clipping gate, loudness ----
+    @staticmethod
+    def _write_wav(path: pathlib.Path, samples) -> pathlib.Path:
+        with wave.open(str(path), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(24000)
+            wf.writeframes(b"".join(struct.pack("<h", int(s)) for s in samples))
+        return path
+
+    def test_raw_source_clipping_detector_counts_consecutive_full_scale_samples(self):
+        n = 24000
+        clean = [int(0.5 * 32767 * math.sin(2 * math.pi * 220 * i / 24000)) for i in range(n)]
+        touch = list(clean)
+        touch[1000] = 32767  # single isolated touch of 0 dBFS is NOT clipping
+        clipped = [max(-32768, min(32767, int(1.6 * 32767 * math.sin(2 * math.pi * 220 * i / 24000)))) for i in range(n)]
+        with tempfile.TemporaryDirectory() as tmp:
+            td = pathlib.Path(tmp)
+            r_clean = gen.analyze_raw_source_clipping(self._write_wav(td / "c.wav", clean))
+            r_touch = gen.analyze_raw_source_clipping(self._write_wav(td / "t.wav", touch))
+            r_clip = gen.analyze_raw_source_clipping(self._write_wav(td / "x.wav", clipped))
+        self.assertTrue(r_clean["ok"])
+        self.assertEqual(0, r_clean["raw_full_scale_samples"])
+        self.assertTrue(r_touch["ok"], "an isolated full-scale sample must not be rejected")
+        self.assertEqual(1, r_touch["raw_max_consecutive_full_scale"])
+        self.assertFalse(r_clip["ok"], "runs of >= 3 full-scale samples are true source clipping")
+        self.assertGreaterEqual(r_clip["raw_max_consecutive_full_scale"], gen.RAW_CLIP_MAX_RUN)
+
+    def test_synthesis_requests_minus_6_db_source_gain_and_rejects_clipped_source(self):
+        self.assertEqual(-6.0, gen.TTS_SOURCE_VOLUME_GAIN_DB)
+        rest_cfg = gen._RestTtsNamespace.AudioConfig(audio_encoding="LINEAR16", sample_rate_hertz=24000, volume_gain_db=-6.0)
+        self.assertEqual(-6.0, rest_cfg["volumeGainDb"])
+        manifest_path = REPO_ROOT / "audio_production" / "huroofi_audio_manifest.csv"
+        rows = gen.filter_target_rows(gen.load_manifest_rows(manifest_path), "ALL", pilot_mode=False, only_ids=["letter_alif_name", "letter_baa_name"])
+        good = make_sine_wav_bytes(duration_sec=0.6)
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(24000)
+            wf.writeframes(b"".join(struct.pack("<h", max(-32768, min(32767, int(1.6 * 32767 * math.sin(2 * math.pi * 220 * i / 24000))))) for i in range(14400)))
+        clipped = buf.getvalue()
+        seen_cfgs = []
+
+        class Client:
+            def synthesize_speech(self, **kwargs):
+                seen_cfgs.append(kwargs["audio_config"])
+                return SimpleNamespace(audio_content=clipped if "بَاء" in kwargs["input"].text else good)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = pathlib.Path(tmp)
+            rc = gen.synthesize_batch(
+                target_rows=rows, output_dir=td / "out", voice_name=gen.DEFAULT_CHIRP3_FEMALE_PRIMARY,
+                use_character_voices=False, zaid_voice=gen.DEFAULT_CHIRP3_MALE, sarah_voice=gen.DEFAULT_CHIRP3_FEMALE_ALT,
+                robo_voice=gen.DEFAULT_WAVENET_MALE, use_ssml=False, force=False, dry_run=False, max_chars_cap=5000,
+                allow_paid_exceed=False, max_retries=0, ledger_path=td / "l.json", state_path=td / "s.json",
+                review_list_path=td / "r.json", tts_client_factory=lambda: (Client(), FakeTtsMod),
+            )
+            self.assertEqual(0, rc)
+            self.assertTrue(all(getattr(c, "volume_gain_db", None) == -6.0 for c in seen_cfgs))
+            self.assertTrue((td / "out" / "letter_alif_name.ogg").exists())
+            self.assertFalse((td / "out" / "letter_baa_name.ogg").exists(), "clipped source must not be masked by gain/limiting")
+            state = json.loads((td / "s.json").read_text(encoding="utf-8"))["clips"]
+            self.assertEqual("FAILED_RAW_SOURCE_CLIPPING", state["letter_baa_name"]["status"])
+            self.assertIn("raw_source", state["letter_alif_name"])
+
+    def test_converted_ogg_is_loudness_normalised_without_peaks_at_0_dbfs(self):
+        quiet = [int(0.05 * 32767 * math.sin(2 * math.pi * 300 * i / 24000)) for i in range(36000)]
+        with tempfile.TemporaryDirectory() as tmp:
+            td = pathlib.Path(tmp)
+            src = self._write_wav(td / "q.wav", quiet)
+            dst = td / "q.ogg"
+            gen.convert_wav_to_huroofi_ogg(src, dst)
+            ok, dur_ms, max_vol, msg = gen.probe_audio_quality(dst)
+            self.assertTrue(ok, msg)
+            self.assertLessEqual(max_vol, -0.5)
+            meas = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(dst), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+            import re as _re
+            lufs = float(_re.findall(r"I:\s+(-?[\d.]+) LUFS", meas)[-1])
+            self.assertAlmostEqual(gen.LOUDNORM_TARGET_I, lufs, delta=1.5)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

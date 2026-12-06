@@ -182,13 +182,15 @@ class Phase08ACurriculumAndAudioTest {
 
         val inventory = AudioCatalog.getAssetInventory(context)
         assertEquals(clips.size, inventory.totalClips)
-        assertEquals(24, inventory.bundledClips)
+        assertEquals(1293, inventory.totalClips)
+        assertEquals(1293, inventory.bundledClips)
         assertEquals(24, inventory.syntheticSfxAndMusicClips)
-        assertEquals(0, inventory.bundledSpeechClips)
-        assertEquals(0, inventory.reviewedSpeechClips)
-        assertEquals(0, inventory.speechCoveragePercent)
-        assertTrue(inventory.missingCriticalClips >= 28 * 8)
-        assertTrue(inventory.missingWordClips > 0)
+        assertEquals(1269, inventory.bundledSpeechClips)
+        assertEquals(10, inventory.reviewedSpeechClips)
+        assertEquals(100, inventory.speechCoveragePercent)
+        assertEquals(0, inventory.missingCriticalClips)
+        assertEquals(0, inventory.missingWordClips)
+        assertEquals(0, inventory.missingSpeechClips)
 
         val csv = AudioCatalog.exportManifestCsv(context)
         val lines = csv.trim().lines()
@@ -255,9 +257,13 @@ class Phase08ACurriculumAndAudioTest {
         val engine = EducationalAudioEngine(context, enableTts = false, enableAudioHardware = false)
         try {
             assertEquals(TtsArabicStatus.DISABLED, engine.ttsArabicStatus.value)
-            assertFalse(engine.isOfflineArabicReadyForClip("letter_alif_name"))
+            // Bundled offline clip is ready without TTS or network; an unknown/unbundled clip is not.
+            assertTrue(engine.isOfflineArabicReadyForClip("letter_alif_name"))
+            assertFalse(engine.isOfflineArabicReadyForClip("phase10b3_nonexistent_clip"))
+            assertFalse(engine.isOfflineArabicReadyForClip(null))
             engine.playClip("letter_alif_name")
             Thread.sleep(100)
+            // Audio hardware disabled in this test: playback must never be falsely marked as verified
             assertFalse(engine.activeState.value.audioPlaybackVerified)
             assertNotNull(engine.activeState.value.unavailableReason)
         } finally {
@@ -310,7 +316,18 @@ class Phase08ACurriculumAndAudioTest {
         }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("phonetic_tts_warning_banner").assertIsDisplayed()
-        composeRule.onNodeWithText(TtsArabicStatus.MISSING_LANGUAGE_DATA.labelAr).assertIsDisplayed()
+        // Round 0 (HEAR_LETTER_PICK_LETTER) has a bundled offline clip, so no TTS warning is needed
+        // even though Arabic TTS data is missing: bundled audio works without internet or TTS.
+        composeRule.onNodeWithTag("phonetic_tts_warning_banner").assertDoesNotExist()
+        composeRule.onNodeWithText(TtsArabicStatus.MISSING_LANGUAGE_DATA.labelAr).assertDoesNotExist()
+        // The honest warning still exists for listening checks with no local clip and no offline TTS
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertFalse(
+            com.example.reading.ArabicReadingEngine.canScoreListeningExercise(
+                context = context,
+                clipId = "phase10b3_nonexistent_clip",
+                ttsStatus = TtsArabicStatus.MISSING_LANGUAGE_DATA
+            )
+        )
     }
 }

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حروفي — المراجعة اللغوية للتسجيلات</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#1f2a37; --mute:#6b7280; --ok:#15803d; --bad:#b91c1c; --warn:#b45309; --acc:#1d4ed8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI","Tahoma","Arial",sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:#1f2a37; color:#fff; padding:10px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  header h1 { font-size:18px; margin:0 0 0 auto; }
+  header select, header button, header input { font:inherit; font-size:14px; padding:6px 10px; border-radius:8px; border:0; }
+  header button { background:#374151; color:#fff; cursor:pointer; }
+  header button:hover { background:#4b5563; }
+  .bar { height:8px; background:#374151; border-radius:6px; overflow:hidden; width:180px; }
+  .bar > i { display:block; height:100%; background:#22c55e; width:0; }
+  main { max-width:900px; margin:18px auto; padding:0 14px 80px; }
+  .card { background:var(--card); border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,.07); padding:22px; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px; color:var(--mute); font-size:13px; margin-bottom:10px; }
+  .chip { background:#eef2ff; color:#3730a3; border-radius:999px; padding:3px 10px; }
+  .chip.p0 { background:#fee2e2; color:#991b1b; } .chip.t1 { background:#fef3c7; color:#92400e; }
+  .text { font-family:"Traditional Arabic","Amiri","Scheherazade New","Arial",serif; font-size:52px; line-height:1.7; text-align:center; margin:18px 0 8px; word-break:break-word; }
+  .id { text-align:center; direction:ltr; font-family:Consolas,monospace; color:var(--mute); font-size:13px; }
+  .play { display:flex; gap:10px; justify-content:center; margin:18px 0; flex-wrap:wrap; }
+  .play button { font:inherit; font-size:18px; padding:12px 22px; border-radius:12px; border:0; cursor:pointer; background:var(--acc); color:#fff; }
+  .play button.sec { background:#e5e7eb; color:var(--ink); }
+  .notes { background:#fafafa; border:1px solid #eee; border-radius:10px; padding:10px 14px; font-size:14px; color:#374151; }
+  .notes ul { margin:4px 0; padding-inline-start:18px; } .notes .asr { color:var(--mute); font-size:13px; }
+  .verdict { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0 10px; }
+  .verdict button { font:inherit; font-size:17px; padding:14px; border-radius:12px; border:2px solid #e5e7eb; background:#fff; cursor:pointer; }
+  .verdict button.sel[data-v="ok"] { border-color:var(--ok); background:#dcfce7; color:var(--ok); font-weight:700; }
+  .verdict button.sel[data-v="wrong"] { border-color:var(--bad); background:#fee2e2; color:var(--bad); font-weight:700; }
+  .verdict button.sel[data-v="check"] { border-color:var(--warn); background:#fef3c7; color:var(--warn); font-weight:700; }
+  textarea { width:100%; min-height:70px; font:inherit; font-size:15px; padding:10px; border-radius:10px; border:1px solid #d1d5db; }
+  .nav { display:flex; justify-content:space-between; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .nav button { font:inherit; font-size:16px; padding:10px 18px; border-radius:10px; border:0; cursor:pointer; background:#1f2a37; color:#fff; }
+  .nav .pos { align-self:center; color:var(--mute); }
+  .help { color:var(--mute); font-size:13px; margin-top:14px; line-height:1.8; }
+  .saved { color:var(--ok); font-size:13px; min-height:18px; text-align:center; }
+  .err { color:var(--bad); }
+  kbd { background:#eee; border-radius:4px; padding:0 5px; font-family:Consolas,monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>حروفي — مراجعة النطق</h1>
+  <label>العرض:
+    <select id="filter">
+      <option value="review">قائمة المراجعة (301)</option>
+      <option value="p0">مقاطع P0 فقط (236)</option>
+      <option value="todo">غير المُراجَعة من القائمة</option>
+      <option value="flag">«نطق خاطئ» أو «يحتاج مراجعة»</option>
+      <option value="all">كل التسجيلات (1269)</option>
+    </select>
+  </label>
+  <input id="search" type="search" placeholder="بحث بالمعرّف أو النص" style="width:180px">
+  <span id="progress">0 / 0</span><span class="bar"><i id="barfill"></i></span>
+  <button id="btnNext0" title="أول مقطع غير مُراجَع">التالي غير المُراجَع</button>
+  <button id="btnExport">تصدير CSV</button>
+  <button id="btnImport">استيراد CSV</button>
+  <input id="fileImport" type="file" accept=".csv" hidden>
+</header>
+<main>
+  <div class="card" id="card">
+    <div class="meta" id="meta"></div>
+    <div class="text" id="text"></div>
+    <div class="id" id="aid"></div>
+    <div class="play">
+      <button id="btnPlay">▶ تشغيل</button>
+      <button id="btnReplay" class="sec">↻ إعادة الاستماع</button>
+    </div>
+    <div class="err" id="audioErr"></div>
+    <div class="notes" id="notes"></div>
+    <div class="verdict">
+      <button data-v="ok">✔ صحيح</button>
+      <button data-v="wrong">✘ نطق خاطئ</button>
+      <button data-v="check">؟ يحتاج مراجعة</button>
+    </div>
+    <textarea id="note" placeholder="ملاحظات المراجع (اختياري): مثلاً الحركة غير واضحة، المدّ قصير، مخرج الحرف..."></textarea>
+    <div class="saved" id="saved"></div>
+    <div class="nav">
+      <button id="btnPrev">→ السابق</button>
+      <span class="pos" id="pos"></span>
+      <button id="btnNext">التالي ←</button>
+    </div>
+  </div>
+  <div class="help">
+    تُحفظ النتائج تلقائياً في هذا المتصفح على هذا الجهاز، وتُستأنف المراجعة من آخر مقطع عند فتح الصفحة مجدداً.
+    للاحتفاظ بنسخة أو نقلها لجهاز آخر استخدم «تصدير CSV» ثم «استيراد CSV».<br>
+    الاختصارات: <kbd>مسافة</kbd> تشغيل/إعادة · <kbd>1</kbd> صحيح · <kbd>2</kbd> نطق خاطئ · <kbd>3</kbd> يحتاج مراجعة · <kbd>Enter</kbd> التالي · <kbd>Backspace</kbd> السابق (خارج حقل الملاحظات).<br>
+    الفحص التقني والتعرّف الآلي على الكلام مؤشرات فقط، ولا يثبتان صحة النطق. هذه الصفحة لا تغيّر أي ملف في التطبيق؛ حالة التسجيلات تبقى GOOGLE_CLOUD_TTS_UNREVIEWED حتى تُعتمد المراجعة البشرية.
+  </div>
+</main>
+<audio id="player" preload="auto"></audio>
+<script src="review_data.js"></script>
+<script>
+(function () {
+  "use strict";
+  const DATA = window.HUROOFI_REVIEW_DATA;
+  const KEY = "huroofi_review_v1";
+  const VLABEL = { ok: "صحيح", wrong: "نطق خاطئ", check: "يحتاج مراجعة" };
+  const $ = (id) => document.getElementById(id);
+  let store = { verdicts: {}, filter: "review", pos: {} };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.verdicts) store = Object.assign(store, s); } catch (e) {}
+  const save = (msg) => { try { localStorage.setItem(KEY, JSON.stringify(store)); $("saved").textContent = msg || "تم الحفظ ✓"; } catch (e) { $("saved").textContent = "تعذّر الحفظ في المتصفح — صدّر CSV"; } };
+  const all = DATA.items;
+  const reviewSet = all.filter((x) => x.tier < 9);
+  let list = [], idx = 0;
+  function build() {
+    const f = store.filter, q = ($("search").value || "").trim();
+    let base = f === "all" ? all : f === "p0" ? reviewSet.filter((x) => x.p === "P0")
+      : f === "todo" ? reviewSet.filter((x) => !store.verdicts[x.id])
+      : f === "flag" ? all.filter((x) => store.verdicts[x.id] && store.verdicts[x.id].v !== "ok") : reviewSet;
+    if (q) base = base.filter((x) => x.id.includes(q) || x.t.includes(q) || x.t.replace(/[\u064B-\u0652\u0670]/g, "").includes(q));
+    list = base;
+  }
+  function progress() {
+    const done = reviewSet.filter((x) => store.verdicts[x.id]).length;
+    const allDone = all.filter((x) => store.verdicts[x.id]).length;
+    $("progress").textContent = "قائمة المراجعة: " + done + " / " + reviewSet.length + (allDone > done ? " · الكل: " + allDone + " / " + all.length : "");
+    $("barfill").style.width = (100 * done / reviewSet.length).toFixed(1) + "%";
+  }
+  function render(autoplay) {
+    progress();
+    const empty = list.length === 0;
+    $("card").style.opacity = empty ? 0.5 : 1;
+    if (empty) { $("text").textContent = "لا توجد مقاطع في هذا العرض"; $("aid").textContent = ""; $("meta").innerHTML = ""; $("notes").innerHTML = ""; $("pos").textContent = "0 / 0"; return; }
+    idx = Math.max(0, Math.min(idx, list.length - 1));
+    const it = list[idx];
+    store.pos[store.filter] = it.id; save(" ");
+    $("text").textContent = it.t;
+    $("aid").textContent = it.id + " · " + it.f;
+    const tierTxt = DATA.tiers[String(it.tier)] || "خارج قائمة المراجعة";
+    $("meta").innerHTML = "";
+    [[it.p, it.p === "P0" ? "chip p0" : "chip"], [it.c, "chip"], [tierTxt, it.tier === 1 ? "chip t1" : "chip"]].concat(it.owner ? [[it.owner === "OWNER_APPROVED_LISTENED" ? "اعتمده المالك بعد الاستماع" : "اعتمده المالك دون استماع (قرار المالك)", "chip"]] : []).forEach(([t, c]) => { const s = document.createElement("span"); s.className = c; s.textContent = t; $("meta").appendChild(s); });
+    const ul = document.createElement("ul");
+    (it.n.length ? it.n : ["لا توجد ملاحظات تقنية"]).forEach((n) => { const li = document.createElement("li"); li.textContent = n; ul.appendChild(li); });
+    $("notes").innerHTML = "<b>ملاحظات تقنية:</b>"; $("notes").appendChild(ul);
+    if (it.asr) { const d = document.createElement("div"); d.className = "asr"; d.textContent = "ما سمعه التعرّف الآلي (مؤشر فقط): " + it.asr; $("notes").appendChild(d); }
+    const v = store.verdicts[it.id];
+    document.querySelectorAll(".verdict button").forEach((b) => b.classList.toggle("sel", !!v && b.dataset.v === v.v));
+    $("note").value = v ? (v.note || "") : "";
+    $("pos").textContent = (idx + 1) + " / " + list.length;
+    $("audioErr").textContent = "";
+    const p = $("player"); p.src = DATA.audio_base + it.f;
+    if (autoplay) p.play().catch(() => {});
+  }
+  function setVerdict(val) {
+    const it = list[idx]; if (!it) return;
+    store.verdicts[it.id] = { v: val, note: $("note").value.trim(), at: new Date().toISOString() };
+    save("تم الحفظ ✓ (" + VLABEL[val] + ")"); render(false);
+  }
+  function go(d, autoplay) { if (!list.length) return; idx = Math.max(0, Math.min(list.length - 1, idx + d)); render(autoplay); }
+  function restore() {
+    $("filter").value = store.filter; build();
+    const id = store.pos[store.filter]; const i = list.findIndex((x) => x.id === id); idx = i >= 0 ? i : 0;
+  }
+  $("player").addEventListener("error", () => { $("audioErr").textContent = "تعذّر تشغيل الملف. تأكد أن الصفحة داخل مجلد المشروع (audio_production/review) وأن الملف موجود في app/src/main/res/raw."; });
+  $("btnPlay").onclick = () => { const p = $("player"); if (p.paused) p.play().catch(() => {}); else p.pause(); };
+  $("btnReplay").onclick = () => { const p = $("player"); p.currentTime = 0; p.play().catch(() => {}); };
+  document.querySelectorAll(".verdict button").forEach((b) => b.onclick = () => setVerdict(b.dataset.v));
+  $("note").addEventListener("input", () => { const it = list[idx]; if (!it) return; const v = store.verdicts[it.id]; if (v) { v.note = $("note").value.trim(); save(); } else { store.verdicts[it.id] = { v: "", note: $("note").value.trim(), at: new Date().toISOString() }; if (!store.verdicts[it.id].note) delete store.verdicts[it.id]; save("الملاحظة محفوظة — اختر الحكم أيضاً"); } });
+  $("btnNext").onclick = () => go(1, true);
+  $("btnPrev").onclick = () => go(-1, true);
+  $("btnNext0").onclick = () => { const i = list.findIndex((x, k) => k > idx && !(store.verdicts[x.id] && store.verdicts[x.id].v)); const j = i >= 0 ? i : list.findIndex((x) => !(store.verdicts[x.id] && store.verdicts[x.id].v)); if (j >= 0) { idx = j; render(true); } else { $("saved").textContent = "تمت مراجعة كل مقاطع هذا العرض ✓"; } };
+  $("filter").onchange = () => { store.filter = $("filter").value; save(" "); restore(); render(false); };
+  $("search").oninput = () => { build(); idx = 0; render(false); };
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key === " ") { e.preventDefault(); $("btnReplay").click(); }
+    else if (e.key === "1") setVerdict("ok"); else if (e.key === "2") setVerdict("wrong"); else if (e.key === "3") setVerdict("check");
+    else if (e.key === "Enter") go(1, true); else if (e.key === "Backspace") { e.preventDefault(); go(-1, true); }
+  });
+  const csvCell = (s) => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
+  $("btnExport").onclick = () => {
+    const head = ["audio_id", "file_name", "priority", "category", "review_tier", "arabic_script_tashkeel", "verdict_code", "verdict_ar", "reviewer_notes", "reviewed_at", "technical_notes", "recording_source", "owner_review_label", "owner_review_note"];
+    const lines = [head.join(",")];
+    all.forEach((x) => { const v = store.verdicts[x.id]; if (x.tier >= 9 && !v) return;
+      lines.push([x.id, x.f, x.p, x.c, x.tier < 9 ? x.tier : "", x.t, v ? v.v : "", v && v.v ? VLABEL[v.v] : "", v ? v.note : "", v ? v.at : "", x.n.join(" | "), "GOOGLE_CLOUD_TTS_UNREVIEWED", x.owner || "", x.on || ""].map(csvCell).join(",")); });
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "huroofi_linguistic_review_results_" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+    $("saved").textContent = "تم تصدير الملف ✓";
+  };
+  function parseCsv(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    text = text.replace(/^\uFEFF/, "");
+    for (let i = 0; i < text.length; i++) { const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true; else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += ch; }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  $("btnImport").onclick = () => $("fileImport").click();
+  $("fileImport").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = () => { const rows = parseCsv(r.result); const h = rows.shift() || []; const ci = (n) => h.indexOf(n);
+      const iId = ci("audio_id"), iV = ci("verdict_code"), iN = ci("reviewer_notes"), iA = ci("reviewed_at"); let n = 0;
+      if (iId < 0 || iV < 0) { $("saved").textContent = "ملف غير صالح: يجب أن يكون CSV مُصدَّراً من هذه الصفحة"; return; }
+      const ids = new Set(all.map((x) => x.id));
+      rows.forEach((c) => { const id = c[iId]; if (!ids.has(id)) return; const v = c[iV]; const note = iN >= 0 ? c[iN] : "";
+        if (v === "ok" || v === "wrong" || v === "check" || note) { store.verdicts[id] = { v: VLABEL[v] ? v : "", note: note, at: (iA >= 0 && c[iA]) || new Date().toISOString() }; n++; } });
+      save("تم استيراد " + n + " نتيجة ✓"); build(); render(false); };
+    r.readAsText(f, "utf-8"); e.target.value = ""; };
+  restore(); render(false);
+})();
+</script>
+</body>
+</html>

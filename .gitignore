@@ -16,3 +16,7 @@
 local.properties
 .env
 debug.keystore
+
+# Huroofi audio production working folders (duplicates / pilot samples)
+audio_production/generated/
+audio_production/pilot/

@@ -324,10 +324,18 @@ class Phase08CStoryLibraryTest {
 
         val context = ApplicationProvider.getApplicationContext<Context>()
         val inventory = AudioCatalog.getAssetInventory(context)
-        assertEquals(0, inventory.bundledSpeechClips)
+        assertEquals(1269, inventory.bundledSpeechClips)
         assertEquals(24, inventory.syntheticSfxAndMusicClips)
+        // Every story page/question clip is bundled locally
+        ArabicStoryCatalog.allStories.forEach { story ->
+            assertTrue(AudioCatalog.isLocalAssetBundled(context, story.coverAudioClipId))
+            story.pages.forEach { page -> assertTrue("Unbundled ${page.audioClipId}", AudioCatalog.isLocalAssetBundled(context, page.audioClipId)) }
+            story.questions.forEach { q -> assertTrue("Unbundled ${q.audioClipId}", AudioCatalog.isLocalAssetBundled(context, q.audioClipId)) }
+        }
         val csv = AudioCatalog.exportManifestCsv(context)
-        assertTrue(csv.contains("MISSING_STUDIO_ASSET"))
+        assertFalse(csv.contains("MISSING_STUDIO_ASSET"))
+        assertTrue(csv.contains("BUNDLED_UNREVIEWED"))
+        assertTrue(csv.contains("SYNTHESIZED_SFX"))
     }
 
     @Test

@@ -147,6 +147,15 @@ def load_manifest_rows(manifest_path: pathlib.Path) -> Tuple[List[Dict[str, str]
         return list(reader), "csv"
 
 
+PRESERVED_META_KEYS = (
+    "owner_approval",
+    "owner_approval_date",
+    "human_listened",
+    "approved_for_dev_build",
+    "future_review_flag",
+)
+
+
 def load_metadata(meta_path: pathlib.Path) -> Dict[str, dict]:
     if not meta_path.exists():
         return {"schema_version": 1, "clips": {}}
@@ -474,6 +483,11 @@ def main() -> int:
         }
         if existing_meta.get("voice_name"):
             meta_entry["voice_name"] = existing_meta["voice_name"]
+        # Preserve owner-approval / review-provenance annotations (Phase 10B.3). These never
+        # change the playback/evaluation gate, which depends only on the three status fields above.
+        for extra_key in PRESERVED_META_KEYS:
+            if extra_key in existing_meta:
+                meta_entry[extra_key] = existing_meta[extra_key]
         clips_meta[audio_id] = meta_entry
         row["availability_status"] = avail
         row["recording_source"] = src_kind
