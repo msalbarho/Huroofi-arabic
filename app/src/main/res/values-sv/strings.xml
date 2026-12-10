@@ -37,6 +37,7 @@
     <string name="skill_visual_recognition">Visuell igenkänning</string>
     <string name="skill_phonetic_recognition">Fonetisk igenkänning</string>
     <string name="skill_writing">Bokstavsskrivning</string>
+    <string name="skill_pre_writing">Skrivförberedelse</string>
     <string name="skill_similar_letters">Skilja lika bokstäver</string>
     <string name="skill_letter_forms">Bokstavsformer i position</string>
     <string name="skill_harakat">Vokaltecken (Harakat)</string>
@@ -379,7 +380,7 @@
     <string name="profile_age_3_4">3–4 år</string>
     <string name="profile_age_5_6">5–6 år</string>
     <string name="profile_age_7_plus">7+ år</string>
-    <string name="profile_companion_boy">Zaid</string>
+    <string name="profile_companion_boy">Adam</string>
     <string name="profile_companion_girl">Sarah</string>
     <string name="profile_companion_robot">Robo</string>
     <string name="profile_color_sky">Himmelsblå</string>

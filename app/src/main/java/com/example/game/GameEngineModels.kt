@@ -302,7 +302,7 @@ enum class AdventureWorldTheme(
 }
 
 enum class AdventureHeroChoice(val id: String, val arabicName: String) {
-    ZAID("zaid", "زَيْدٌ"),
+    ZAID("zaid", "آدَم"),
     SARA("sara", "سَارَةُ"),
     ROBO("robo", "رُوبُو");
 

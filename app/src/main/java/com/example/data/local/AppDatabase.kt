@@ -246,6 +246,14 @@ interface SkillProgressDao {
 
 @Dao
 interface LearningAttemptDao {
+    @Query("SELECT * FROM learning_attempts WHERE profileId = :profileId AND skillType = 'PRE_WRITING' ORDER BY timestamp DESC")
+    fun getMotorAttemptsFlow(profileId: String): Flow<List<LearningAttemptEntity>>
+
+    @Query("SELECT * FROM learning_attempts WHERE profileId = :profileId AND targetId LIKE 'word-writing:%' ORDER BY timestamp DESC")
+    fun getWordWritingAttemptsFlow(profileId: String): Flow<List<LearningAttemptEntity>>
+
+    @Query("SELECT COALESCE(MAX(timestamp) - MIN(timestamp), 0) >= :minimumInterval FROM learning_attempts WHERE profileId = :profileId AND targetId = :targetId AND isCorrect = 1 AND assistanceLevel = 0")
+    suspend fun hasSpacedIndependentReviews(targetId: String, profileId: String, minimumInterval: Long): Boolean
     @Query("SELECT * FROM learning_attempts WHERE profileId = :profileId ORDER BY timestamp DESC LIMIT 200")
     fun getRecentAttemptsFlow(profileId: String = KidProfileEntity.DEFAULT_PROFILE_ID): Flow<List<LearningAttemptEntity>>
 

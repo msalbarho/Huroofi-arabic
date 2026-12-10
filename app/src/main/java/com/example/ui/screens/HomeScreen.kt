@@ -8,33 +8,24 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.FamilyRestroom
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,11 +64,18 @@ import com.example.profile.AvatarAccessoryStyle
 import com.example.profile.AvatarColorTheme
 import com.example.profile.AvatarOutfitStyle
 import com.example.ui.components.ButtonStyle3D
+import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.ChildProfileAvatar
+import com.example.ui.components.HuroofiProfileSwitcherDialog
+import com.example.ui.components.WorldMapLandscape
+import com.example.ui.components.WorldMapLandscapeControls
+import com.example.ui.components.selectWorldMapMode
+import com.example.ui.components.WorldMapDevice
 import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.Huroofi3DButton
-import com.example.ui.components.HuroofiAnimatedBackground
-import com.example.ui.components.HuroofiBackgroundVariant
-import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiAdventureWorldMap
+import com.example.ui.components.WorldMapCanvasCream
+import com.example.ui.components.WorldMapNode
 import com.example.localization.ParentSupportedLanguage
 import com.example.profile.PinVerificationResult
 import com.example.ui.components.HuroofiWoodHeaderBanner
@@ -116,6 +115,7 @@ import com.example.ui.theme.WarmOrange
 import com.example.ui.theme.WoodPlaqueBottom
 import com.example.ui.theme.WoodPlaqueRim
 import com.example.ui.theme.WoodPlaqueShadow
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private data class AdventurePortalSpec(
@@ -155,6 +155,10 @@ fun HomeScreen(
     storiesProgressLabel: String? = null,
     profilesCount: Int = 1,
     onOpenProfileSwitcher: () -> Unit = {},
+    allProfiles: List<KidProfileEntity> = emptyList(),
+    activeProfileId: String? = null,
+    onSelectProfile: (String) -> Unit = {},
+    onOpenManageProfiles: () -> Unit = {},
     isParentPinEnabled: Boolean = false,
     onVerifyParentPin: (suspend (String) -> Boolean)? = null,
     onVerifyPinDetailed: (suspend (String) -> PinVerificationResult)? = null,
@@ -162,6 +166,12 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     var showParentalGate by remember { mutableStateOf(false) }
+    var showProfileSwitcher by remember { mutableStateOf(false) }
+    var showManageGate by remember { mutableStateOf(false) }
+    val canSwitchProfile = profilesCount > 1
+    val openProfileSwitcher: () -> Unit = {
+        if (allProfiles.size > 1) showProfileSwitcher = true else onOpenProfileSwitcher()
+    }
     var playedHomeIntro by rememberSaveable("home_intro_spoken") { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -317,21 +327,104 @@ fun HomeScreen(
         )
     }
 
+    if (showProfileSwitcher) {
+        HuroofiProfileSwitcherDialog(
+            profiles = allProfiles,
+            activeProfileId = activeProfileId ?: profile?.profileId,
+            onSelectProfile = { id ->
+                showProfileSwitcher = false
+                if (id != (activeProfileId ?: profile?.profileId)) onSelectProfile(id)
+            },
+            onDismiss = { showProfileSwitcher = false },
+            onManageProfiles = {
+                showProfileSwitcher = false
+                showManageGate = true
+            }
+        )
+    }
+    if (showManageGate) {
+        ParentalGateDialog(
+            onDismiss = { showManageGate = false },
+            onSuccess = {
+                showManageGate = false
+                onOpenManageProfiles()
+            },
+            isPinEnabled = isParentPinEnabled,
+            onVerifyPin = onVerifyParentPin,
+            onVerifyPinDetailed = onVerifyPinDetailed,
+            parentLanguage = parentLanguage
+        )
+    }
+
     val rawRecommendedDest = recommendedAction?.destination ?: "letter_learning"
     val recommendedDest = if (rawRecommendedDest.startsWith("reading_castle")) "reading_castle" else rawRecommendedDest
 
-    Box(modifier = modifier.fillMaxSize()) {
-        HuroofiAnimatedBackground(variant = HuroofiBackgroundVariant.MEADOW_ISLAND)
+    val mapScroll = rememberScrollState()
+    var lastScrollRange by rememberSaveable { mutableStateOf(-1) }
+    var mapScrollFraction by rememberSaveable { mutableStateOf(0f) }
+    LaunchedEffect(mapScroll) {
+        snapshotFlow { mapScroll.value to mapScroll.maxValue }.collect { (offset, range) ->
+            if (range != Int.MAX_VALUE) {
+                if (lastScrollRange >= 0 && range != lastScrollRange) {
+                    mapScroll.scrollTo((mapScrollFraction * range).roundToInt())
+                } else if (range > 0) {
+                    mapScrollFraction = offset.toFloat() / range
+                }
+                lastScrollRange = range
+            }
+        }
+    }
+    val mapNodes = remember(portals) {
+        portals.map { portal ->
+            WorldMapNode(portal.kind, portal.title, portal.subtitle, portal.testTag,
+                portal.destinationKey, portal.masteryLabel, portal.onClick)
+        }
+    }
+    val greetCompanion = {
+        onPlayClip(AudioCatalog.companionGreetingClipId(companion.id), companion.greeting)
+    }
 
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val mode = selectWorldMapMode(maxWidth.value, maxHeight.value)
+        if (mode.landscape) {
+            WorldMapLandscape(
+                scrollState = mapScroll,
+                modifier = Modifier.safeDrawingPadding(),
+                controls = {
+                    WorldMapLandscapeControls(
+                        kidName = kidName,
+                        stars = stars,
+                        progress = overallProgress ?: 0f,
+                        soundEnabled = soundEnabled,
+                        onToggleSound = onToggleSound,
+                        onOpenParents = { showParentalGate = true },
+                        onContinueAdventure = onContinueAdventure,
+                        avatar = {
+                            val avatarClick = if (canSwitchProfile) openProfileSwitcher else greetCompanion
+                            if (profile != null) {
+                                ChildProfileAvatar(profile, size = 56.dp, onClick = avatarClick)
+                            } else {
+                                HuroofiMascot(companion, size = 56.dp, onClick = avatarClick)
+                            }
+                        },
+                        onIdentityClick = if (canSwitchProfile) openProfileSwitcher else null
+                    )
+                }
+            ) { mapSlot ->
+                HuroofiAdventureWorldMap(mapNodes, companion, recommendedDest, mode, mapSlot)
+            }
+            return@BoxWithConstraints
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                .background(WorldMapCanvasCream)
+                .statusBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(
                 modifier = Modifier
-                    .widthIn(max = 780.dp)
+                    .widthIn(max = 920.dp)
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -345,180 +438,34 @@ fun HomeScreen(
                     overallProgress = overallProgress,
                     avatarColorId = profile?.avatarColorId,
                     outfitStyleId = profile?.outfitStyleId,
-                    avatarAccessoryId = profile?.avatarAccessoryId
+                    avatarAccessoryId = profile?.avatarAccessoryId,
+                    adventureChrome = true,
+                    includeStatusPadding = false,
+                    onMascotClick = greetCompanion,
+                    onIdentityClick = if (canSwitchProfile) openProfileSwitcher else null
                 )
-
-                // Companion Welcome Card
-                Surface(
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .background(WorldMapCanvasCream)
+            ) {
+                BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
-                        .shadow(6.dp, RoundedCornerShape(24.dp))
-                        .border(2.dp, CardWhite, RoundedCornerShape(24.dp)),
-                    shape = RoundedCornerShape(24.dp),
-                    color = CardWhite.copy(alpha = 0.96f),
-                    shadowElevation = 0.dp
+                        .weight(1f)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    val mapSlot = maxHeight
+                    Column(
+                        modifier = Modifier.fillMaxSize().verticalScroll(mapScroll),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        HuroofiMascot(
-                            companion = companion,
-                            mood = MascotMood.HAPPY,
-                            size = 54.dp,
-                            avatarColorTheme = profile?.avatarColorId?.let { AvatarColorTheme.fromId(it) },
-                            avatarOutfitStyle = profile?.outfitStyleId?.let { AvatarOutfitStyle.fromId(it) },
-                            avatarAccessoryStyle = profile?.avatarAccessoryId?.let { AvatarAccessoryStyle.fromId(it) },
-                            onClick = { onPlayClip(AudioCatalog.companionGreetingClipId(companion.id), companion.greeting) }
-                        )
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "مَرْحَبًا بِكَ يَا $kidName!",
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 16.sp,
-                                color = DeepBlue
-                            )
-                            Text(
-                                text = "اخْتَرْ جَزِيرَةً عَلَى الْخَرِيطَةِ لِنَلْعَبَ وَنَتَعَلَّمَ مَعًا!",
-                                fontSize = 12.sp,
-                                color = TextDark,
-                                fontWeight = FontWeight.SemiBold,
-                                lineHeight = 17.sp
-                            )
-                            if (profilesCount > 1) {
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Surface(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .clickable(role = Role.Button) { onOpenProfileSwitcher() }
-                                        .testTag("home_switch_profile_button"),
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = SkyBlueLight.copy(alpha = 0.7f)
-                                ) {
-                                    Text(
-                                        text = "تَبْدِيلُ الطِّفْلِ ($profilesCount)",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = DeepBlue,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                    )
-                                }
-                            }
-                        }
-
-                        CircularIconButton3D(
-                            icon = Icons.Default.VolumeUp,
-                            onClick = {
-                                onPlayClip(
-                                    "instruction_home",
-                                    AudioCatalog.getClip("instruction_home")?.arabicScriptWithTashkeel
-                                )
-                            },
-                            size = 48.dp,
-                            backgroundColor = ButtonGoldTop,
-                            shadowColor = ButtonGoldShadow,
-                            iconTint = TextDark,
-                            contentDescription = "إِعَادَةُ التَّوْجِيهِ",
-                            testTag = "home_replay_instruction"
-                        )
+                        HuroofiAdventureWorldMap(mapNodes, companion, recommendedDest, mode, mapSlot)
                     }
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
-
-                // Map Header Pill (Carved Wood Plaque + Progress Badge)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    HuroofiWoodHeaderBanner(
-                        title = "خَرِيطَةُ عَالَمِ حُرُوفِي",
-                        leadingIcon = Icons.Default.Explore,
-                        fontSize = 15
-                    )
-
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = CardWhite.copy(alpha = 0.94f),
-                        shadowElevation = 4.dp,
-                        modifier = Modifier.border(1.5.dp, ButtonGoldTop, RoundedCornerShape(16.dp))
-                    ) {
-                        Text(
-                            text = if (masteredCount > 0) "مُتْقَنٌ $masteredCount/٢٨" else "١٠ عَوَالِمَ",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = DarkGreen,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-
-                // Multi-Layered 2.5D Interactive Adventure World Map
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                        .shadow(10.dp, RoundedCornerShape(30.dp))
-                        .border(3.dp, CardWhite, RoundedCornerShape(30.dp)),
-                    shape = RoundedCornerShape(30.dp),
-                    color = MeadowHighlight.copy(alpha = 0.35f)
-                ) {
-                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                        val columns = if (maxWidth >= 560.dp) 3 else 2
-                        val rows = portals.chunked(columns)
-
-                        // Layered World Map Terrain Backdrop (Sky + River + Bridges + Winding Stone Path + Butterflies)
-                        AdventureWorldTerrainCanvas(
-                            modifier = Modifier.matchParentSize()
-                        )
-
-                        // Interactive Portals along the winding map path
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            rows.forEachIndexed { rowIdx, rowItems ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    // Alternate slight vertical stagger on 2-column mobile map for winding trail feel
-                                    val ordered = if (rowIdx % 2 == 1 && columns == 2) rowItems.reversed() else rowItems
-                                    ordered.forEach { portal ->
-                                        HuroofiWorldPortal(
-                                            kind = portal.kind,
-                                            title = portal.title,
-                                            subtitle = portal.subtitle,
-                                            accentColor = portal.accentColor,
-                                            onClick = portal.onClick,
-                                            testTag = portal.testTag,
-                                            masteryLabel = portal.masteryLabel,
-                                            isRecommended = portal.destinationKey == recommendedDest,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
-                                    if (ordered.size < columns) {
-                                        repeat(columns - ordered.size) {
-                                            Spacer(modifier = Modifier.weight(1f))
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(if (mode.device == WorldMapDevice.PHONE) 4.dp else 8.dp))
 
                 // Main Primary Adventure Continue CTA
                 Box(
@@ -528,7 +475,7 @@ fun HomeScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Huroofi3DButton(
-                        text = "رِحْلَةٌ تَعْلِيمِيَّةٌ مُمْتِعَةٌ مِنَ الْحَرْفِ إِلَى الْقِرَاءَةِ",
+                        text = "تَابِعِ الْمُغَامَرَةَ",
                         icon = Icons.Default.PlayArrow,
                         onClick = onContinueAdventure,
                         style = ButtonStyle3D.GREEN,
@@ -539,91 +486,6 @@ fun HomeScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Bottom Safe Environment + Parents Corner Buttons
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(22.dp))
-                            .border(2.dp, CardWhite, RoundedCornerShape(22.dp)),
-                        shape = RoundedCornerShape(22.dp),
-                        color = ButtonPurpleBottom
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .background(FreshGreen, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.VerifiedUser,
-                                    contentDescription = null,
-                                    tint = CardWhite,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "تَعْلِيمٌ مَضْمُونٌ\nآمنٌ لِلْأَطْفَالِ",
-                                color = CardWhite,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                lineHeight = 15.sp
-                            )
-                        }
-                    }
-
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(22.dp))
-                            .border(2.dp, CardWhite, RoundedCornerShape(22.dp))
-                            .clickable(role = Role.Button) { showParentalGate = true }
-                            .testTag("home_parents_button"),
-                        shape = RoundedCornerShape(22.dp),
-                        color = DeepPurple
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .background(ButtonGoldTop, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.FamilyRestroom,
-                                    contentDescription = null,
-                                    tint = TextDark,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "مُتَابَعَةُ التَّطَوُّرِ\nمِنْ قِبَلِ الْأَهْلِ",
-                                color = CardWhite,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                lineHeight = 15.sp
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
                 Spacer(modifier = Modifier.navigationBarsPadding())
             }
         }

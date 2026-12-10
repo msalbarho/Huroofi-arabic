@@ -13,7 +13,8 @@ enum class SkillType(val arabicLabel: String) {
     WORD_COMPREHENSION("فَهْمُ الْكَلِمَاتِ"),
     SENTENCE_READING("قِرَاءَةُ الْجُمَلِ"),
     READING_COMPREHENSION("فَهْمُ الْقِرَاءَةِ"),
-    LISTENING_COMPREHENSION("فَهْمُ الِاسْتِمَاعِ")
+    LISTENING_COMPREHENSION("فَهْمُ الِاسْتِمَاعِ"),
+    PRE_WRITING("التَّهْيِئَةُ لِلْكِتَابَةِ")
 }
 
 enum class ActivityType(val arabicName: String) {

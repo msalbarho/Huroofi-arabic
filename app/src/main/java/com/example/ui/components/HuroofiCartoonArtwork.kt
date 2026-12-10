@@ -61,8 +61,386 @@ object HuroofiArtworkRegistry {
         "بَيْتٌ", "شَجَرَةٌ", "طَرِيقٌ", "مَدْرَسَةٌ", "مَكْتَبَةٌ", "سُوقٌ", "عُشْبٌ", "بُذُورٌ"
     )
 
+    private val vocabularyDrawables = mapOf(
+        "w_eat" to R.drawable.vocab_eat,
+        "w_drink" to R.drawable.vocab_drink,
+        "w_sleep" to R.drawable.vocab_sleep,
+        "w_run" to R.drawable.vocab_run,
+        "w_read" to R.drawable.vocab_read,
+        "w_write" to R.drawable.vocab_write,
+        // Phase 01 (Group 06): Arabic Steps word art, visually verified per vocabulary id.
+        // Numbers, shapes and colours stay code-drawn; lion keeps its professional photo.
+        "w_rabbit" to R.drawable.vocab_rabbit, // أَرْنَبٌ
+        "w_duck" to R.drawable.vocab_duck, // بَطَّةٌ
+        "w_crocodile" to R.drawable.vocab_crocodile, // تِمْسَاحٌ
+        "w_fox" to R.drawable.vocab_fox, // ثَعْلَبٌ
+        "w_camel" to R.drawable.vocab_camel, // جَمَلٌ
+        "w_horse" to R.drawable.vocab_horse, // حِصَانٌ
+        "w_sheep" to R.drawable.vocab_sheep, // خَرُوفٌ
+        "w_bear" to R.drawable.vocab_bear, // دُبٌّ
+        "w_wolf" to R.drawable.vocab_wolf, // ذِئْبٌ
+        "w_giraffe" to R.drawable.vocab_giraffe, // زَرَافَةٌ
+        "w_fish" to R.drawable.vocab_fish, // سَمَكَةٌ
+        "w_frog" to R.drawable.vocab_frog, // ضِفْدَعٌ
+        "w_gazelle" to R.drawable.vocab_gazelle, // غَزَالٌ
+        "w_elephant" to R.drawable.vocab_elephant, // فِيلٌ
+        "w_cat" to R.drawable.vocab_cat, // قِطَّةٌ
+        "w_dog" to R.drawable.vocab_dog, // كَلْبٌ
+        "w_cow" to R.drawable.vocab_cow, // بَقَرَةٌ
+        "w_turtle" to R.drawable.vocab_turtle, // سُلَحْفَاةٌ
+        "w_whale" to R.drawable.vocab_whale, // حُوتٌ
+        "w_dolphin" to R.drawable.vocab_dolphin, // دُلْفِينٌ
+        "w_tiger" to R.drawable.vocab_tiger, // نِمْرٌ
+        "w_hedgehog" to R.drawable.vocab_hedgehog, // قُنْفُذٌ
+        "w_falcon" to R.drawable.vocab_falcon, // صَقْرٌ
+        "w_sparrow" to R.drawable.vocab_sparrow, // عُصْفُورٌ
+        "w_butterfly" to R.drawable.vocab_butterfly, // فَرَاشَةٌ
+        "w_bee" to R.drawable.vocab_bee, // نَحْلَةٌ
+        "w_pigeon" to R.drawable.vocab_pigeon, // حَمَامَةٌ
+        "w_rooster" to R.drawable.vocab_rooster, // دِيكٌ
+        "w_chick" to R.drawable.vocab_chick, // كَتْكُوتٌ
+        "w_owl" to R.drawable.vocab_owl, // بُومَةٌ
+        "w_parrot" to R.drawable.vocab_parrot, // بَبَّغَاءُ
+        "w_peacock" to R.drawable.vocab_peacock, // طَاوُوسٌ
+        "w_penguin" to R.drawable.vocab_penguin, // بَطْرِيقٌ
+        "w_crow" to R.drawable.vocab_crow, // غُرَابٌ
+        "w_ant" to R.drawable.vocab_ant, // نَمْلَةٌ
+        "w_spider" to R.drawable.vocab_spider, // عَنْكَبُوتٌ
+        "w_apple" to R.drawable.vocab_apple, // تُفَّاحَةٌ
+        "w_orange" to R.drawable.vocab_orange, // بُرْتُقَالٌ
+        "w_banana" to R.drawable.vocab_banana, // مَوْزٌ
+        "w_grapes" to R.drawable.vocab_grapes, // عِنَبٌ
+        "w_strawberry" to R.drawable.vocab_strawberry, // فَرَاوْلَةٌ
+        "w_lemon" to R.drawable.vocab_lemon, // لَيْمُونٌ
+        "w_pomegranate" to R.drawable.vocab_pomegranate, // رُمَّانٌ
+        "w_watermelon" to R.drawable.vocab_watermelon, // بِطِّيخٌ
+        "w_pineapple" to R.drawable.vocab_pineapple, // أَنَانَاسٌ
+        "w_mango" to R.drawable.vocab_mango, // مَانْجُو
+        "w_cherry" to R.drawable.vocab_cherry, // كَرَزٌ
+        "w_fig" to R.drawable.vocab_fig, // تِينٌ
+        "w_dates" to R.drawable.vocab_dates, // تَمْرٌ
+        "w_pear" to R.drawable.vocab_pear, // كُمَّثْرَى
+        "w_peach" to R.drawable.vocab_peach, // خَوْخٌ
+        "w_apricot" to R.drawable.vocab_apricot, // مِشْمِشٌ
+        "w_carrot" to R.drawable.vocab_carrot, // جَزَرٌ
+        "w_tomato" to R.drawable.vocab_tomato, // طَمَاطِمُ
+        "w_corn" to R.drawable.vocab_corn, // ذُرَةٌ
+        "w_onion" to R.drawable.vocab_onion, // بَصَلٌ
+        "w_potato" to R.drawable.vocab_potato, // بَطَاطِسُ
+        "w_pepper" to R.drawable.vocab_pepper, // فُلْفُلٌ
+        "w_eggplant" to R.drawable.vocab_eggplant, // بَاذِنْجَانٌ
+        "w_garlic" to R.drawable.vocab_garlic, // ثُومٌ
+        "w_lettuce" to R.drawable.vocab_lettuce, // خَسٌّ
+        "w_peas" to R.drawable.vocab_peas, // بَازِلَّاءُ
+        "w_spinach" to R.drawable.vocab_spinach, // سَبَانِخُ
+        "w_radish" to R.drawable.vocab_radish, // فُجْلٌ
+        "w_mint" to R.drawable.vocab_mint, // نَعْنَاعٌ
+        "w_olive" to R.drawable.vocab_olive, // زَيْتُونٌ
+        "w_milk" to R.drawable.vocab_milk, // حَلِيبٌ
+        "w_bread" to R.drawable.vocab_bread, // خُبْزٌ
+        "w_cheese" to R.drawable.vocab_cheese, // جُبْنٌ
+        "w_honey" to R.drawable.vocab_honey, // عَسَلٌ
+        "w_egg" to R.drawable.vocab_egg, // بَيْضٌ
+        "w_cake" to R.drawable.vocab_cake, // كَعْكَةٌ
+        "w_water" to R.drawable.vocab_water, // مَاءٌ
+        "w_juice" to R.drawable.vocab_juice, // عَصِيرٌ
+        "w_tea" to R.drawable.vocab_tea, // شَايٌ
+        "w_soup" to R.drawable.vocab_soup, // حَسَاءٌ
+        "w_salt" to R.drawable.vocab_salt, // مِلْحٌ
+        "w_rice" to R.drawable.vocab_rice, // أَرُزٌّ
+        "w_sugar" to R.drawable.vocab_sugar, // سُكَّرٌ
+        "w_yogurt" to R.drawable.vocab_yogurt, // لَبَنٌ
+        "w_jam" to R.drawable.vocab_jam, // مُرَبًّى
+        "w_butter" to R.drawable.vocab_butter, // زُبْدَةٌ
+        "w_father" to R.drawable.vocab_father, // أَبٌ
+        "w_mother" to R.drawable.vocab_mother, // أُمٌّ
+        "w_brother" to R.drawable.vocab_brother, // أَخٌ
+        "w_sister" to R.drawable.vocab_sister, // أُخْتٌ
+        "w_grandfather" to R.drawable.vocab_grandfather, // جَدٌّ
+        "w_grandmother" to R.drawable.vocab_grandmother, // جَدَّةٌ
+        "w_boy" to R.drawable.vocab_boy, // وَلَدٌ
+        "w_girl" to R.drawable.vocab_girl, // بِنْتٌ
+        "w_baby" to R.drawable.vocab_baby, // طِفْلٌ
+        "w_infant" to R.drawable.vocab_infant, // رَضِيعٌ
+        "w_uncle_p" to R.drawable.vocab_uncle_p, // عَمٌّ
+        "w_aunt_p" to R.drawable.vocab_aunt_p, // عَمَّةٌ
+        "w_uncle_m" to R.drawable.vocab_uncle_m, // خَالٌ
+        "w_aunt_m" to R.drawable.vocab_aunt_m, // خَالَةٌ
+        "w_friend" to R.drawable.vocab_friend, // صَدِيقٌ
+        "w_family" to R.drawable.vocab_family, // أُسْرَةٌ
+        "w_hand" to R.drawable.vocab_hand, // يَدٌ
+        "w_eye" to R.drawable.vocab_eye, // عَيْنٌ
+        "w_ear" to R.drawable.vocab_ear, // أُذُنٌ
+        "w_nose" to R.drawable.vocab_nose, // أَنْفٌ
+        "w_mouth" to R.drawable.vocab_mouth, // فَمٌ
+        "w_foot" to R.drawable.vocab_foot, // قَدَمٌ
+        "w_hair" to R.drawable.vocab_hair, // شَعْرٌ
+        "w_head" to R.drawable.vocab_head, // رَأْسٌ
+        "w_face" to R.drawable.vocab_face, // وَجْهٌ
+        "w_tongue" to R.drawable.vocab_tongue, // لِسَانٌ
+        "w_tooth" to R.drawable.vocab_tooth, // سِنٌّ
+        "w_finger" to R.drawable.vocab_finger, // إِصْبَعٌ
+        "w_arm" to R.drawable.vocab_arm, // ذِرَاعٌ
+        "w_knee" to R.drawable.vocab_knee, // رُكْبَةٌ
+        "w_shoulder" to R.drawable.vocab_shoulder, // كَتِفٌ
+        "w_shirt" to R.drawable.vocab_shirt, // قَمِيصٌ
+        "w_shoe" to R.drawable.vocab_shoe, // حِذَاءٌ
+        "w_hat" to R.drawable.vocab_hat, // قُبَّعَةٌ
+        "w_dress" to R.drawable.vocab_dress, // فُسْتَانٌ
+        "w_pants" to R.drawable.vocab_pants, // بِنْطَالٌ
+        "w_sock" to R.drawable.vocab_sock, // جَوْرَبٌ
+        "w_coat" to R.drawable.vocab_coat, // مِعْطَفٌ
+        "w_glasses" to R.drawable.vocab_glasses, // نَظَّارَةٌ
+        "w_belt" to R.drawable.vocab_belt, // حِزَامٌ
+        "w_scarf" to R.drawable.vocab_scarf, // وِشَاحٌ
+        "w_gloves" to R.drawable.vocab_gloves, // قُفَّازٌ
+        "w_button" to R.drawable.vocab_button, // زِرٌّ
+        "w_pocket" to R.drawable.vocab_pocket, // جَيْبٌ
+        "w_house" to R.drawable.vocab_house, // بَيْتٌ
+        "w_door" to R.drawable.vocab_door, // بَابٌ
+        "w_window" to R.drawable.vocab_window, // نَافِذَةٌ
+        "w_key" to R.drawable.vocab_key, // مِفْتَاحٌ
+        "w_bed" to R.drawable.vocab_bed, // سَرِيرٌ
+        "w_chair" to R.drawable.vocab_chair, // كُرْسِيٌّ
+        "w_table" to R.drawable.vocab_table, // طَاوِلَةٌ
+        "w_lamp" to R.drawable.vocab_lamp, // مِصْبَاحٌ
+        "w_clock" to R.drawable.vocab_clock, // سَاعَةٌ
+        "w_pillow" to R.drawable.vocab_pillow, // وِسَادَةٌ
+        "w_mirror" to R.drawable.vocab_mirror, // مِرْآةٌ
+        "w_carpet" to R.drawable.vocab_carpet, // سَجَّادَةٌ
+        "w_kitchen" to R.drawable.vocab_kitchen, // مَطْبَخٌ
+        "w_room" to R.drawable.vocab_room, // غُرْفَةٌ
+        "w_spoon" to R.drawable.vocab_spoon, // مِلْعَقَةٌ
+        "w_cup" to R.drawable.vocab_cup, // كُوبٌ
+        "w_book" to R.drawable.vocab_book, // كِتَابٌ
+        "w_pen" to R.drawable.vocab_pen, // قَلَمٌ
+        "w_bag" to R.drawable.vocab_bag, // حَقِيبَةٌ
+        "w_notebook" to R.drawable.vocab_notebook, // دَفْتَرٌ
+        "w_board" to R.drawable.vocab_board, // سَبُّورَةٌ
+        "w_ruler" to R.drawable.vocab_ruler, // مِسْطَرَةٌ
+        "w_scissors" to R.drawable.vocab_scissors, // مِقَصٌّ
+        "w_eraser" to R.drawable.vocab_eraser, // مِمْحَاةٌ
+        "w_bell" to R.drawable.vocab_bell, // جَرَسٌ
+        "w_computer" to R.drawable.vocab_computer, // حَاسُوبٌ
+        "w_classroom" to R.drawable.vocab_classroom, // فَصْلٌ
+        "w_teacher" to R.drawable.vocab_teacher, // مُعَلِّمٌ
+        "w_paper" to R.drawable.vocab_paper, // وَرَقٌ
+        "w_ball" to R.drawable.vocab_ball, // كُرَةٌ
+        "w_kite" to R.drawable.vocab_kite, // طَائِرَةٌ وَرَقِيَّةٌ
+        "w_crown" to R.drawable.vocab_crown, // تَاجٌ
+        "w_tent" to R.drawable.vocab_tent, // خَيْمَةٌ
+        "w_drum" to R.drawable.vocab_drum, // طَبْلٌ
+        "w_balloon" to R.drawable.vocab_balloon, // بَالُونٌ
+        "w_swing" to R.drawable.vocab_swing, // أُرْجُوحَةٌ
+        "w_whistle" to R.drawable.vocab_whistle, // صَفَّارَةٌ
+        "w_car" to R.drawable.vocab_car, // سَيَّارَةٌ
+        "w_airplane" to R.drawable.vocab_airplane, // طَيَّارَةٌ
+        "w_train" to R.drawable.vocab_train, // قِطَارٌ
+        "w_ship" to R.drawable.vocab_ship, // سَفِينَةٌ
+        "w_bicycle" to R.drawable.vocab_bicycle, // دَرَّاجَةٌ
+        "w_bus" to R.drawable.vocab_bus, // حَافِلَةٌ
+        "w_rocket" to R.drawable.vocab_rocket, // صَارُوخٌ
+        "w_boat" to R.drawable.vocab_boat, // قَارِبٌ
+        "w_truck" to R.drawable.vocab_truck, // شَاحِنَةٌ
+        "w_helicopter" to R.drawable.vocab_helicopter, // مِرْوَحِيَّةٌ
+        "w_submarine" to R.drawable.vocab_submarine, // غَوَّاصَةٌ
+        "w_ambulance" to R.drawable.vocab_ambulance, // سَيَّارَةُ إِسْعَافٍ
+        "w_cart" to R.drawable.vocab_cart, // عَرَبَةٌ
+        "w_motorcycle" to R.drawable.vocab_motorcycle, // دَرَّاجَةٌ نَارِيَّةٌ
+        "w_wheel" to R.drawable.vocab_wheel, // عَجَلَةٌ
+        "w_sun" to R.drawable.vocab_sun, // شَمْسٌ
+        "w_moon" to R.drawable.vocab_moon, // قَمَرٌ
+        "w_crescent" to R.drawable.vocab_crescent, // هِلَالٌ
+        "w_star" to R.drawable.vocab_star, // نَجْمَةٌ
+        "w_tree" to R.drawable.vocab_tree, // شَجَرَةٌ
+        "w_rose" to R.drawable.vocab_rose, // وَرْدَةٌ
+        "w_leaf" to R.drawable.vocab_leaf, // وَرَقَةٌ
+        "w_flower" to R.drawable.vocab_flower, // زَهْرَةٌ
+        "w_palm" to R.drawable.vocab_palm, // نَخْلَةٌ
+        "w_sea" to R.drawable.vocab_sea, // بَحْرٌ
+        "w_river" to R.drawable.vocab_river, // نَهْرٌ
+        "w_mountain" to R.drawable.vocab_mountain, // جَبَلٌ
+        "w_desert" to R.drawable.vocab_desert, // صَحْرَاءُ
+        "w_beach" to R.drawable.vocab_beach, // شَاطِئٌ
+        "w_island" to R.drawable.vocab_island, // جَزِيرَةٌ
+        "w_feather" to R.drawable.vocab_feather, // رِيشَةٌ
+        "w_sky" to R.drawable.vocab_sky, // سَمَاءٌ
+        "w_rain" to R.drawable.vocab_rain, // مَطَرٌ
+        "w_snow" to R.drawable.vocab_snow, // ثَلْجٌ
+        "w_lightning" to R.drawable.vocab_lightning, // بَرْقٌ
+        "w_wind" to R.drawable.vocab_wind, // رِيحٌ
+        "w_rainbow" to R.drawable.vocab_rainbow, // قَوْسُ قُزَحَ
+        "w_spring" to R.drawable.vocab_spring, // رَبِيعٌ
+        "w_summer" to R.drawable.vocab_summer, // صَيْفٌ
+        "w_autumn" to R.drawable.vocab_autumn, // خَرِيفٌ
+        "w_winter" to R.drawable.vocab_winter, // شِتَاءٌ
+        "w_thunder" to R.drawable.vocab_thunder, // رَعْدٌ
+        "w_draw" to R.drawable.vocab_draw, // يَرْسُمُ
+        "w_play" to R.drawable.vocab_play, // يَلْعَبُ
+        "w_jump" to R.drawable.vocab_jump, // يَقْفِزُ
+        "w_swim" to R.drawable.vocab_swim, // يَسْبَحُ
+        "w_listen" to R.drawable.vocab_listen, // يَسْمَعُ
+        "w_help" to R.drawable.vocab_help, // يُسَاعِدُ
+        "w_open" to R.drawable.vocab_open, // يَفْتَحُ
+        "w_wash" to R.drawable.vocab_wash, // يَغْسِلُ
+        "w_sing" to R.drawable.vocab_sing, // يُغَنِّي
+        "w_happy" to R.drawable.vocab_happy, // سَعِيدٌ
+        "w_big" to R.drawable.vocab_big, // كَبِيرٌ
+        "w_small" to R.drawable.vocab_small, // صَغِيرٌ
+        "w_fast" to R.drawable.vocab_fast, // سَرِيعٌ
+        "w_tall" to R.drawable.vocab_tall, // طَوِيلٌ
+        "w_short" to R.drawable.vocab_short, // قَصِيرٌ
+        "w_new" to R.drawable.vocab_new, // جَدِيدٌ
+        "w_school" to R.drawable.vocab_school, // مَدْرَسَةٌ
+        "w_library" to R.drawable.vocab_library, // مَكْتَبَةٌ
+        "w_market" to R.drawable.vocab_market, // سُوقٌ
+        "w_castle" to R.drawable.vocab_castle, // قَصْرٌ
+        "w_bridge" to R.drawable.vocab_bridge, // جِسْرٌ
+        "w_road" to R.drawable.vocab_road, // طَرِيقٌ
+        "w_garden" to R.drawable.vocab_garden, // حَدِيقَةٌ
+        "w_forest" to R.drawable.vocab_forest, // غَابَةٌ
+        "w_city" to R.drawable.vocab_city, // مَدِينَةٌ
+        "w_village" to R.drawable.vocab_village, // قَرْيَةٌ
+        "w_farm" to R.drawable.vocab_farm, // مَزْرَعَةٌ
+        "w_playground" to R.drawable.vocab_playground, // مَلْعَبٌ
+        "w_museum" to R.drawable.vocab_museum, // مَتْحَفٌ
+        "w_hospital" to R.drawable.vocab_hospital, // مُسْتَشْفَى
+        "w_station" to R.drawable.vocab_station, // مَحَطَّةٌ
+        "w_grass" to R.drawable.vocab_grass, // عُشْبٌ
+        "w_nest" to R.drawable.vocab_nest, // عُشٌّ
+        "w_lake" to R.drawable.vocab_lake, // بُحَيْرَةٌ
+        "w_sand" to R.drawable.vocab_sand, // رَمْلٌ
+        "w_mosque" to R.drawable.vocab_mosque, // مَسْجِدٌ
+        "w_bakery" to R.drawable.vocab_bakery, // مَخْبَزٌ
+        "w_airport" to R.drawable.vocab_airport, // مَطَارٌ
+        "w_cake_piece" to R.drawable.vocab_cake_piece, // بَسْكَوِيتٌ
+        "w_meat" to R.drawable.vocab_meat, // لَحْمٌ
+        "w_chicken" to R.drawable.vocab_chicken, // دَجَاجٌ
+        "w_ice_cream" to R.drawable.vocab_ice_cream, // مُثَلَّجَاتٌ
+        "w_coffee" to R.drawable.vocab_coffee, // قَهْوَةٌ
+        "w_oil" to R.drawable.vocab_oil, // زَيْتٌ
+        "w_soup_pot" to R.drawable.vocab_soup_pot, // قِدْرٌ
+        "w_plate" to R.drawable.vocab_plate, // صَحْنٌ
+        "w_knife_safe" to R.drawable.vocab_knife_safe, // شَوْكَةٌ
+        "w_blanket" to R.drawable.vocab_blanket, // بَطَّانِيَّةٌ
+        "w_sofa" to R.drawable.vocab_sofa, // أَرِيكَةٌ
+        "w_curtain" to R.drawable.vocab_curtain, // سِتَارٌ
+        "w_teapot" to R.drawable.vocab_teapot, // إِبْرِيقٌ
+        "w_bucket" to R.drawable.vocab_bucket, // دَلْوٌ
+        "w_rope" to R.drawable.vocab_rope, // حَبْلٌ
+        "w_map" to R.drawable.vocab_map, // خَرِيطَةٌ
+        "w_night" to R.drawable.vocab_night, // لَيْلٌ
+        "w_day" to R.drawable.vocab_day, // نَهَارٌ
+        "w_police" to R.drawable.vocab_police, // شُرْطِيٌّ
+        "w_doctor" to R.drawable.vocab_doctor, // طَبِيبٌ
+        "w_engineer" to R.drawable.vocab_engineer, // مُهَنْدِسٌ
+        "w_painter" to R.drawable.vocab_painter, // رَسَّامٌ
+        "w_pilot" to R.drawable.vocab_pilot, // طَيَّارٌ
+        // Phase 02 (Group 06): generated clay art + code-rendered IBM Plex text cards (word/sentence/number/alphabet).
+        "w_antelope" to R.drawable.vocab_antelope, // ظَبْيٌ
+        "w_hoopoe" to R.drawable.vocab_hoopoe, // هُدْهُدٌ
+        "w_wake" to R.drawable.vocab_wake, // يَسْتَيْقِظُ
+        "w_learn" to R.drawable.vocab_learn, // يَتَعَلَّمُ
+        "w_think" to R.drawable.vocab_think, // يُفَكِّرُ
+        "w_thank" to R.drawable.vocab_thank, // يَشْكُرُ
+        "w_count" to R.drawable.vocab_count, // يَعُدُّ
+        "w_smile" to R.drawable.vocab_smile, // يَبْتَسِمُ
+        "w_share" to R.drawable.vocab_share, // يُشَارِكُ
+        "w_honest" to R.drawable.vocab_honest, // صَادِقٌ
+        "w_calm" to R.drawable.vocab_calm, // هَادِئٌ
+        "w_brave" to R.drawable.vocab_brave, // شُجَاعٌ
+        "w_joyful" to R.drawable.vocab_joyful, // فَرِحٌ
+        "w_kind" to R.drawable.vocab_kind, // لَطِيفٌ
+        "w_strong" to R.drawable.vocab_strong, // قَوِيٌّ
+        "w_smart" to R.drawable.vocab_smart, // ذَكِيٌّ
+        "w_beautiful" to R.drawable.vocab_beautiful, // جَمِيلٌ
+        "w_clean" to R.drawable.vocab_clean, // نَظِيفٌ
+        "w_lesson" to R.drawable.vocab_lesson, // دَرْسٌ
+        "w_student" to R.drawable.vocab_student, // تِلْمِيذٌ
+        "w_first" to R.drawable.vocab_first, // أَوَّلُ
+        "w_second" to R.drawable.vocab_second, // ثَانِي
+        "w_goat" to R.drawable.vocab_goat, // مَاعِزٌ
+        "w_white_dove" to R.drawable.vocab_white_dove, // يَمَامَةٌ
+        "w_zucchini" to R.drawable.vocab_zucchini, // كُوسَا
+        "w_pajama" to R.drawable.vocab_pajama, // مَنَامَةٌ
+        "w_clothes" to R.drawable.vocab_clothes, // ثِيَابٌ
+        "w_envelope" to R.drawable.vocab_envelope, // ظَرْفٌ
+        "w_toy" to R.drawable.vocab_toy, // لُعْبَةٌ
+        "w_box" to R.drawable.vocab_box, // صُنْدُوقٌ
+        "w_gift" to R.drawable.vocab_gift, // هَدِيَّةٌ
+        "w_cucumber" to R.drawable.vocab_cucumber, // خِيَارٌ
+        "w_puzzle" to R.drawable.vocab_puzzle, // لُغْزٌ
+        "w_mask" to R.drawable.vocab_mask, // قِنَاعٌ
+        "w_medal" to R.drawable.vocab_medal, // وِسَامٌ
+        "w_story" to R.drawable.vocab_story, // قِصَّةٌ
+        "w_light" to R.drawable.vocab_light, // ضَوْءٌ
+        "w_tail" to R.drawable.vocab_tail, // ذَيْلٌ
+        "w_cloud" to R.drawable.vocab_cloud, // غَيْمَةٌ
+        "w_shadow" to R.drawable.vocab_shadow, // ظِلٌّ
+        "w_breeze" to R.drawable.vocab_breeze, // نَسِيمٌ
+        "w_harbor" to R.drawable.vocab_harbor, // مِينَاءٌ
+        "w_port" to R.drawable.vocab_port, // مَرْفَأٌ
+        "w_seeds" to R.drawable.vocab_seeds, // بُذُورٌ
+        "w_rock" to R.drawable.vocab_rock, // صَخْرَةٌ
+        "w_earth" to R.drawable.vocab_earth, // أَرْضٌ
+        "w_well" to R.drawable.vocab_well, // بِئْرٌ
+        "w_zoo" to R.drawable.vocab_zoo, // حَدِيقَةُ الْحَيَوَانِ
+        "w_gold" to R.drawable.vocab_gold, // ذَهَبٌ
+        "w_flour" to R.drawable.vocab_flour, // دَقِيقٌ
+        "w_cover" to R.drawable.vocab_cover, // غِطَاءٌ
+        "w_magnet" to R.drawable.vocab_magnet, // مَغْنَاطِيسٌ
+        "w_paint_brush" to R.drawable.vocab_paint_brush, // فُرْشَاةٌ
+        "w_colors_box" to R.drawable.vocab_colors_box, // أَلْوَانٌ
+        "w_morning" to R.drawable.vocab_morning, // صَبَاحٌ
+        "w_evening" to R.drawable.vocab_evening, // مَسَاءٌ
+        "w_farmer" to R.drawable.vocab_farmer, // فَلَّاحٌ
+        "w_word" to R.drawable.vocab_word, // كَلِمَةٌ
+        "w_sentence" to R.drawable.vocab_sentence, // جُمْلَةٌ
+        "w_number" to R.drawable.vocab_number, // رَقْمٌ
+        "w_alphabet" to R.drawable.vocab_alphabet // حُرُوفٌ
+    )
+
+    /**
+     * Phase 01 (Group 07): letter-example illustrations keyed by letter char (as the lion photo
+     * already is for أ). Reuses the same vocabulary drawable files - no duplicate resources.
+     * أ / ب keep huroofi_lion / huroofi_duck; ظ and هـ use vocab_antelope / vocab_hoopoe (Phase 02).
+     * The letter glyph itself is always rendered as text, never inside an image.
+     */
+    private val letterExampleDrawables = mapOf(
+        "ت" to R.drawable.vocab_apple, // w_apple
+        "ث" to R.drawable.vocab_fox, // w_fox
+        "ج" to R.drawable.vocab_camel, // w_camel
+        "ح" to R.drawable.vocab_horse, // w_horse
+        "خ" to R.drawable.vocab_sheep, // w_sheep
+        "د" to R.drawable.vocab_bear, // w_bear
+        "ذ" to R.drawable.vocab_corn, // w_corn
+        "ر" to R.drawable.vocab_pomegranate, // w_pomegranate
+        "ز" to R.drawable.vocab_giraffe, // w_giraffe
+        "س" to R.drawable.vocab_fish, // w_fish
+        "ش" to R.drawable.vocab_sun, // w_sun
+        "ص" to R.drawable.vocab_falcon, // w_falcon
+        "ض" to R.drawable.vocab_frog, // w_frog
+        "ط" to R.drawable.vocab_airplane, // w_airplane
+        "ظ" to R.drawable.vocab_antelope, // w_antelope (same file as the vocab entry)
+        "ع" to R.drawable.vocab_sparrow, // w_sparrow
+        "غ" to R.drawable.vocab_gazelle, // w_gazelle
+        "ف" to R.drawable.vocab_butterfly, // w_butterfly
+        "ق" to R.drawable.vocab_cat, // w_cat
+        "ك" to R.drawable.vocab_book, // w_book
+        "ل" to R.drawable.vocab_lemon, // w_lemon
+        "م" to R.drawable.vocab_banana, // w_banana
+        "ن" to R.drawable.vocab_bee, // w_bee
+        "هـ" to R.drawable.vocab_hoopoe, // w_hoopoe (same file as the vocab entry)
+        "و" to R.drawable.vocab_rose, // w_rose
+        "ي" to R.drawable.vocab_hand // w_hand
+    )
+
+    internal fun vocabularyDrawable(key: String): Int? = vocabularyDrawables[key]
+
+    internal fun letterExampleDrawable(key: String): Int? = letterExampleDrawables[key]
+
     val allDedicatedVocabularyKeys: Set<String> =
-        baseDedicatedWordKeys + VocabularyVectorArtwork.supportedVocabularyVectorKeys
+        baseDedicatedWordKeys + VocabularyVectorArtwork.supportedVocabularyVectorKeys + vocabularyDrawables.keys
 
     fun hasDedicatedIllustration(key: String?): Boolean {
         val norm = key?.trim() ?: return false
@@ -83,6 +461,16 @@ fun HuroofiCartoonIllustration(
 ) {
     val norm = key.trim()
 
+    val vocabularyArtwork = HuroofiArtworkRegistry.vocabularyDrawable(norm)
+    if (vocabularyArtwork != null) {
+        AsyncImage(
+            model = vocabularyArtwork,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Fit,
+            modifier = modifier
+        )
+        return
+    }
     if (preferPhoto && (norm == "huroofi_lion" || norm == "أ" || norm == "أَسَد" || norm == "أَسَدٌ")) {
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current).data(R.drawable.huroofi_lion).crossfade(true).build(),
@@ -97,6 +485,16 @@ fun HuroofiCartoonIllustration(
             model = ImageRequest.Builder(LocalContext.current).data(R.drawable.huroofi_duck).crossfade(true).build(),
             contentDescription = contentDescription,
             contentScale = ContentScale.Crop,
+            modifier = modifier
+        )
+        return
+    }
+    val letterExampleArtwork = if (preferPhoto) HuroofiArtworkRegistry.letterExampleDrawable(norm) else null
+    if (letterExampleArtwork != null) {
+        AsyncImage(
+            model = letterExampleArtwork,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Fit,
             modifier = modifier
         )
         return

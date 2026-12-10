@@ -12,6 +12,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,6 +74,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.R
 import com.example.ui.theme.ButtonBlueBottom
 import com.example.ui.theme.ButtonBlueShadow
 import com.example.ui.theme.ButtonBlueTop
@@ -700,68 +704,15 @@ fun HuroofiGlossyStarRow(
 @Composable
 fun HuroofiRewardChestGraphic(
     isOpen: Boolean = true,
-    accentColor: Color = DeepPurple,
+    @Suppress("UNUSED_PARAMETER") accentColor: Color = DeepPurple,
     modifier: Modifier = Modifier
 ) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        // Soft ground shadow
-        drawOval(
-            color = Color.Black.copy(alpha = 0.14f),
-            topLeft = Offset(w * 0.12f, h * 0.80f),
-            size = Size(w * 0.76f, h * 0.14f)
-        )
-        // Open glow rays behind chest
-        if (isOpen) {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(GoldBevelLight.copy(alpha = 0.78f), Color.Transparent),
-                    center = Offset(w * 0.50f, h * 0.42f),
-                    radius = w * 0.44f
-                ),
-                radius = w * 0.44f,
-                center = Offset(w * 0.50f, h * 0.42f)
-            )
-            // Sparkling gems & stars peeking out
-            drawCircle(VibrantPink, radius = w * 0.08f, center = Offset(w * 0.38f, h * 0.45f))
-            drawCircle(Color(0xFF38BDF8), radius = w * 0.09f, center = Offset(w * 0.52f, h * 0.41f))
-            drawCircle(FreshGreen, radius = w * 0.075f, center = Offset(w * 0.64f, h * 0.46f))
-        }
-        // Chest lid
-        val lidTop = if (isOpen) h * 0.16f else h * 0.32f
-        val lidH = if (isOpen) h * 0.24f else h * 0.22f
-        drawRoundRect(
-            brush = Brush.verticalGradient(listOf(WoodPlaqueTop, accentColor)),
-            topLeft = Offset(w * 0.18f, lidTop),
-            size = Size(w * 0.64f, lidH),
-            cornerRadius = CornerRadius(w * 0.10f)
-        )
-        drawRoundRect(
-            color = GoldBevelMid,
-            topLeft = Offset(w * 0.18f, lidTop),
-            size = Size(w * 0.64f, lidH),
-            cornerRadius = CornerRadius(w * 0.10f),
-            style = Stroke(width = 4f)
-        )
-        // Chest base box
-        drawRoundRect(
-            brush = Brush.verticalGradient(listOf(WoodPlaqueBottom, WoodPlaqueShadow)),
-            topLeft = Offset(w * 0.16f, h * 0.48f),
-            size = Size(w * 0.68f, h * 0.36f),
-            cornerRadius = CornerRadius(w * 0.08f)
-        )
-        drawRoundRect(
-            color = GoldBevelMid,
-            topLeft = Offset(w * 0.16f, h * 0.48f),
-            size = Size(w * 0.68f, h * 0.36f),
-            cornerRadius = CornerRadius(w * 0.08f),
-            style = Stroke(width = 4.5f)
-        )
-        // Golden Star Lock Emblem
-        drawCircle(GoldBevelLight, radius = w * 0.11f, center = Offset(w * 0.50f, h * 0.54f))
-        drawCircle(GoldBevelDark, radius = w * 0.11f, center = Offset(w * 0.50f, h * 0.54f), style = Stroke(width = 2.5f))
-    }
+    Image(
+        painter = painterResource(if (isOpen) R.drawable.reward_chest_open else R.drawable.reward_chest_closed),
+        contentDescription = if (isOpen) "صُنْدُوقٌ مَفْتُوحٌ" else "صُنْدُوقٌ مُغْلَقٌ",
+        modifier = modifier,
+        contentScale = ContentScale.Fit
+    )
 }
 
 /**

@@ -7,7 +7,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,8 +31,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Explore
@@ -47,10 +46,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -61,18 +62,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.displayGraphemeCount
 import com.example.R
 import com.example.audio.AudioCatalog
 import com.example.audio.SoundEffectType
+import com.example.audio.SpeechSegment
 import com.example.data.local.GameRecordEntity
 import com.example.data.local.LearningAttemptEntity
 import com.example.data.local.LetterProgressEntity
@@ -93,16 +101,11 @@ import com.example.game.GameType
 import com.example.ui.components.ButtonStyle3D
 import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.Huroofi3DButton
-import com.example.ui.components.HuroofiAnimatedBackground
-import com.example.ui.components.HuroofiBackgroundVariant
-import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiCelebrationOverlay
 import com.example.ui.components.HuroofiGameHUD
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiPauseDialog
 import com.example.ui.components.MascotMood
-import com.example.ui.components.drawAdventureHeroArt
-import com.example.ui.components.drawAdventureWorldBackdrop
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
@@ -121,13 +124,48 @@ import com.example.ui.theme.SkyBlueLight
 import com.example.ui.theme.TextDark
 import com.example.ui.theme.WarmOrange
 import kotlinx.coroutines.delay
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 private data class PlatformNodeLayout(
     val xFraction: Float,
     val yFraction: Float
 )
+
+private fun adventureHeroFrames(hero: AdventureHeroChoice): List<Int> = when (hero) {
+    AdventureHeroChoice.SARA -> listOf(
+        R.drawable.adv_sara_f1, R.drawable.adv_sara_f2, R.drawable.adv_sara_f3, R.drawable.adv_sara_f4
+    )
+    AdventureHeroChoice.ROBO -> listOf(
+        R.drawable.adv_robo_f1, R.drawable.adv_robo_f2, R.drawable.adv_robo_f3, R.drawable.adv_robo_f4
+    )
+    AdventureHeroChoice.ZAID -> listOf(
+        R.drawable.adv_zaid_f1, R.drawable.adv_zaid_f2, R.drawable.adv_zaid_f3, R.drawable.adv_zaid_f4
+    )
+}
+
+private fun Modifier.stageSprite(
+    centerX: Float,
+    topY: Float,
+    width: Dp,
+    height: Dp,
+    stageWidthPx: Float,
+    stageHeightPx: Float,
+    density: Density
+): Modifier {
+    val wPx = with(density) { width.toPx() }
+    val hPx = with(density) { height.toPx() }
+    return this
+        .offset {
+            IntOffset(
+                (stageWidthPx * centerX - wPx / 2f).roundToInt(),
+                (stageHeightPx * topY).roundToInt()
+            )
+        }
+        .size(width, height)
+}
 
 private val AdventureNodePositions = listOf(
     PlatformNodeLayout(0.20f, 0.44f),
@@ -150,6 +188,9 @@ fun LetterAdventureGameScreen(
     onSpeak: (String) -> Unit,
     onPlaySfx: (SoundEffectType) -> Unit = {},
     onStopAudio: () -> Unit = {},
+    onSpeakSegments: (List<SpeechSegment>) -> Unit = { segments ->
+        onSpeak(segments.joinToString(" ") { it.text }.trim())
+    },
     lettersProgress: List<LetterProgressEntity> = emptyList(),
     skillProgress: List<SkillProgressEntity> = emptyList(),
     recentAttempts: List<LearningAttemptEntity> = emptyList(),
@@ -196,6 +237,8 @@ fun LetterAdventureGameScreen(
     var velocityY by remember { mutableFloatStateOf(0f) }
     var facingRight by remember { mutableStateOf(true) }
     var walkCycle by remember { mutableFloatStateOf(0f) }
+    var strideFrame by remember { mutableIntStateOf(0) }
+    var stepTicks by remember { mutableIntStateOf(0) }
     var simplifiedAssistMode by remember { mutableStateOf(true) }
     var bridgeUnlocked by remember { mutableStateOf(false) }
     var isRoundTransitioning by remember { mutableStateOf(false) }
@@ -217,12 +260,15 @@ fun LetterAdventureGameScreen(
         heroX = (heroX + deltaX).coerceIn(0.08f, 0.92f)
         facingRight = deltaX >= 0f
         walkCycle = (walkCycle + 0.18f) % 1f
+        strideFrame = (strideFrame + 1) % 4
+        stepTicks = 10
     }
 
     fun jumpHero() {
         if (isPaused || isRoundTransitioning || session.isCompleted) return
         if (velocityY >= -0.01f) {
             velocityY = -0.056f
+            stepTicks = 8
             onPlaySfx(SoundEffectType.CLICK)
         }
     }
@@ -296,6 +342,7 @@ fun LetterAdventureGameScreen(
         heroX = 0.16f
         heroY = 0.75f
         velocityY = 0f
+        stepTicks = 0
         bridgeUnlocked = false
         wrongNodeIds = emptySet()
         autoTargetNode = null
@@ -322,6 +369,7 @@ fun LetterAdventureGameScreen(
             heroX = 0.16f
             heroY = 0.75f
             velocityY = 0f
+            stepTicks = 0
             bridgeUnlocked = false
             wrongNodeIds = emptySet()
             autoTargetNode = null
@@ -329,19 +377,24 @@ fun LetterAdventureGameScreen(
             feedbackMessage = ""
             roboMood = MascotMood.HAPPY
             onSaveSession(session)
-            val clipText = if (session.currentChallengeIndex == 0) {
-                AudioCatalog.getClip("instruction_letter_adventure")?.arabicScriptWithTashkeel
-                    ?: ch.target.spokenPromptArabic
-            } else {
-                ch.target.spokenPromptArabic
-            }
-            onSpeak("$clipText ${ch.target.spokenPromptArabic}")
+            onSpeakSegments(
+                buildList {
+                    if (session.currentChallengeIndex == 0) {
+                        AudioCatalog.getClip("instruction_letter_adventure")?.let { add(SpeechSegment(it.arabicScriptWithTashkeel, it.id)) }
+                    }
+                    add(SpeechSegment(ch.target.spokenPromptArabic))
+                }
+            )
         }
     }
 
     // Platformer gravity + gentle auto-step assist physics + collision detection
-    LaunchedEffect(session.sessionId, session.currentChallengeIndex, isPaused, isRoundTransitioning, session.isCompleted) {
-        while (!isPaused && !isRoundTransitioning && !session.isCompleted) {
+    LaunchedEffect(session.sessionId, session.currentChallengeIndex, session.isCompleted) {
+        while (!session.isCompleted) {
+            if (isPaused || isRoundTransitioning) {
+                delay(48L)
+                continue
+            }
             delay(36L)
             val targetPair = autoTargetNode
             if (targetPair != null) {
@@ -388,6 +441,7 @@ fun LetterAdventureGameScreen(
                 velocityY = 0f
             }
             heroY = nextY
+            if (stepTicks > 0) stepTicks -= 1
 
             // Check proximity pickup with collectible crystals
             val ch = session.currentChallenge
@@ -415,8 +469,25 @@ fun LetterAdventureGameScreen(
         v
     } else 0f
 
+    val heroFrames = adventureHeroFrames(activeHero)
+    val heroArt = if (stepTicks > 0 || abs(velocityY) > 0.008f) heroFrames[strideFrame] else heroFrames[0]
+    val platformArt = when (activeWorld) {
+        AdventureWorldTheme.MOUNTAINS, AdventureWorldTheme.CASTLE -> R.drawable.adv_platform_stone
+        else -> R.drawable.adv_platform_grass
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
-        HuroofiAnimatedBackground(variant = HuroofiBackgroundVariant.MEADOW_ISLAND)
+        Image(
+            painter = painterResource(R.drawable.img_letter_adventure_bg),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(activeWorld.skyHex).copy(alpha = 0.08f))
+        )
 
         Column(
             modifier = Modifier
@@ -533,152 +604,182 @@ fun LetterAdventureGameScreen(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // 2.5D Cartoon Platformer Stage
-            Surface(
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .shadow(10.dp, RoundedCornerShape(30.dp))
-                    .clip(RoundedCornerShape(30.dp))
-                    .border(3.5.dp, GoldBevelMid, RoundedCornerShape(30.dp)),
-                shape = RoundedCornerShape(30.dp),
-                color = SkyBlueLight
+                    .testTag("adventure_stage")
             ) {
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .testTag("adventure_stage")
-                ) {
-                    val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
-                    val heightPx = with(LocalDensity.current) { maxHeight.toPx() }
+                val density = LocalDensity.current
+                val widthPx = with(density) { maxWidth.toPx() }
+                val heightPx = with(density) { maxHeight.toPx() }
+                val groundW = maxWidth * 0.96f
 
+                Image(
+                    painter = painterResource(R.drawable.adv_tree),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.stageSprite(0.10f, 0.46f, 78.dp, 108.dp, widthPx, heightPx, density)
+                )
+                Image(
+                    painter = painterResource(R.drawable.adv_bush),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.stageSprite(0.90f, 0.62f, 64.dp, 52.dp, widthPx, heightPx, density)
+                )
+                Image(
+                    painter = painterResource(R.drawable.adv_mushrooms),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.stageSprite(0.64f, 0.30f, 54.dp, 42.dp, widthPx, heightPx, density)
+                )
+                Image(
+                    painter = painterResource(platformArt),
+                    contentDescription = null,
+                    contentScale = ContentScale.FillBounds,
+                    modifier = Modifier.stageSprite(0.50f, 0.735f, groundW, 54.dp, widthPx, heightPx, density)
+                )
+                listOf(0.20f to 0.52f, 0.50f to 0.38f, 0.80f to 0.52f).forEach { (cx, top) ->
                     Image(
-                        painter = painterResource(id = R.drawable.img_letter_adventure_bg),
+                        painter = painterResource(platformArt),
                         contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .alpha(0.32f)
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.stageSprite(cx, top, 132.dp, 48.dp, widthPx, heightPx, density)
                     )
+                }
+                Image(
+                    painter = painterResource(R.drawable.adv_bridge),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .stageSprite(0.66f, 0.46f, 118.dp, 42.dp, widthPx, heightPx, density)
+                        .alpha(if (bridgeUnlocked) 1f else 0.45f)
+                )
+                Image(
+                    painter = painterResource(if (bridgeUnlocked) R.drawable.adv_chest_open else R.drawable.adv_chest_closed),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.stageSprite(0.18f, 0.60f, 62.dp, 56.dp, widthPx, heightPx, density)
+                )
+                Image(
+                    painter = painterResource(R.drawable.adv_gate),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .stageSprite(0.90f, 0.50f, 84.dp, 104.dp, widthPx, heightPx, density)
+                        .alpha(if (bridgeUnlocked) 1f else 0.78f)
+                )
+                if (bridgeUnlocked) {
+                    Image(
+                        painter = painterResource(R.drawable.adv_star),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.stageSprite(0.74f, 0.18f, 46.dp, 46.dp, widthPx, heightPx, density)
+                    )
+                }
 
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        drawAdventureWorldBackdrop(
-                            world = activeWorld,
-                            bridgeUnlocked = bridgeUnlocked,
-                            ambientPhase = ambientPhase
-                        )
-                    }
-
-                    // Collectible Crystal Letter Nodes on Platforms
-                    val nodeSizeDp = 66.dp
-                    val nodeHalfPx = with(LocalDensity.current) { (nodeSizeDp / 2).toPx() }
-                    currentChallenge?.options?.take(3)?.forEachIndexed { idx, opt ->
-                        val pos = AdventureNodePositions[idx]
-                        val isTriedWrong = opt.id in wrongNodeIds
-                        val isHintTarget = session.currentChallengeHintLevel >= 2 && opt.isCorrect
-                        Surface(
-                            modifier = Modifier
-                                .offset {
-                                    IntOffset(
-                                        (widthPx * pos.xFraction - nodeHalfPx).roundToInt(),
-                                        (heightPx * pos.yFraction - nodeHalfPx).roundToInt()
-                                    )
-                                }
-                                .size(nodeSizeDp)
-                                .shadow(if (isTriedWrong) 2.dp else 8.dp, CircleShape)
-                                .clickable(enabled = !isPaused && !isRoundTransitioning && !isTriedWrong) {
-                                    if (simplifiedAssistMode) {
-                                        autoTargetNode = idx to opt
-                                    } else {
-                                        heroX = pos.xFraction
-                                        heroY = pos.yFraction
-                                        autoTargetNode = idx to opt
-                                    }
-                                }
-                                .testTag("adv_node_$idx"),
-                            shape = CircleShape,
-                            color = when {
-                                isTriedWrong -> Color(0xFFE2E8F0).copy(alpha = 0.72f)
-                                isHintTarget -> MintLight
-                                else -> CreamCardTop
-                            },
-                            border = BorderStroke(
-                                width = if (isHintTarget) 3.5.dp else 2.5.dp,
-                                color = if (isHintTarget) FreshGreen else GoldBevelMid
-                            )
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        when {
-                                            isTriedWrong -> Brush.verticalGradient(listOf(Color(0xFFE2E8F0), Color(0xFFCBD5E1)))
-                                            isHintTarget -> Brush.verticalGradient(listOf(MintLight, FreshGreen.copy(alpha = 0.2f)))
-                                            else -> Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom))
-                                        }
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = opt.displayText,
-                                    fontSize = if (opt.displayText.length > 2) 20.sp else 28.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = if (isTriedWrong) TextDark.copy(alpha = 0.45f) else DeepPurple,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-
-                    // Animated Platformer Hero
-                    val heroSizeDp = 70.dp
-                    val heroHalfPx = with(LocalDensity.current) { (heroSizeDp / 2).toPx() }
-                    Canvas(
+                val nodeSizeDp = 76.dp
+                val nodeHalfPx = with(density) { (nodeSizeDp / 2).toPx() }
+                currentChallenge?.options?.take(3)?.forEachIndexed { idx, opt ->
+                    val pos = AdventureNodePositions[idx]
+                    val isTriedWrong = opt.id in wrongNodeIds
+                    val isHintTarget = session.currentChallengeHintLevel >= 2 && opt.isCorrect
+                    val bob = if (animationsActive && !isPaused && !isTriedWrong) {
+                        sin((ambientPhase * 2f * PI.toFloat()) + idx) * with(density) { 6.dp.toPx() }
+                    } else 0f
+                    Box(
                         modifier = Modifier
                             .offset {
                                 IntOffset(
-                                    (widthPx * heroX - heroHalfPx).roundToInt(),
-                                    (heightPx * heroY - heroHalfPx * 1.45f).roundToInt()
+                                    (widthPx * pos.xFraction - nodeHalfPx).roundToInt(),
+                                    (heightPx * pos.yFraction - nodeHalfPx + bob).roundToInt()
                                 )
                             }
-                            .size(heroSizeDp)
-                            .testTag("adventure_hero_canvas")
+                            .size(nodeSizeDp)
+                            .alpha(if (isTriedWrong) 0.42f else 1f)
+                            .clickable(enabled = !isPaused && !isRoundTransitioning && !isTriedWrong) {
+                                if (simplifiedAssistMode) {
+                                    autoTargetNode = idx to opt
+                                } else {
+                                    heroX = pos.xFraction
+                                    heroY = pos.yFraction
+                                    autoTargetNode = idx to opt
+                                }
+                            }
+                            .testTag("adv_node_$idx"),
+                        contentAlignment = Alignment.Center
                     ) {
-                        drawAdventureHeroArt(
-                            hero = activeHero,
-                            facingRight = facingRight,
-                            walkCycle = walkCycle,
-                            isJumping = abs(velocityY) > 0.005f,
-                            isCelebrating = isRoundTransitioning
-                        )
-                    }
-
-                    if (feedbackMessage.isNotEmpty() && !showCelebration) {
-                        Surface(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 12.dp, start = 16.dp, end = 16.dp),
-                            shape = RoundedCornerShape(20.dp),
-                            color = CardWhite.copy(alpha = 0.96f),
-                            border = BorderStroke(2.dp, if (bridgeUnlocked) FreshGreen else ButtonGoldTop),
-                            shadowElevation = 6.dp
-                        ) {
-                            Text(
-                                text = feedbackMessage,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = DeepBlue,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                        if (isHintTarget) {
+                            Image(
+                                painter = painterResource(R.drawable.adv_star),
+                                contentDescription = null,
+                                modifier = Modifier.size(70.dp).alpha(0.85f)
                             )
                         }
+                        Image(
+                            painter = painterResource(if (idx == 1) R.drawable.adv_signpost else R.drawable.adv_crystal),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Text(
+                            text = opt.displayText,
+                            fontSize = if (displayGraphemeCount(opt.displayText) > 2) 18.sp else 26.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (isTriedWrong) TextDark.copy(alpha = 0.55f) else DeepPurple,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(bottom = if (idx == 1) 28.dp else 10.dp)
+                        )
                     }
                 }
+
+                val heroW = 86.dp
+                val heroH = 112.dp
+                Image(
+                    painter = painterResource(heroArt),
+                    contentDescription = activeHero.arabicName,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .offset {
+                            val wPx = with(density) { heroW.toPx() }
+                            val hPx = with(density) { heroH.toPx() }
+                            IntOffset(
+                                (widthPx * heroX - wPx / 2f).roundToInt(),
+                                (heightPx * heroY - hPx * 0.9f).roundToInt()
+                            )
+                        }
+                        .size(heroW, heroH)
+                        .graphicsLayer { scaleX = if (facingRight) 1f else -1f }
+                        .testTag("adventure_hero_canvas")
+                )
+
+                if (feedbackMessage.isNotEmpty() && !showCelebration) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 4.dp, start = 12.dp, end = 12.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        color = CardWhite.copy(alpha = 0.94f),
+                        border = BorderStroke(2.dp, if (bridgeUnlocked) FreshGreen else ButtonGoldTop),
+                        shadowElevation = 4.dp
+                    ) {
+                        Text(
+                            text = feedbackMessage,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = DeepBlue,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+            }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Kid-Friendly Large Platformer Controls + Simplified Assist Mode Toggle
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -688,7 +789,7 @@ fun LetterAdventureGameScreen(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CircularIconButton3D(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        icon = Icons.Filled.ArrowBack,
                         onClick = {
                             autoTargetNode = null
                             moveHeroHorizontal(-0.10f)
@@ -700,7 +801,7 @@ fun LetterAdventureGameScreen(
                         testTag = "adv_move_left"
                     )
                     CircularIconButton3D(
-                        icon = Icons.AutoMirrored.Filled.ArrowForward,
+                        icon = Icons.Filled.ArrowForward,
                         onClick = {
                             autoTargetNode = null
                             moveHeroHorizontal(0.10f)
@@ -751,6 +852,7 @@ fun LetterAdventureGameScreen(
                     contentDescription = "اقْفِزْ",
                     testTag = "adv_jump_button"
                 )
+            }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -847,14 +949,24 @@ private fun AdventureCustomizationDialog(
                             color = if (isSel) MintLight else SkyBlueLight.copy(alpha = 0.35f),
                             border = BorderStroke(if (isSel) 2.5.dp else 1.dp, if (isSel) FreshGreen else SkyBlueLight)
                         ) {
-                            Text(
-                                text = hero.arabicName,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = DeepBlue,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(vertical = 10.dp)
-                            )
+                            Column(
+                                modifier = Modifier.padding(vertical = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Image(
+                                    painter = painterResource(adventureHeroFrames(hero)[0]),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.size(42.dp)
+                                )
+                                Text(
+                                    text = hero.arabicName,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = DeepBlue,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }

@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.LetterProgressEntity
 import com.example.data.local.SkillProgressEntity
-import com.example.data.model.CharacterCompanion
 import com.example.engine.LearningEngine
 import com.example.story.ArabicStoryCatalog
 import com.example.story.StoryBookSpec
@@ -64,7 +63,8 @@ import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.Huroofi3DButton
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
-import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiPoseFigure
+import com.example.ui.components.LearningMoment
 import com.example.ui.components.HuroofiProgressBar
 import com.example.ui.components.HuroofiStarCounter
 import com.example.ui.components.HuroofiWoodHeaderBanner
@@ -248,10 +248,10 @@ fun StoryLibraryScreen(
                         modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        HuroofiMascot(
-                            companion = CharacterCompanion.ROBOT,
+                        HuroofiPoseFigure(
+                            moment = LearningMoment.READING,
                             mood = MascotMood.HAPPY,
-                            size = 52.dp
+                            height = 96.dp
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {

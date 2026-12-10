@@ -12,10 +12,15 @@ import com.example.data.local.AppDatabase
 import com.example.data.model.ArabicCurriculum
 import com.example.data.repository.LearningRepository
 import com.example.engine.SkillType
+import com.example.engine.ActivityType
+import com.example.engine.MasteryCalculator
 import com.example.handwriting.AdvancedHandwritingEngine
 import com.example.handwriting.ArabicHandwritingCatalog
 import com.example.handwriting.DrawnStroke
 import com.example.handwriting.HandwritingStage
+import com.example.handwriting.MotorAssessment
+import com.example.handwriting.WordHandwriting
+import com.example.handwriting.WordWritingResult
 import com.example.ui.screens.LetterTracingScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -34,6 +39,109 @@ class HandwritingEngineRobolectricTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Test
+    fun motorProgressNeverChangesLetterMasteryAndPaysOnlyOncePerChild() = runBlocking {
+        val (db, repo) = createInMemoryRepo()
+        try {
+            repo.seedInitialDataIfNeeded()
+            val child = db.kidProfileDao().getProfile()!!
+            val other = child.copy(profileId = "motor-other")
+            db.kidProfileDao().insertOrUpdateProfile(other)
+            val letters = db.letterProgressDao().getAllLetterProgressOnce(child.profileId)
+            val passed = MotorAssessment(null, 1, 100)
+            val task = "vertical-1"
+            assertEquals(false to false, repo.recordMotorAttempt("view", task,
+                HandwritingStage.WATCH_AND_LEARN, passed, false, child.profileId))
+            assertEquals(true to true, repo.recordMotorAttempt("guided", task,
+                HandwritingStage.FULL_TRACING, passed, true, child.profileId))
+            assertEquals(false to false, repo.recordMotorAttempt("guided", task,
+                HandwritingStage.FULL_TRACING, passed, true, child.profileId))
+            assertEquals(true to false, repo.recordMotorAttempt("independent", task,
+                HandwritingStage.FREE_WRITING, passed, false, child.profileId))
+            assertEquals(true to true, repo.recordMotorAttempt("independent", task,
+                HandwritingStage.FREE_WRITING, passed, false, other.profileId))
+            val own = db.learningAttemptDao().getAllAttemptsOnce(child.profileId)
+            assertEquals(setOf(0, 2), own.map { it.assistanceLevel }.toSet())
+            assertTrue(own.all { it.skillType == SkillType.PRE_WRITING.name })
+            assertEquals(letters, db.letterProgressDao().getAllLetterProgressOnce(child.profileId))
+            assertEquals(1, db.kidProfileDao().getProfile(child.profileId)!!.stars)
+            assertEquals(1, db.kidProfileDao().getProfile(other.profileId)!!.stars)
+            assertEquals(1, db.learningAttemptDao().getAllAttemptsOnce(other.profileId).size)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun wordCopyDictationAndLetterEvidenceAreDistinctAndRewardsAreIdempotent() = runBlocking {
+        val (db, repo) = createInMemoryRepo()
+        try {
+            repo.seedInitialDataIfNeeded()
+            val child = db.kidProfileDao().getProfile()!!
+            val other = child.copy(profileId = "word-writing-other")
+            db.kidProfileDao().insertOrUpdateProfile(other)
+            val passed = WordWritingResult(null, 100, 0f, true)
+            val start = 1_700_000_000_000L
+            val day = MasteryCalculator.DAY_MILLIS
+            suspend fun record(id: String, independent: Boolean, dictation: Boolean, stamp: Long, profile: String = child.profileId) =
+                repo.recordWordWriting(id, "w_bear", HandwritingStage.FREE_WRITING, passed, independent, dictation, profile, stamp)
+
+            assertEquals(true to true, record("word-assist", false, false, start))
+            assertEquals(true to true, record("word-copy", true, false, start))
+            assertEquals(false to false, record("word-copy", true, false, start))
+            assertEquals(true to true, record("word-copy", true, false, start, other.profileId))
+            assertEquals(true to false, record("word-copy-review", true, false, start + day))
+            assertEquals(true to true, record("dictation", true, true, start))
+            assertEquals(true to false, record("dictation-review", true, true, start + day))
+            assertEquals(true to false, record("dictation-second-review", true, true, start + 3 * day))
+            val skills = db.skillProgressDao()
+            val writingKey = "${SkillType.WRITING.name}:"
+            assertTrue(skills.getSkillProgress(writingKey + WordHandwriting.DICTATION_PREFIX + "w_bear")!!
+                .masteryPercent >= MasteryCalculator.MASTERY_THRESHOLD)
+            assertTrue(skills.getSkillProgress(writingKey + WordHandwriting.COPY_PREFIX + "w_bear", other.profileId)!!
+                .masteryPercent < MasteryCalculator.MASTERY_THRESHOLD)
+            assertEquals(0, db.letterProgressDao().getProgressForLetter("ب")!!.writingAccuracyScore)
+            assertEquals(12, db.kidProfileDao().getProfile()!!.stars)
+            assertEquals(5, db.kidProfileDao().getProfile(other.profileId)!!.stars)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun assistedFreeWritingStaysPracticeAndIndependentEvidenceIsProfileScoped() = runBlocking {
+        val (db, repo) = createInMemoryRepo()
+        try {
+            repo.seedInitialDataIfNeeded()
+            val original = db.kidProfileDao().getProfile()!!
+            val other = original.copy(profileId = "writing-review-other")
+            db.kidProfileDao().insertOrUpdateProfile(other)
+            val now = 1_700_000_000_000L
+            val spec = ArabicHandwritingCatalog.getSpec("ب")
+            val result = AdvancedHandwritingEngine.evaluate(spec, buildValidStrokes("ب"), HandwritingStage.FREE_WRITING)
+            assertTrue(result.isAccepted)
+            repeat(4) { i -> repo.recordHandwritingAttempt("assisted-$i", result, 1, now + i) }
+            val skills = db.skillProgressDao()
+            val key = "${SkillType.WRITING.name}:ب"
+            assertTrue(skills.getSkillProgress(key)!!.masteryPercent < MasteryCalculator.MASTERY_THRESHOLD)
+            assertTrue(db.learningAttemptDao().getAllAttemptsOnce().all {
+                it.activityType == ActivityType.TRACING_PARTIAL.name && it.assistanceLevel >= 2
+            })
+            assertEquals(3, db.kidProfileDao().getProfile()!!.stars)
+            assertEquals(true to true, repo.recordHandwritingAttempt("independent", result, 0, now + 10))
+            assertEquals(false to false, repo.recordHandwritingAttempt("independent", result, 0, now + 10))
+            assertEquals(true to true, repo.recordHandwritingAttempt("independent", result, 0,
+                now + MasteryCalculator.DAY_MILLIS, other.profileId))
+            assertEquals(8, db.kidProfileDao().getProfile()!!.stars)
+            assertEquals(5, db.kidProfileDao().getProfile(other.profileId)!!.stars)
+            assertTrue(skills.getSkillProgress(key)!!.masteryPercent < MasteryCalculator.MASTERY_THRESHOLD)
+            assertEquals(5, db.handwritingAttemptDao().getAttemptsForLetter("ب").size)
+            assertEquals(1, db.handwritingAttemptDao().getAttemptsForLetter("ب", other.profileId).size)
+        } finally {
+            db.close()
+        }
+    }
 
     private fun createInMemoryRepo(): Pair<AppDatabase, LearningRepository> {
         val context = ApplicationProvider.getApplicationContext<Context>()

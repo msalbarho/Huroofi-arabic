@@ -15,11 +15,13 @@ object AdvancedHandwritingEngine {
     fun computeAdaptiveCriteria(
         spec: HandwritingLetterSpec,
         stage: HandwritingStage,
-        childAge: Int = 6,
+        childAge: Int? = null,
         assistanceUsed: Int = 0,
-        previousMistakes: Int = 0
+        previousMistakes: Int = 0,
+        useYoungerAgeCriteria: Boolean = false
     ): AdaptiveCriteria {
-        val ageBoost = if (childAge <= 5) 0.02f else 0f
+        val youngerChild = childAge?.let { it <= 5 } ?: useYoungerAgeCriteria
+        val ageBoost = if (youngerChild) 0.02f else 0f
         val difficultyAdjust = when (spec.difficultyLevel) {
             1 -> 0f
             2 -> 0.01f
@@ -30,7 +32,7 @@ object AdvancedHandwritingEngine {
             .coerceIn(0.13f, 0.24f)
 
         val mistakePassRelax = if (previousMistakes >= 2) min(previousMistakes * 2, 6) else 0
-        val agePassRelax = if (childAge <= 5) 3 else 0
+        val agePassRelax = if (youngerChild) 3 else 0
 
         return when (stage) {
             HandwritingStage.WATCH_AND_LEARN -> AdaptiveCriteria(
@@ -76,9 +78,13 @@ object AdvancedHandwritingEngine {
         spec: HandwritingLetterSpec,
         drawnStrokes: List<DrawnStroke>,
         stage: HandwritingStage,
-        childAge: Int = 6,
+        childAge: Int? = null,
         assistanceUsed: Int = 0,
-        previousMistakes: Int = 0
+        previousMistakes: Int = 0,
+        useYoungerAgeCriteria: Boolean = false,
+        requireOrderedCompletion: Boolean = false,
+        requireDistinctDots: Boolean = false,
+        assessEducationalFeatures: Boolean = false
     ): HandwritingEvaluationResult {
         if (stage == HandwritingStage.WATCH_AND_LEARN) {
             return HandwritingEvaluationResult(
@@ -104,7 +110,9 @@ object AdvancedHandwritingEngine {
             )
         }
 
-        val criteria = computeAdaptiveCriteria(spec, stage, childAge, assistanceUsed, previousMistakes)
+        val criteria = computeAdaptiveCriteria(
+            spec, stage, childAge, assistanceUsed, previousMistakes, useYoungerAgeCriteria
+        )
         val nonEmpty = drawnStrokes.filter { it.points.isNotEmpty() }
 
         if (nonEmpty.isEmpty()) {
@@ -119,15 +127,19 @@ object AdvancedHandwritingEngine {
         // Partition drawn strokes into body strokes vs dot candidates
         val rawBodyStrokes = mutableListOf<DrawnStroke>()
         val rawDotPoints = mutableListOf<NormalizedPoint>()
+        val rawDotIndices = mutableListOf<Int>()
+        val shortJoins = spec.strokes.filter { it.isShortJoin }
         var totalDrawnPoints = 0
 
-        nonEmpty.forEach { stroke ->
+        drawnStrokes.forEachIndexed { index, stroke ->
+            if (stroke.points.isEmpty()) return@forEachIndexed
             totalDrawnPoints += stroke.points.size
             val len = polylineLength(stroke.points)
             val box = boundingBox(stroke.points)
             val diag = hypot(box.width, box.height)
-            if (len <= 0.13f && diag <= 0.12f) {
+            if (isDotGesture(len, diag) && shortJoins.none { followsShortJoin(it, stroke) }) {
                 rawDotPoints.add(centroid(stroke.points))
+                rawDotIndices.add(index)
             } else {
                 rawBodyStrokes.add(stroke)
             }
@@ -229,6 +241,7 @@ object AdvancedHandwritingEngine {
         // Evaluate against primary plan + alternative stroke plans
         val candidatePlans = listOf(spec.strokes) + spec.alternativeStrokePlans
         var bestPlanResult: PlanEvaluation? = null
+        var selectedBody = spec.bodyStrokes
 
         for (plan in candidatePlans) {
             val planBody = plan.filter { !it.isDotStroke }
@@ -239,10 +252,22 @@ object AdvancedHandwritingEngine {
                 templateBox = templateBox,
                 bodyBox = bodyBox,
                 criteria = criteria,
-                stage = stage
+                stage = stage,
+                requireOrderedCompletion = requireOrderedCompletion,
+                featureCheck = if (assessEducationalFeatures) { guide, ink ->
+                    // Recognize the hamza and join independently even if a missing
+                    // earlier stroke shifted the sequential body assignment.
+                    val candidate = if (HandwritingFeatures.isAlifDetail(spec, guide)) {
+                        evaluationBodyStrokes.minByOrNull {
+                            dist(it.points.first(), guide.points.first()) + dist(it.points.last(), guide.points.last())
+                        }
+                    } else ink
+                    HandwritingFeatures.missingFeature(spec, guide, candidate, criteria.toleranceRadius)
+                } else null
             )
             if (bestPlanResult == null || eval.compositeRank > bestPlanResult.compositeRank) {
                 bestPlanResult = eval
+                selectedBody = planBody
             }
         }
 
@@ -255,7 +280,8 @@ object AdvancedHandwritingEngine {
             rawDots = rawDotPoints,
             evalDots = evaluationDots,
             stage = stage,
-            tolerance = criteria.toleranceRadius
+            tolerance = criteria.toleranceRadius,
+            requireDistinctDots = requireDistinctDots
         )
 
         // Compute normalized proportion & shape score (always in normalized template space)
@@ -281,8 +307,8 @@ object AdvancedHandwritingEngine {
         // Determine gating conditions & explicit rejection reason
         val retryIndices = mutableListOf<Int>()
         planResult.failedTemplateBodyIndices.forEach { bodyIdx ->
-            val targetGuide = spec.bodyStrokes.getOrNull(bodyIdx)
-            val originalIdx = spec.strokes.indexOfFirst { it == targetGuide }
+            val targetGuide = selectedBody.getOrNull(bodyIdx)
+            val originalIdx = if (targetGuide == null) -1 else canonicalIndex(spec, targetGuide)
             if (originalIdx >= 0) retryIndices.add(originalIdx)
         }
         if (!dotEval.dotsOk) {
@@ -295,7 +321,8 @@ object AdvancedHandwritingEngine {
             (planResult.coverageScore < 42 && planResult.deviationScore < 45)
 
         val rejectionReason: HandwritingRejectionReason? = when {
-            criteria.enforceStrokeOrder && !planResult.orderOk -> HandwritingRejectionReason.WRONG_STROKE_ORDER
+            (criteria.enforceStrokeOrder || assessEducationalFeatures) && !planResult.orderOk ->
+                HandwritingRejectionReason.WRONG_STROKE_ORDER
             !planResult.partsComplete -> HandwritingRejectionReason.INCOMPLETE_PARTS
             criteria.enforceStrictDirection && !planResult.directionOk -> HandwritingRejectionReason.REVERSED_DIRECTION
             !dotEval.dotsOk -> {
@@ -314,6 +341,49 @@ object AdvancedHandwritingEngine {
         }
 
         val accepted = rejectionReason == null && overallScore >= criteria.minOverallPassScore
+        val assessment = if (assessEducationalFeatures) {
+            val baselineOffset = bodyBox.maxY - templateBox.maxY
+            val issues = buildList {
+                for ((index, kind) in planResult.featureIssues) {
+                    val guideIndex = canonicalIndex(spec, selectedBody[index])
+                    val actual = mergedBodyStrokes.getOrNull(index)
+                    val rawIndex = drawnStrokes.indexOfFirst { it == actual }.takeIf { it >= 0 }
+                    add(HandwritingIssue(kind, guideIndex, rawIndex))
+                }
+                if (!dotEval.dotsOk) {
+                    val difference = rawDotPoints.size - spec.expectedDotCount
+                    val kind = when {
+                        difference < 0 -> HandwritingIssueKind.MISSING_DOT
+                        difference > 0 -> HandwritingIssueKind.EXTRA_DOT
+                        dotEval.repeated -> HandwritingIssueKind.REPEATED_DOT
+                        else -> HandwritingIssueKind.MISPLACED_DOT
+                    }
+                    val positions = spec.strokes.withIndex().filter { it.value.isDotStroke }
+                    val occupied = mutableSetOf<Int>()
+                    var repairIndex: Int? = null
+                    for ((index, tap) in evaluationDots.withIndex()) {
+                        val nearest = positions.minByOrNull { dist(it.value.points.first(), tap) }
+                        if (nearest == null || !occupied.add(nearest.index) ||
+                            dist(nearest.value.points.first(), tap) > 0.10f
+                        ) repairIndex = rawDotIndices[index]
+                    }
+                    val firstMissing = positions.firstOrNull { it.index !in occupied }?.index
+                    add(HandwritingIssue(kind, firstMissing ?: positions.firstOrNull()?.index,
+                        if (kind == HandwritingIssueKind.MISSING_DOT) null else repairIndex ?: rawDotIndices.lastOrNull(),
+                        abs(difference).coerceAtLeast(1)))
+                }
+                if (!planResult.orderOk) add(HandwritingIssue(HandwritingIssueKind.WRONG_ORDER, retryIndices.firstOrNull() ?: 0))
+                if (!planResult.directionOk) add(HandwritingIssue(HandwritingIssueKind.REVERSED_DIRECTION, retryIndices.firstOrNull()))
+                if (!planResult.partsComplete && planResult.featureIssues.isEmpty()) {
+                    add(HandwritingIssue(HandwritingIssueKind.INCOMPLETE_BODY, retryIndices.firstOrNull()))
+                }
+                if (shapeTooFar || planResult.deviationScore < 48 || rejectionReason == HandwritingRejectionReason.HIGH_DEVIATION) {
+                    add(HandwritingIssue(HandwritingIssueKind.OFF_PATH, retryIndices.firstOrNull()))
+                }
+                if (abs(baselineOffset) > criteria.toleranceRadius) add(HandwritingIssue(HandwritingIssueKind.BASELINE))
+            }
+            HandwritingAssessment(issues, spec.expectedDotCount, rawDotPoints.size, baselineOffset)
+        } else null
 
         val feedback = buildArabicFeedback(
             spec = spec,
@@ -346,7 +416,8 @@ object AdvancedHandwritingEngine {
             detectedSimilarConfusion = dotEval.confusedWithChar,
             rejectionReason = rejectionReason,
             strokeNeedsRetryIndices = retryIndices.distinct(),
-            feedbackMessageAr = feedback
+            feedbackMessageAr = feedback,
+            assessment = assessment
         )
     }
 
@@ -362,7 +433,8 @@ object AdvancedHandwritingEngine {
         val partsComplete: Boolean,
         val matchedBodyStrokes: Int,
         val failedTemplateBodyIndices: List<Int>,
-        val compositeRank: Float
+        val compositeRank: Float,
+        val featureIssues: List<Pair<Int, HandwritingIssueKind>> = emptyList()
     )
 
     private fun evaluatePlan(
@@ -372,13 +444,16 @@ object AdvancedHandwritingEngine {
         templateBox: BoundingBox,
         bodyBox: BoundingBox,
         criteria: AdaptiveCriteria,
-        stage: HandwritingStage
+        stage: HandwritingStage,
+        requireOrderedCompletion: Boolean,
+        featureCheck: ((GuideStrokeSpec, DrawnStroke?) -> HandwritingIssueKind?)?
     ): PlanEvaluation {
         if (planBody.isEmpty()) {
             return PlanEvaluation(100, 100, 100, 100, true, true, true, true, true, 0, emptyList(), 100f)
         }
 
         val failedIndices = mutableListOf<Int>()
+        val featureIssues = mutableListOf<Pair<Int, HandwritingIssueKind>>()
         val strokeCoverages = mutableListOf<Float>()
         val strokeDeviations = mutableListOf<Float>()
         val strokeDirections = mutableListOf<Float>()
@@ -394,7 +469,8 @@ object AdvancedHandwritingEngine {
             val metrics = compareSingleStroke(
                 guide = planBody[i],
                 drawn = drawnBody[i],
-                tolerance = criteria.toleranceRadius
+                tolerance = criteria.toleranceRadius,
+                requireOrderedCompletion = requireOrderedCompletion
             )
             strokeCoverages.add(metrics.coverageRatio)
             strokeDeviations.add(metrics.meanDeviation)
@@ -407,7 +483,10 @@ object AdvancedHandwritingEngine {
                 metrics.progressionForward
             if (!dirPassed) allDirOk = false
 
-            val strokeGeometryOk = metrics.coverageRatio >= (criteria.minCoverageRatio * 0.85f) &&
+            val missing = featureCheck?.invoke(planBody[i], drawnBody[i])
+            if (missing != null) featureIssues.add(i to missing)
+            val strokeGeometryOk = missing == null && metrics.orderedCompletion &&
+                metrics.coverageRatio >= (criteria.minCoverageRatio * 0.85f) &&
                 metrics.meanDeviation <= criteria.maxMeanDeviation * 1.15f
             if (!strokeGeometryOk) uncoveredGeometryCount++
 
@@ -423,6 +502,7 @@ object AdvancedHandwritingEngine {
             for (missingIdx in drawnBody.size until planBody.size) {
                 uncoveredGeometryCount++
                 failedIndices.add(missingIdx)
+                featureCheck?.invoke(planBody[missingIdx], null)?.let { featureIssues.add(missingIdx to it) }
                 strokeCoverages.add(0f)
                 strokeDeviations.add(0.4f)
                 strokeDirections.add(0f)
@@ -433,7 +513,7 @@ object AdvancedHandwritingEngine {
         // If sequential matching scored poorly, check if swapping drawn strokes matches much better!
         var orderOk = true
         var orderScore = 100
-        if (planBody.size >= 2 && drawnBody.size >= planBody.size && criteria.enforceStrokeOrder) {
+        if (planBody.size >= 2 && drawnBody.size >= planBody.size && (criteria.enforceStrokeOrder || featureCheck != null)) {
             val seqAvgCov = strokeCoverages.average().toFloat()
             val seqAvgDev = strokeDeviations.average().toFloat()
             val bestUnordered = findBestUnorderedAlignment(planBody, drawnBody, criteria.toleranceRadius)
@@ -486,8 +566,17 @@ object AdvancedHandwritingEngine {
             partsComplete = partsComplete,
             matchedBodyStrokes = matchedCount,
             failedTemplateBodyIndices = failedIndices,
-            compositeRank = rank
+            compositeRank = rank - featureIssues.size * 9f,
+            featureIssues = featureIssues
         )
+    }
+
+    private fun canonicalIndex(spec: HandwritingLetterSpec, guide: GuideStrokeSpec): Int {
+        val candidates = spec.strokes.withIndex().filterNot { it.value.isDotStroke }
+        return candidates.firstOrNull { it.value.points == guide.points }?.index
+            ?: candidates.minByOrNull {
+                min(dist(it.value.points.first(), guide.points.first()), dist(it.value.points.last(), guide.points.last()))
+            }?.index ?: -1
     }
 
     private data class UnorderedMatch(val avgCoverage: Float, val avgDeviation: Float)
@@ -520,13 +609,92 @@ object AdvancedHandwritingEngine {
         val directionCosine: Float,
         val startOk: Boolean,
         val endOk: Boolean,
-        val progressionForward: Boolean
+        val progressionForward: Boolean,
+        val orderedCompletion: Boolean = true
     )
+
+    /**
+     * Recognizes a canonical body stroke for the visual guide. Alternate plans, lifts
+     * and dot placement are still handled by the whole-letter evaluation.
+     */
+    internal fun confirmedGuidedBodyPrefix(
+        guides: List<GuideStrokeSpec>,
+        ink: List<DrawnStroke>,
+        criteria: AdaptiveCriteria,
+        requireOrderedCompletion: Boolean = false
+    ): Int {
+        var confirmed = 0
+        for (stroke in ink) {
+            val guide = guides.getOrNull(confirmed) ?: break
+            if (guide.isDotStroke) break
+            if (confirmsGuidedBodyStroke(guide, stroke, criteria, requireOrderedCompletion)) confirmed++
+        }
+        return confirmed
+    }
+
+    internal fun guidedStrokeIndex(
+        guides: List<GuideStrokeSpec>,
+        ink: List<DrawnStroke>,
+        criteria: AdaptiveCriteria
+    ): Int {
+        val shortJoins = guides.filter { it.isShortJoin }
+        val (taps, bodies) = ink.filter { it.points.isNotEmpty() }.partition {
+            val box = boundingBox(it.points)
+            isDotGesture(polylineLength(it.points), hypot(box.width, box.height)) &&
+                shortJoins.none { guide -> followsShortJoin(guide, it) }
+        }
+        val bodyCount = guides.count { !it.isDotStroke }
+        val merged = mergeAccidentalLifts(bodies, bodyCount)
+        val confirmed = confirmedGuidedBodyPrefix(guides, merged, criteria, requireOrderedCompletion = true)
+        if (confirmed < bodyCount) return confirmed
+
+        val dotIndices = guides.indices.filter { guides[it].isDotStroke }
+        val remaining = dotIndices.toMutableList()
+        val dotRadius = (criteria.toleranceRadius * 0.55f).coerceIn(0.07f, 0.10f)
+        for (tap in taps) {
+            val point = centroid(tap.points)
+            val nearest = dotIndices.minByOrNull { dist(guides[it].points.first(), point) } ?: break
+            if (dist(guides[nearest].points.first(), point) <= dotRadius) remaining.remove(nearest)
+        }
+        return remaining.firstOrNull() ?: guides.size
+    }
+
+    private fun confirmsGuidedBodyStroke(
+        guide: GuideStrokeSpec,
+        drawn: DrawnStroke,
+        criteria: AdaptiveCriteria,
+        requireOrderedCompletion: Boolean
+    ): Boolean {
+        if (guide.isDotStroke || drawn.points.size < 2) return false
+        val length = polylineLength(drawn.points)
+        val box = boundingBox(drawn.points)
+        if (isDotGesture(length, hypot(box.width, box.height)) && !followsShortJoin(guide, drawn)) return false
+        if (length < polylineLength(guide.points) * criteria.minCoverageRatio) return false
+
+        val metrics = compareSingleStroke(guide, drawn, criteria.toleranceRadius, requireOrderedCompletion)
+        return metrics.orderedCompletion && metrics.startOk && metrics.endOk && metrics.progressionForward &&
+            metrics.coverageRatio >= criteria.minCoverageRatio &&
+            metrics.meanDeviation <= criteria.maxMeanDeviation &&
+            metrics.directionCosine >= criteria.minDirectionCosine
+    }
+
+    private fun isDotGesture(length: Float, diagonal: Float): Boolean =
+        length <= 0.13f && diagonal <= 0.12f
+
+    private fun followsShortJoin(guide: GuideStrokeSpec, drawn: DrawnStroke): Boolean {
+        if (!guide.isShortJoin || drawn.points.size < 2) return false
+        val from = drawn.points.first()
+        val to = drawn.points.last()
+        val progress = from.x - to.x
+        return progress >= (dist(guide.points.first(), guide.points.last()) * 0.4f).coerceAtLeast(0.018f) &&
+            abs(to.y - from.y) <= progress
+    }
 
     private fun compareSingleStroke(
         guide: GuideStrokeSpec,
         drawn: DrawnStroke,
-        tolerance: Float
+        tolerance: Float,
+        requireOrderedCompletion: Boolean = false
     ): SingleStrokeMetrics {
         val gResampled = resamplePolyline(guide.points, RESAMPLE_COUNT)
         val dResampled = resamplePolyline(drawn.points, RESAMPLE_COUNT)
@@ -606,20 +774,28 @@ object AdvancedHandwritingEngine {
         val progressionForward = !clearlyReversedEndpoints &&
             (forwardDelta >= -3 || avgCosine >= 0.15f)
 
+        val completedInOrder = requireOrderedCompletion &&
+            OrderedStrokeCheck.isComplete(guide.points, drawn.points, tolerance)
         return SingleStrokeMetrics(
             coverageRatio = coverageRatio,
             meanDeviation = meanDeviation,
-            directionCosine = if (clearlyReversedEndpoints) min(avgCosine, -0.5f) else avgCosine,
+            directionCosine = when {
+                clearlyReversedEndpoints -> min(avgCosine, -0.5f)
+                completedInOrder -> max(avgCosine, 0.45f)
+                else -> avgCosine
+            },
             startOk = startOk,
             endOk = endOk,
-            progressionForward = progressionForward
+            progressionForward = progressionForward || (completedInOrder && !clearlyReversedEndpoints),
+            orderedCompletion = !requireOrderedCompletion || completedInOrder
         )
     }
 
     private data class DotEvaluation(
         val dotsOk: Boolean,
         val dotScore: Int,
-        val confusedWithChar: String?
+        val confusedWithChar: String?,
+        val repeated: Boolean = false
     )
 
     private fun evaluateDots(
@@ -628,14 +804,22 @@ object AdvancedHandwritingEngine {
         rawDots: List<NormalizedPoint>,
         evalDots: List<NormalizedPoint>,
         stage: HandwritingStage,
-        tolerance: Float
+        tolerance: Float,
+        requireDistinctDots: Boolean
     ): DotEvaluation {
         val expected = spec.dots
         if (expected.isEmpty() && rawDots.isEmpty()) {
             return DotEvaluation(dotsOk = true, dotScore = 100, confusedWithChar = null)
         }
 
-        val countMatches = rawDots.size == expected.size
+        val dotsAreDistinct = !requireDistinctDots || expected.size < 2 || run {
+            val centers = expected.map { NormalizedPoint(it.x, it.y) }
+            val separation = centers.indices.minOf { i ->
+                (i + 1 until centers.size).minOfOrNull { j -> dist(centers[i], centers[j]) } ?: Float.MAX_VALUE
+            } * 0.32f
+            evalDots.indices.none { i -> (i + 1 until evalDots.size).any { j -> dist(evalDots[i], evalDots[j]) < separation } }
+        }
+        val countMatches = rawDots.size == expected.size && dotsAreDistinct
         if (!countMatches) {
             val confusion = detectSimilarConfusionByDots(spec, rawBodyBox, rawDots)
             val score = if (expected.isEmpty()) {
@@ -644,7 +828,7 @@ object AdvancedHandwritingEngine {
                 val ratio = min(rawDots.size, expected.size).toFloat() / max(rawDots.size, expected.size).toFloat()
                 (ratio * 55f).roundToInt()
             }
-            return DotEvaluation(dotsOk = false, dotScore = score, confusedWithChar = confusion)
+            return DotEvaluation(dotsOk = false, dotScore = score, confusedWithChar = confusion, repeated = !dotsAreDistinct)
         }
 
         // Exact count matches (> 0): verify position AND placement relative to body!
@@ -667,11 +851,15 @@ object AdvancedHandwritingEngine {
             if (bestIdx >= 0) {
                 val rawDot = rawDots[bestIdx]
                 val placementOk = verifyDotPlacement(expDot.placement, rawDot, rawBodyBox)
-                val posOk = if (stage == HandwritingStage.FREE_WRITING) {
-                    placementOk && bestDist <= dotTol * 1.35f
-                } else {
-                    placementOk && bestDist <= dotTol
+                val expectedPosition = NormalizedPoint(expDot.x, expDot.y)
+                val neighbourDistance = expected.filter { it != expDot }.minOfOrNull {
+                    dist(expectedPosition, NormalizedPoint(it.x, it.y))
                 }
+                val positionTolerance = if (requireDistinctDots) {
+                    neighbourDistance?.let { (it * 0.70f).coerceIn(0.065f, 0.13f) }
+                        ?: (tolerance * 0.8f).coerceIn(0.095f, 0.15f)
+                } else if (stage == HandwritingStage.FREE_WRITING) dotTol * 1.35f else dotTol
+                val posOk = placementOk && bestDist <= positionTolerance
                 if (posOk) {
                     matched[bestIdx] = true
                     positionMatchedCount++
@@ -839,7 +1027,11 @@ object AdvancedHandwritingEngine {
             dotsOk = false,
             rejectionReason = reason,
             strokeNeedsRetryIndices = retryIndices,
-            feedbackMessageAr = feedback
+            feedbackMessageAr = feedback,
+            assessment = if (reason == HandwritingRejectionReason.FULL_SCREEN_SCRIBBLE ||
+                reason == HandwritingRejectionReason.RANDOM_SCRIBBLE
+            ) HandwritingAssessment(listOf(HandwritingIssue(HandwritingIssueKind.SCRIBBLE)), spec.expectedDotCount, 0)
+            else null
         )
     }
 
@@ -926,40 +1118,34 @@ object AdvancedHandwritingEngine {
     private fun dist(a: NormalizedPoint, b: NormalizedPoint): Float = hypot(a.x - b.x, a.y - b.y)
 
     fun resamplePolyline(points: List<NormalizedPoint>, count: Int): List<NormalizedPoint> {
-        if (points.isEmpty()) return emptyList()
+        if (points.isEmpty() || count <= 0) return emptyList()
+        if (count == 1) return listOf(points.first())
         if (points.size == 1) return List(count) { points.first() }
 
-        val totalLen = polylineLength(points)
-        if (totalLen < 1e-5f) return List(count) { points.first() }
+        val totalLength = polylineLength(points)
+        if (totalLength < 1e-5f) return List(count) { points.first() }
 
-        val step = totalLen / (count - 1).coerceAtLeast(1)
-        val resampled = mutableListOf(points.first())
-        val working = points.toMutableList()
-        var accumulated = 0f
-
-        var i = 1
-        while (i < working.size) {
-            val prev = working[i - 1]
-            val curr = working[i]
-            val segLen = dist(prev, curr)
-            if (accumulated + segLen >= step) {
-                val t = ((step - accumulated) / segLen).coerceIn(0f, 1f)
-                val nx = prev.x + t * (curr.x - prev.x)
-                val ny = prev.y + t * (curr.y - prev.y)
-                val newPt = NormalizedPoint(nx, ny)
-                resampled.add(newPt)
-                working.add(i, newPt)
-                accumulated = 0f
-                if (resampled.size >= count) break
-            } else {
-                accumulated += segLen
+        val result = ArrayList<NormalizedPoint>(count)
+        result.add(points.first())
+        var segment = 1
+        var traversed = 0f
+        var segmentLength = dist(points[0], points[1])
+        for (sample in 1 until count - 1) {
+            val target = totalLength * (sample.toFloat() / (count - 1))
+            while (segment < points.lastIndex && traversed + segmentLength < target) {
+                traversed += segmentLength
+                segment++
+                segmentLength = dist(points[segment - 1], points[segment])
             }
-            i++
+            val start = points[segment - 1]
+            val end = points[segment]
+            val fraction = if (segmentLength > 0f) ((target - traversed) / segmentLength).coerceIn(0f, 1f) else 0f
+            result.add(NormalizedPoint(
+                start.x + fraction * (end.x - start.x),
+                start.y + fraction * (end.y - start.y)
+            ))
         }
-
-        while (resampled.size < count) {
-            resampled.add(points.last())
-        }
-        return resampled.take(count)
+        result.add(points.last())
+        return result
     }
 }

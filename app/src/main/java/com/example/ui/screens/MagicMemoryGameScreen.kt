@@ -1,11 +1,6 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -59,6 +54,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -66,14 +62,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.displayGraphemeCount
 import com.example.R
 import com.example.audio.AudioCatalog
 import com.example.audio.SoundEffectType
+import com.example.audio.SpeechSegment
 import com.example.data.local.GameRecordEntity
 import com.example.data.local.LearningAttemptEntity
 import com.example.data.local.LetterProgressEntity
 import com.example.data.local.SkillProgressEntity
-import com.example.data.model.CharacterCompanion
 import com.example.engine.MasteryCalculator
 import com.example.engine.SkillType
 import com.example.game.EducationalGameEngine
@@ -88,15 +85,14 @@ import com.example.game.MemoryCardBackStyle
 import com.example.game.MemoryTheme
 import com.example.game.MemoryTreasure
 import com.example.ui.components.ButtonStyle3D
+import com.example.ui.components.CharacterPose
 import com.example.ui.components.Huroofi3DButton
-import com.example.ui.components.HuroofiAnimatedBackground
-import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiCelebrationOverlay
 import com.example.ui.components.HuroofiGameHUD
 import com.example.ui.components.HuroofiPauseDialog
-import com.example.ui.components.MagicMemoryCardBackCanvas
-import com.example.ui.components.MagicMemorySparklesCanvas
+import com.example.ui.components.LocalSelectedCompanion
+import com.example.ui.components.characterPoseDrawable
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
@@ -106,9 +102,7 @@ import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
-import com.example.ui.theme.GoldBevelDark
 import com.example.ui.theme.GoldBevelMid
-import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.LocalReduceMotion
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
@@ -126,6 +120,9 @@ fun MagicMemoryGameScreen(
     onSpeak: (String) -> Unit,
     onPlaySfx: (SoundEffectType) -> Unit = {},
     onStopAudio: () -> Unit = {},
+    onSpeakSegments: (List<SpeechSegment>) -> Unit = { segments ->
+        onSpeak(segments.joinToString(" ") { it.text }.trim())
+    },
     lettersProgress: List<LetterProgressEntity> = emptyList(),
     skillProgress: List<SkillProgressEntity> = emptyList(),
     recentAttempts: List<LearningAttemptEntity> = emptyList(),
@@ -177,30 +174,20 @@ fun MagicMemoryGameScreen(
     var showCustomizeDialog by remember { mutableStateOf(false) }
     var completionResult by remember { mutableStateOf<GameResult?>(null) }
 
+    val companion = LocalSelectedCompanion.current
+    val screen = LocalConfiguration.current
     val activeChallenge = session.currentChallenge
-    val animationsActive = LocalAnimationsActive.current
     val reduceMotion = LocalReduceMotion.current
-
-    val sparklePhase = if (animationsActive && session.pauseState == GamePauseState.RUNNING) {
-        val inf = rememberInfiniteTransition(label = "memory_sparkles")
-        val v by inf.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Restart),
-            label = "memory_sparkles_phase"
-        )
-        v
-    } else 0f
 
     LaunchedEffect(session.currentChallengeIndex, session.sessionId) {
         if (activeChallenge != null && session.pauseState == GamePauseState.RUNNING) {
             feedbackBanner = null
-            onSpeak(
-                if (session.currentChallengeIndex == 0) {
-                    (AudioCatalog.getClip("instruction_magic_memory")?.arabicScriptWithTashkeel ?: "") +
-                        " " + activeChallenge.promptAudioText
-                } else {
-                    activeChallenge.promptAudioText
+            onSpeakSegments(
+                buildList {
+                    if (session.currentChallengeIndex == 0) {
+                        AudioCatalog.getClip("instruction_magic_memory")?.let { add(SpeechSegment(it.arabicScriptWithTashkeel, it.id)) }
+                    }
+                    add(SpeechSegment(activeChallenge.promptAudioText))
                 }
             )
         }
@@ -323,34 +310,13 @@ fun MagicMemoryGameScreen(
         }
     }
 
-    val theme = customization.selectedMemoryTheme
     val cardBackStyle = customization.selectedMemoryCardBack
 
     Box(modifier = modifier.fillMaxSize()) {
-        HuroofiAnimatedBackground(variant = HuroofiBackgroundVariant.MEADOW_ISLAND)
         Image(
             painter = painterResource(id = R.drawable.img_magic_memory_bg),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .alpha(0.32f)
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color(theme.primaryHex).copy(alpha = 0.56f),
-                            Color(theme.secondaryHex).copy(alpha = 0.44f)
-                        )
-                    )
-                )
-        )
-        MagicMemorySparklesCanvas(
-            theme = theme,
-            sparklePhase = sparklePhase,
             modifier = Modifier.fillMaxSize()
         )
 
@@ -359,8 +325,7 @@ fun MagicMemoryGameScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(horizontal = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             HuroofiGameHUD(
@@ -497,7 +462,44 @@ fun MagicMemoryGameScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(
+                            if (roundResolved || awaitingLanguageVerification) R.drawable.mm_chest_open else R.drawable.mm_chest_closed
+                        ),
+                        contentDescription = "صُنْدُوقُ الْكَنْزِ",
+                        modifier = Modifier.size(46.dp)
+                    )
+                    MemoryTreasure.values().forEach { treasure ->
+                        val collected = treasure.id in customization.collectedMemoryTreasureIds
+                        Image(
+                            painter = painterResource(memoryTreasureArt(treasure)),
+                            contentDescription = treasure.arabicName,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .alpha(if (collected) 1f else 0.35f)
+                        )
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
+                    Image(
+                        painter = painterResource(
+                            characterPoseDrawable(
+                                companion,
+                                if (roundResolved) CharacterPose.SUCCESS else CharacterPose.HELPING
+                            )
+                        ),
+                        contentDescription = companion.arabicName,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Independent Language Verification Micro-Check Card (shown after all pairs matched)
                 if (awaitingLanguageVerification) {
@@ -579,6 +581,14 @@ fun MagicMemoryGameScreen(
                         activeChallenge.options.size <= 6 -> 3
                         else -> 4
                     }
+                    val wide = screen.screenWidthDp >= 600
+                    val tablet = screen.screenWidthDp >= 840
+                    val landscape = screen.screenWidthDp > screen.screenHeightDp
+                    val cardHeight = when (columns) {
+                        2 -> if (tablet) 188.dp else if (wide) 160.dp else if (landscape) 112.dp else 136.dp
+                        3 -> if (tablet) 150.dp else if (landscape) 96.dp else 118.dp
+                        else -> if (tablet) 128.dp else if (landscape) 84.dp else 104.dp
+                    }
                     val indexedOptions = activeChallenge.options.mapIndexed { idx, opt -> idx to opt }
                     Column(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -603,7 +613,7 @@ fun MagicMemoryGameScreen(
                                         testTag = "memory_card_$cardIdx",
                                         modifier = Modifier
                                             .weight(1f)
-                                            .height(if (columns == 2) 142.dp else if (columns == 3) 122.dp else 108.dp)
+                                            .height(cardHeight)
                                     )
                                 }
                             }
@@ -675,7 +685,7 @@ fun MagicMemoryGameScreen(
             title = "سَاحِرُ الذَّاكِرَةِ السَّعِيدَةِ!",
             subtitle = "طَابَقْتَ الْبِطَاقَاتِ وَحَقَّقْتَ إِتْقَانَ الْحُرُوفِ!",
             earnedStars = completionResult?.earnedStars ?: 0,
-            companion = CharacterCompanion.GIRL,
+            companion = companion,
             unlockedBadges = completionResult?.rewardEvent?.unlockedCosmetics?.map { it.titleArabic } ?: emptyList(),
             onPlayAgain = {
                 onClearSession()
@@ -729,30 +739,27 @@ private fun MagicMemoryFlipCard(
             .testTag(testTag)
     ) {
         if (rotation <= 90f) {
-            MagicMemoryCardBackCanvas(
-                style = cardBackStyle,
-                modifier = Modifier.fillMaxSize()
+            Image(
+                painter = painterResource(memoryBackArt(cardBackStyle)),
+                contentDescription = "بِطَاقَةٌ مَخْفِيَّةٌ",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds
             )
         } else {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = if (isMatched) MintLight else CreamCardTop,
-                border = BorderStroke(2.5.dp, if (isMatched) FreshGreen else GoldBevelMid),
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer { rotationY = 180f }
+                    .padding(4.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(
-                            if (!isMatched) {
-                                Modifier.background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
-                            } else Modifier
-                        )
-                        .padding(6.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                Image(
+                    painter = painterResource(if (isMatched) R.drawable.mm_matched else R.drawable.mm_front),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.FillBounds
+                )
+                Box(modifier = Modifier.padding(6.dp), contentAlignment = Alignment.Center) {
                     when {
                         option.isAudioOnly -> {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -782,7 +789,7 @@ private fun MagicMemoryFlipCard(
                                     key = option.illustrationKey,
                                     contentDescription = option.displayText.ifBlank { option.illustrationKey },
                                     modifier = Modifier.size(56.dp),
-                                    preferPhoto = false
+                                    preferPhoto = true
                                 )
                                 if (option.displayText.isNotBlank()) {
                                     Spacer(modifier = Modifier.height(2.dp))
@@ -803,7 +810,7 @@ private fun MagicMemoryFlipCard(
                             ) {
                                 Text(
                                     text = option.displayText,
-                                    fontSize = if (option.displayText.length <= 2) 30.sp else 18.sp,
+                                    fontSize = if (displayGraphemeCount(option.displayText) <= 2) 30.sp else 18.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (isMatched) DarkGreen else DeepBlue,
                                     textAlign = TextAlign.Center
@@ -902,7 +909,11 @@ private fun MagicMemoryCustomizeAndTreasuresDialog(
                             .testTag("memory_back_${back.id}")
                     ) {
                         Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            MagicMemoryCardBackCanvas(style = back, modifier = Modifier.size(34.dp, 42.dp))
+                            Image(
+                                painter = painterResource(memoryBackArt(back)),
+                                contentDescription = back.arabicName,
+                                modifier = Modifier.size(34.dp, 42.dp)
+                            )
                             Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(back.arabicName, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = DeepBlue)
@@ -935,13 +946,12 @@ private fun MagicMemoryCustomizeAndTreasuresDialog(
                                 modifier = Modifier.padding(6.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                HuroofiCartoonIllustration(
-                                    key = treasure.iconKey,
+                                Image(
+                                    painter = painterResource(memoryTreasureArt(treasure)),
                                     contentDescription = treasure.arabicName,
                                     modifier = Modifier
                                         .size(34.dp)
-                                        .alpha(if (collected) 1f else 0.35f),
-                                    preferPhoto = false
+                                        .alpha(if (collected) 1f else 0.35f)
                                 )
                                 Text(
                                     text = treasure.arabicName,
@@ -967,4 +977,18 @@ private fun MagicMemoryCustomizeAndTreasuresDialog(
             }
         }
     }
+}
+
+private fun memoryBackArt(style: MemoryCardBackStyle): Int = when (style) {
+    MemoryCardBackStyle.STARRY_BLUE -> R.drawable.mm_back_moon
+    MemoryCardBackStyle.ROYAL_GARDEN -> R.drawable.mm_back_leaf
+    MemoryCardBackStyle.ANIMAL_PAWS -> R.drawable.mm_back_heart
+    MemoryCardBackStyle.GOLDEN_CROWN -> R.drawable.mm_back_cloud
+}
+
+private fun memoryTreasureArt(treasure: MemoryTreasure): Int = when (treasure) {
+    MemoryTreasure.CRYSTAL_STAR -> R.drawable.reward_memory_crystal_star
+    MemoryTreasure.GOLDEN_BOOK -> R.drawable.reward_memory_golden_book
+    MemoryTreasure.ROYAL_CROWN_TREASURE -> R.drawable.vocab_crown
+    MemoryTreasure.MEDAL_OF_WORDS -> R.drawable.reward_memory_medal_of_words
 }

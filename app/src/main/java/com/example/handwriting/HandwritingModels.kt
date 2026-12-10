@@ -45,7 +45,8 @@ data class GuideStrokeSpec(
     val points: List<NormalizedPoint>,
     val direction: StrokeDirection,
     val hintText: String,
-    val isDotStroke: Boolean = false
+    val isDotStroke: Boolean = false,
+    val isShortJoin: Boolean = false
 )
 
 data class DotSpec(
@@ -84,6 +85,26 @@ enum class HandwritingRejectionReason {
     HIGH_DEVIATION
 }
 
+enum class HandwritingIssueKind {
+    INCOMPLETE_BODY, MISSING_DOT, EXTRA_DOT, REPEATED_DOT, MISPLACED_DOT,
+    REVERSED_DIRECTION, WRONG_ORDER, OPEN_LOOP, MISSING_JOIN, EXTRA_JOIN, MISSING_HAMZA,
+    OFF_PATH, SCRIBBLE, BASELINE
+}
+
+data class HandwritingIssue(
+    val kind: HandwritingIssueKind,
+    val guideIndex: Int? = null,
+    val inkIndex: Int? = null,
+    val count: Int = 1
+)
+
+data class HandwritingAssessment(
+    val issues: List<HandwritingIssue>,
+    val expectedDots: Int,
+    val observedDots: Int,
+    val baselineOffset: Float? = null
+)
+
 data class AdaptiveCriteria(
     val minCoverageRatio: Float,
     val minDirectionCosine: Float,
@@ -116,5 +137,6 @@ data class HandwritingEvaluationResult(
     val detectedSimilarConfusion: String? = null,
     val rejectionReason: HandwritingRejectionReason? = null,
     val strokeNeedsRetryIndices: List<Int> = emptyList(),
-    val feedbackMessageAr: String
+    val feedbackMessageAr: String,
+    val assessment: HandwritingAssessment? = null
 )

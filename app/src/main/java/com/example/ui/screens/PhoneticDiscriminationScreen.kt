@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -51,10 +52,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.ui.platform.LocalContext
+import com.example.ui.components.arabicDisplayTextStyle
+import com.example.ui.components.displayGraphemeCount
 import com.example.audio.AudioCatalog
 import com.example.audio.TtsArabicStatus
 import com.example.data.model.ArabicCurriculum
-import com.example.data.model.CharacterCompanion
 import com.example.engine.ActivityType
 import com.example.engine.SkillType
 import com.example.reading.ArabicReadingEngine
@@ -64,7 +66,8 @@ import com.example.ui.components.Huroofi3DButton
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
-import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiPoseFigure
+import com.example.ui.components.LearningMoment
 import com.example.ui.components.HuroofiSpeechBubble
 import com.example.ui.components.HuroofiStarCounter
 import com.example.ui.components.HuroofiWoodHeaderBanner
@@ -441,7 +444,7 @@ fun PhoneticDiscriminationScreen(
                     Surface(
                         modifier = Modifier
                             .weight(1f)
-                            .height(132.dp)
+                            .heightIn(min = 132.dp)
                             .shadow(6.dp, RoundedCornerShape(24.dp))
                             .clip(RoundedCornerShape(24.dp))
                             .border(
@@ -503,7 +506,7 @@ fun PhoneticDiscriminationScreen(
                     ) {
                         Column(
                             modifier = Modifier
-                                .fillMaxSize()
+                                .fillMaxWidth()
                                 .padding(8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
@@ -517,8 +520,9 @@ fun PhoneticDiscriminationScreen(
                                 )
                             } else {
                                 Text(
-                                    text = opt.primaryDisplay,
-                                    fontSize = if (opt.primaryDisplay.length <= 3) 42.sp else 24.sp,
+                                    text = if (opt.primaryDisplay == "هـ") "ه" else opt.primaryDisplay,
+                                    style = arabicDisplayTextStyle(),
+                                    fontSize = if (displayGraphemeCount(opt.primaryDisplay) <= 3) 42.sp else 24.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (isWinnerShown) DarkGreen else CheerfulRed,
                                     textAlign = TextAlign.Center
@@ -554,6 +558,12 @@ fun PhoneticDiscriminationScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
+                        HuroofiPoseFigure(
+                            moment = LearningMoment.ACHIEVEMENT,
+                            mood = MascotMood.CELEBRATING,
+                            height = 84.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
@@ -586,10 +596,10 @@ fun PhoneticDiscriminationScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    HuroofiMascot(
-                        companion = CharacterCompanion.ROBOT,
+                    HuroofiPoseFigure(
+                        moment = LearningMoment.RETRY,
                         mood = MascotMood.ENCOURAGING,
-                        size = 56.dp
+                        height = 88.dp
                     )
                     HuroofiSpeechBubble(
                         message = "لَا بَأْسَ! اضْغَطْ عَلَى السَّمَّاعَةِ وَحَاوِلْ مُجَدَّدًا.",

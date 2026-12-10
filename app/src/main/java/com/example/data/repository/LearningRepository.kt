@@ -25,6 +25,10 @@ import com.example.engine.SkillType
 import com.example.engine.SpacedRepetitionEngine
 import com.example.handwriting.HandwritingEvaluationResult
 import com.example.handwriting.HandwritingStage
+import com.example.handwriting.MotorAssessment
+import com.example.handwriting.MotorReadiness
+import com.example.handwriting.WordHandwriting
+import com.example.handwriting.WordWritingResult
 import com.example.profile.ChildProfileDraft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,6 +95,10 @@ class LearningRepository private constructor(
     fun lettersFlowFor(profileId: String): Flow<List<LetterProgressEntity>> = letterDao.getAllLetterProgress(profileId)
     fun skillsFlowFor(profileId: String): Flow<List<SkillProgressEntity>> = skillDao.getAllSkillProgressFlow(profileId)
     fun attemptsFlowFor(profileId: String): Flow<List<LearningAttemptEntity>> = attemptDao.getRecentAttemptsFlow(profileId)
+    fun wordWritingAttemptsFor(profileId: String): Flow<List<LearningAttemptEntity>> =
+        attemptDao.getWordWritingAttemptsFlow(profileId)
+    fun motorAttemptsFor(profileId: String): Flow<List<LearningAttemptEntity>> =
+        attemptDao.getMotorAttemptsFlow(profileId)
     fun handwritingFlowFor(profileId: String): Flow<List<HandwritingAttemptEntity>> = handwritingDao.getAllHandwritingAttemptsFlow(profileId)
     fun gamesFlowFor(profileId: String): Flow<List<GameRecordEntity>> = gameDao.getRecentGames(profileId)
     fun activitySessionsFlowFor(profileId: String): Flow<List<LearningActivitySessionEntity>> =
@@ -511,7 +519,7 @@ class LearningRepository private constructor(
             )
 
             val newLatestScore = input.rawScore?.coerceIn(0, 100) ?: existingSkill.latestScore
-            val newMastery = MasteryCalculator.calculateSkillMastery(
+            val calculatedMastery = MasteryCalculator.calculateSkillMastery(
                 attemptsCount = newAttempts,
                 correctCount = newCorrect,
                 wrongCount = newWrong,
@@ -520,10 +528,29 @@ class LearningRepository private constructor(
                 reviewStage = srUpdate.reviewStage,
                 lastAttemptTimestamp = input.timestamp,
                 nowMillis = nowMillis,
-                latestScore = if (input.skillType == SkillType.WRITING) newLatestScore else null,
+                latestScore = if (input.skillType == SkillType.WRITING || input.skillType == SkillType.PRE_WRITING) {
+                    newLatestScore
+                } else null,
                 skillTypeName = input.skillType.name,
-                activitiesSet = activitiesSet
+                activitiesSet = activitiesSet,
+                minDistinctActivities = if (input.targetId.startsWith(WordHandwriting.DICTATION_PREFIX)) {
+                    1 // The separate dictation target can only be mastered by listening and writing independently.
+                } else MasteryCalculator.MIN_DISTINCT_ACTIVITIES
             )
+            val newMastery = if (input.targetId.startsWith(WordHandwriting.COPY_PREFIX) ||
+                input.targetId.startsWith(WordHandwriting.DICTATION_PREFIX)
+            ) {
+                if (attemptDao.hasSpacedIndependentReviews(input.targetId, profileId, MasteryCalculator.DAY_MILLIS)) {
+                    calculatedMastery
+                } else calculatedMastery.coerceAtMost(MasteryCalculator.MASTERY_THRESHOLD - 1)
+            } else if (input.skillType == SkillType.WRITING) {
+                val handwriting = handwritingDao.getAttemptsForLetter(input.targetId, profileId)
+                if (handwriting.isNotEmpty() && !hasIndependentHandwritingReviews(handwriting)) {
+                    if (existingSkill.masteryPercent >= MasteryCalculator.MASTERY_THRESHOLD) {
+                        existingSkill.masteryPercent
+                    } else calculatedMastery.coerceAtMost(MasteryCalculator.MASTERY_THRESHOLD - 1)
+                } else calculatedMastery
+            } else calculatedMastery
 
             val updatedSkill = existingSkill.copy(
                 attemptsCount = newAttempts,
@@ -688,73 +715,169 @@ class LearningRepository private constructor(
         }
         operationCoordinator.runExclusive {
             seedInitialDataIfNeeded(profileId)
-            profileDao.getProfile(profileId) ?: return@runExclusive (false to false)
+            database.withTransaction {
+                profileDao.getProfile(profileId) ?: return@withTransaction (false to false)
 
-            val insertedHwRow = handwritingDao.insertHandwritingAttempt(
-                HandwritingAttemptEntity(
-                    attemptId = attemptId,
-                    letterId = evaluation.letterId,
-                    letterShape = evaluation.formType.name,
-                    trainingStage = evaluation.stage.name,
-                    isCorrect = evaluation.isAccepted,
-                    overallScore = evaluation.overallScore,
-                    pathCoverage = evaluation.pathCoverageScore,
-                    directionValid = evaluation.directionOk,
-                    partsComplete = evaluation.partsComplete,
-                    dotsValid = evaluation.dotsOk,
-                    assistanceUsed = assistanceUsed.coerceAtLeast(0),
-                    timestamp = timestamp,
-                    profileId = profileId
-                )
-            )
-            if (insertedHwRow == -1L) {
-                return@runExclusive (false to false)
-            }
-
-            val activityType = when (evaluation.stage) {
-                HandwritingStage.FULL_TRACING -> ActivityType.TRACING_FULL
-                HandwritingStage.PARTIAL_ASSISTANCE -> ActivityType.TRACING_PARTIAL
-                HandwritingStage.FREE_WRITING -> ActivityType.FREE_WRITING
-                HandwritingStage.WATCH_AND_LEARN -> ActivityType.TRACING_FULL
-            }
-
-            val totalAssistance = evaluation.stage.assistanceWeight + (if (assistanceUsed > 0) 1 else 0)
-
-            recordLearningAttempt(
-                input = AttemptInput(
-                    attemptId = attemptId,
-                    targetId = evaluation.letterId,
-                    skillType = SkillType.WRITING,
-                    activityType = activityType,
-                    isCorrect = evaluation.isAccepted,
-                    assistanceLevel = totalAssistance,
-                    timestamp = timestamp,
-                    rawScore = evaluation.overallScore
-                ),
-                nowMillis = timestamp,
-                profileId = profileId
-            )
-
-            var starsAwardedNow = false
-            if (evaluation.isAccepted) {
-                val stageStars = when (evaluation.stage) {
-                    HandwritingStage.FULL_TRACING -> 2
-                    HandwritingStage.PARTIAL_ASSISTANCE -> 3
-                    HandwritingStage.FREE_WRITING -> 5
-                    HandwritingStage.WATCH_AND_LEARN -> 0
-                }
-                if (stageStars > 0) {
-                    val claimKey = "hw_stage_${evaluation.letterId}_${evaluation.formType.name}_${evaluation.stage.name}"
-                    starsAwardedNow = claimRewardOnce(
-                        claimKey = claimKey,
-                        starsToAward = stageStars,
-                        coinsToAward = (stageStars / 2).coerceAtLeast(1),
+                val insertedHwRow = handwritingDao.insertHandwritingAttempt(
+                    HandwritingAttemptEntity(
+                        attemptId = attemptId,
+                        letterId = evaluation.letterId,
+                        letterShape = evaluation.formType.name,
+                        trainingStage = evaluation.stage.name,
+                        isCorrect = evaluation.isAccepted,
+                        overallScore = evaluation.overallScore,
+                        pathCoverage = evaluation.pathCoverageScore,
+                        directionValid = evaluation.directionOk,
+                        partsComplete = evaluation.partsComplete,
+                        dotsValid = evaluation.dotsOk,
+                        assistanceUsed = assistanceUsed.coerceAtLeast(0),
                         timestamp = timestamp,
                         profileId = profileId
                     )
+                )
+                if (insertedHwRow == -1L) {
+                    return@withTransaction (false to false)
                 }
+
+                val effectiveStage = if (evaluation.stage == HandwritingStage.FREE_WRITING && assistanceUsed > 0) {
+                    HandwritingStage.PARTIAL_ASSISTANCE
+                } else evaluation.stage
+                val activityType = when (effectiveStage) {
+                    HandwritingStage.FULL_TRACING -> ActivityType.TRACING_FULL
+                    HandwritingStage.PARTIAL_ASSISTANCE -> ActivityType.TRACING_PARTIAL
+                    HandwritingStage.FREE_WRITING -> ActivityType.FREE_WRITING
+                    HandwritingStage.WATCH_AND_LEARN -> ActivityType.TRACING_FULL
+                }
+
+                val totalAssistance = if (effectiveStage == HandwritingStage.FREE_WRITING) 0
+                else maxOf(2, effectiveStage.assistanceWeight + assistanceUsed.coerceAtLeast(0))
+
+                check(recordLearningAttempt(
+                    input = AttemptInput(
+                        attemptId = attemptId,
+                        targetId = evaluation.letterId,
+                        skillType = SkillType.WRITING,
+                        activityType = activityType,
+                        isCorrect = evaluation.isAccepted,
+                        assistanceLevel = totalAssistance,
+                        timestamp = timestamp,
+                        rawScore = evaluation.overallScore
+                    ),
+                    nowMillis = timestamp,
+                    profileId = profileId
+                ))
+
+                var starsAwardedNow = false
+                if (evaluation.isAccepted) {
+                    val stageStars = when (effectiveStage) {
+                        HandwritingStage.FULL_TRACING -> 2
+                        HandwritingStage.PARTIAL_ASSISTANCE -> 3
+                        HandwritingStage.FREE_WRITING -> 5
+                        HandwritingStage.WATCH_AND_LEARN -> 0
+                    }
+                    if (stageStars > 0) {
+                        val claimKey = "hw_stage_${evaluation.letterId}_${evaluation.formType.name}_${effectiveStage.name}"
+                        starsAwardedNow = claimRewardOnce(
+                            claimKey = claimKey,
+                            starsToAward = stageStars,
+                            coinsToAward = (stageStars / 2).coerceAtLeast(1),
+                            timestamp = timestamp,
+                            profileId = profileId
+                        )
+                    }
+                }
+                true to starsAwardedNow
             }
-            true to starsAwardedNow
+        }
+    }
+
+    private fun hasIndependentHandwritingReviews(attempts: List<HandwritingAttemptEntity>): Boolean =
+        attempts.filter {
+            it.trainingStage == HandwritingStage.FREE_WRITING.name && it.assistanceUsed == 0 &&
+                it.isCorrect && it.partsComplete && it.dotsValid && it.directionValid
+        }.groupBy { it.letterShape }.values.any { reviews ->
+            reviews.size >= 2 &&
+                reviews.maxOf { it.timestamp } - reviews.minOf { it.timestamp } >= MasteryCalculator.DAY_MILLIS
+        }
+
+    internal suspend fun recordWordWriting(
+        attemptId: String,
+        wordId: String,
+        stage: HandwritingStage,
+        result: WordWritingResult,
+        independent: Boolean,
+        dictation: Boolean,
+        profileId: String,
+        timestamp: Long = System.currentTimeMillis()
+    ): Pair<Boolean, Boolean> = withContext(Dispatchers.IO) {
+        if (stage == HandwritingStage.WATCH_AND_LEARN) return@withContext false to false
+        val unassisted = independent && stage == HandwritingStage.FREE_WRITING && result.eligibleForIndependentCredit
+        val target = (if (dictation) WordHandwriting.DICTATION_PREFIX else WordHandwriting.COPY_PREFIX) + wordId
+        val activity = when {
+            stage == HandwritingStage.FULL_TRACING -> ActivityType.TRACING_FULL
+            unassisted -> ActivityType.FREE_WRITING
+            else -> ActivityType.TRACING_PARTIAL
+        }
+        operationCoordinator.runExclusive {
+            seedInitialDataIfNeeded(profileId)
+            database.withTransaction {
+                val recorded = recordLearningAttempt(AttemptInput(
+                    attemptId = attemptId,
+                    targetId = target,
+                    skillType = SkillType.WRITING,
+                    activityType = activity,
+                    isCorrect = result.passed && (!dictation || unassisted),
+                    assistanceLevel = if (unassisted) 0 else 2,
+                    timestamp = timestamp,
+                    rawScore = result.coverage
+                ), profileId = profileId)
+                if (!recorded) return@withTransaction false to false
+                val rewarded = if (result.passed && (!dictation || unassisted)) {
+                    claimRewardOnce("${target}_${activity.name}", if (unassisted) 5 else 2,
+                        timestamp = timestamp, profileId = profileId)
+                } else false
+                true to rewarded
+            }
+        }
+    }
+
+    internal suspend fun recordMotorAttempt(
+        attemptId: String,
+        exerciseId: String,
+        stage: HandwritingStage,
+        result: MotorAssessment,
+        usedHelp: Boolean,
+        profileId: String,
+        timestamp: Long = System.currentTimeMillis()
+    ): Pair<Boolean, Boolean> = withContext(Dispatchers.IO) {
+        if (stage == HandwritingStage.WATCH_AND_LEARN ||
+            MotorReadiness.exercises.none { it.id == exerciseId }
+        ) return@withContext false to false
+        val target = MotorReadiness.TARGET_PREFIX + exerciseId
+        val unassisted = stage == HandwritingStage.FREE_WRITING && !usedHelp
+        val activity = when {
+            unassisted -> ActivityType.FREE_WRITING
+            stage == HandwritingStage.FULL_TRACING -> ActivityType.TRACING_FULL
+            else -> ActivityType.TRACING_PARTIAL
+        }
+        operationCoordinator.runExclusive {
+            seedInitialDataIfNeeded(profileId)
+            database.withTransaction {
+                val recorded = recordLearningAttempt(AttemptInput(
+                    attemptId = attemptId,
+                    targetId = target,
+                    skillType = SkillType.PRE_WRITING,
+                    activityType = activity,
+                    isCorrect = result.passed,
+                    assistanceLevel = if (unassisted) 0 else 2,
+                    timestamp = timestamp,
+                    rawScore = result.coverage
+                ), profileId = profileId)
+                if (!recorded) return@withTransaction false to false
+                val rewarded = result.passed && claimRewardOnce(target, starsToAward = 1, coinsToAward = 0,
+                    timestamp = timestamp, profileId = profileId)
+                true to rewarded
+            }
         }
     }
 

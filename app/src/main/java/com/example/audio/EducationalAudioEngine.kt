@@ -85,6 +85,26 @@ class EducationalAudioEngine(
 
     private var currentUtteranceToken: Long = 0L
 
+    /**
+     * Playback ownership: the tag (normally the AppScreen on top of the stack) that was
+     * current when the active instruction started. A screen leaving composition may only
+     * stop audio it owns, so the outgoing screen of a Crossfade cannot silence the intro
+     * clip that the incoming screen just started.
+     */
+    @Volatile
+    private var activeOwnerTag: Any? = null
+
+    /** Supplies the owner tag for new playback (set by the ViewModel). */
+    @Volatile
+    var ownerTagProvider: (() -> Any?)? = null
+
+    /**
+     * Last speech request that could not be voiced (no bundled clip and no offline Arabic
+     * TTS). UI may show a gentle notice; the engine never reports it as "playing".
+     */
+    private val _speechUnavailableNotice = MutableStateFlow<String?>(null)
+    val speechUnavailableNotice: StateFlow<String?> = _speechUnavailableNotice.asStateFlow()
+
     companion object {
         internal fun isLanguageSupportedResult(code: Int): Boolean =
             code == TextToSpeech.LANG_AVAILABLE ||
@@ -312,31 +332,106 @@ class EducationalAudioEngine(
                     rawResId = rawResId,
                     speechText = spec.arabicScriptWithTashkeel,
                     expectedDurationMs = spec.expectedDurationMs,
-                    isMissingStudioFile = (spec.isCriticalArticulation && rawResId == 0)
+                    isMissingStudioFile = (spec.isCriticalArticulation && rawResId == 0),
+                    finishOnCompletion = false
                 )
                 delay(waitMs.coerceIn(250L, 4500L))
             }
             if (_activeState.value.isPlayingInstruction && !_activeState.value.isPaused) {
+                releaseActiveMediaPlayer()
                 markInstructionFinished()
             }
         }
     }
 
-    fun speakInstructionText(text: String, channel: AudioChannel = AudioChannel.INSTRUCTIONAL, clipId: String? = null) {
+    /**
+     * Speaks [text]. Resolution order:
+     *  1. explicit [clipId] that exists in the catalog (never overridden);
+     *  2. a bundled local clip whose text matches exactly (or by word-final tanween only,
+     *     when unique) within [context] - see AudioCatalog.resolveSpeechClipForText;
+     *  3. that clip is played through MediaPlayer;
+     *  4. offline Arabic TTS only when no clip exists;
+     *  5. with neither, a gentle "unavailable" state is published - never a fake "playing".
+     */
+    fun speakInstructionText(
+        text: String,
+        channel: AudioChannel = AudioChannel.INSTRUCTIONAL,
+        clipId: String? = null,
+        context: SpeechTextContext = SpeechTextContext.ANY
+    ) {
         if (text.isBlank() || !isChannelEnabled(channel)) return
-        val spec = clipId?.let { AudioCatalog.getClip(it) }
-        val rawResId = spec?.let { AudioCatalog.resolveRawResourceId(appContext, it.rawResourceName) } ?: 0
-        val isMissingStudioFile = (spec?.isCriticalArticulation == true && rawResId == 0)
+        val explicitSpec = clipId?.let { AudioCatalog.getClip(it) }
+        val resolvedSpec = explicitSpec ?: AudioCatalog.resolveSpeechClipForText(text, context) { id ->
+            val candidate = AudioCatalog.getClip(id)
+            candidate != null && AudioCatalog.resolveRawResourceId(appContext, candidate.rawResourceName) != 0
+        }?.let { AudioCatalog.getClip(it.clipId) }
+        val effectiveClipId = explicitSpec?.id ?: resolvedSpec?.id ?: clipId
+        val rawResId = resolvedSpec?.let { AudioCatalog.resolveRawResourceId(appContext, it.rawResourceName) } ?: 0
+        val isMissingStudioFile = (resolvedSpec?.isCriticalArticulation == true && rawResId == 0)
+        // When a recorded clip answers the request, speak its own script if TTS is ever needed.
+        val speechText = if (rawResId != 0 && resolvedSpec != null) resolvedSpec.arabicScriptWithTashkeel else text
+        val expectedMs = if (rawResId != 0 && resolvedSpec != null) {
+            resolvedSpec.expectedDurationMs
+        } else {
+            estimateSpeechDurationMs(text)
+        }
 
         startExclusiveInstructionJob {
             playSingleUnitInternal(
-                clipId = clipId,
+                clipId = effectiveClipId,
                 channel = channel,
                 rawResId = rawResId,
-                speechText = text,
-                expectedDurationMs = estimateSpeechDurationMs(text),
+                speechText = speechText,
+                expectedDurationMs = expectedMs,
                 isMissingStudioFile = isMissingStudioFile
             )
+        }
+    }
+
+    /**
+     * Plays several parts in order (e.g. a recorded game instruction followed by a dynamic
+     * prompt). Each part uses the same resolution order as [speakInstructionText]; parts that
+     * have neither a clip nor offline TTS are skipped and reported via speechUnavailableNotice.
+     */
+    fun speakSegments(segments: List<SpeechSegment>, channel: AudioChannel = AudioChannel.INSTRUCTIONAL) {
+        val parts = segments.filter { it.text.isNotBlank() || it.clipId != null }
+        if (parts.isEmpty() || !isChannelEnabled(channel)) return
+        if (parts.size == 1) {
+            val only = parts.first()
+            val onlySpec = only.clipId?.let { AudioCatalog.getClip(it) }
+            val onlyText = only.text.ifBlank { onlySpec?.arabicScriptWithTashkeel ?: "" }
+            speakInstructionText(onlyText, channel, only.clipId, only.context)
+            return
+        }
+        startExclusiveInstructionJob {
+            for (segment in parts) {
+                if (!coroutineContext[Job]!!.isActive) break
+                val explicitSpec = segment.clipId?.let { AudioCatalog.getClip(it) }
+                val spec = explicitSpec ?: AudioCatalog.resolveSpeechClipForText(segment.text, segment.context) { id ->
+                    val candidate = AudioCatalog.getClip(id)
+                    candidate != null && AudioCatalog.resolveRawResourceId(appContext, candidate.rawResourceName) != 0
+                }?.let { AudioCatalog.getClip(it.clipId) }
+                val rawResId = spec?.let { AudioCatalog.resolveRawResourceId(appContext, it.rawResourceName) } ?: 0
+                val text = when {
+                    rawResId != 0 && spec != null -> spec.arabicScriptWithTashkeel
+                    segment.text.isNotBlank() -> segment.text
+                    else -> spec?.arabicScriptWithTashkeel ?: continue
+                }
+                val waitMs = playSingleUnitInternal(
+                    clipId = spec?.id ?: segment.clipId,
+                    channel = channel,
+                    rawResId = rawResId,
+                    speechText = text,
+                    expectedDurationMs = if (rawResId != 0 && spec != null) spec.expectedDurationMs else estimateSpeechDurationMs(text),
+                    isMissingStudioFile = (spec?.isCriticalArticulation == true && rawResId == 0),
+                    finishOnCompletion = false
+                )
+                delay(waitMs.coerceIn(250L, 6000L))
+            }
+            if (_activeState.value.isPlayingInstruction && !_activeState.value.isPaused) {
+                releaseActiveMediaPlayer()
+                markInstructionFinished()
+            }
         }
     }
 
@@ -407,6 +502,11 @@ class EducationalAudioEngine(
 
     private fun startExclusiveInstructionJob(block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) {
         stopInstructionalAudioInternal(clearState = false)
+        activeOwnerTag = try {
+            ownerTagProvider?.invoke()
+        } catch (_: Exception) {
+            null
+        }
         if (!requestTransientAudioFocus()) {
             // Proceed cautiously if AudioManager unavailable (e.g., headless unit test)
             if (audioManager != null && isPausedByFocusLoss) return
@@ -422,7 +522,8 @@ class EducationalAudioEngine(
         rawResId: Int,
         speechText: String,
         expectedDurationMs: Long,
-        isMissingStudioFile: Boolean
+        isMissingStudioFile: Boolean,
+        finishOnCompletion: Boolean = true
     ): Long {
         val currentSettings = _settings.value
         val rawVolume = when (channel) {
@@ -462,6 +563,8 @@ class EducationalAudioEngine(
         )
 
         if (rawResId != 0 && enableAudioHardware) {
+            // Never leak the previous unit's player (sequences call this repeatedly).
+            releaseActiveMediaPlayer()
             val mp = try {
                 MediaPlayer.create(appContext, rawResId)
             } catch (e: Exception) {
@@ -472,19 +575,58 @@ class EducationalAudioEngine(
                 activeMediaPlayer = mp
                 val duration = mp.duration.toLong().takeIf { it > 0L } ?: expectedDurationMs
                 mp.setVolume(volume, volume)
-                mp.setOnCompletionListener {
-                    releaseActiveMediaPlayer()
-                    markInstructionFinished()
+                mp.setOnCompletionListener { finished ->
+                    if (activeMediaPlayer === finished) {
+                        releaseActiveMediaPlayer()
+                        if (finishOnCompletion) markInstructionFinished()
+                    } else {
+                        try {
+                            finished.release()
+                        } catch (_: Exception) {}
+                    }
                 }
-                mp.setOnErrorListener { _, _, _ ->
-                    releaseActiveMediaPlayer()
-                    markInstructionFinished()
+                mp.setOnErrorListener { failed, _, _ ->
+                    if (activeMediaPlayer === failed) {
+                        releaseActiveMediaPlayer()
+                        if (finishOnCompletion) markInstructionFinished()
+                    } else {
+                        try {
+                            failed.release()
+                        } catch (_: Exception) {}
+                    }
                     true
                 }
                 mp.start()
+                _speechUnavailableNotice.value = null
                 return duration
             }
         }
+
+        if (rawResId == 0 && !ttsReadyNow) {
+            // Neither a bundled clip nor offline Arabic TTS can voice this text: publish an
+            // honest, non-playing state instead of pretending the instruction is playing.
+            Log.i("EducationalAudioEngine", "No local clip or offline Arabic TTS for clip=$clipId")
+            _speechUnavailableNotice.value = speechText
+            _activeState.value = ActiveAudioState(
+                currentClipId = clipId,
+                isPlayingInstruction = false,
+                isPaused = false,
+                usedTtsFallback = false,
+                playbackTier = AudioPlaybackTier.UNAVAILABLE,
+                missingStudioAssetClipId = if (isMissingStudioFile) clipId else null,
+                currentArabicText = speechText,
+                audioPlaybackVerified = false,
+                ttsStatus = currentTtsStatus,
+                unavailableReason = currentTtsStatus.labelAr
+            )
+            pausedClipId = null
+            pausedSpeechText = null
+            pausedRawResId = 0
+            _isMusicDucked.value = false
+            updateMusicPlayerVolume()
+            return 250L
+        }
+        _speechUnavailableNotice.value = null
 
         // Honest TTS fallback when studio OGG/AAC asset is not bundled yet
         val token = ++currentUtteranceToken
@@ -517,6 +659,21 @@ class EducationalAudioEngine(
         stopInstructionalAudioInternal(clearState = true)
     }
 
+    /**
+     * Stops instructional audio only if it was started while [owner] was the active owner
+     * (or if nothing owns the current playback). Used by screens' onDispose so that a
+     * screen fading out cannot cut off audio started by the screen fading in.
+     */
+    fun stopInstructionalAudioIfOwnedBy(owner: Any?) {
+        val active = activeOwnerTag
+        if (owner != null && active != null && active != owner) return
+        stopInstructionalAudio()
+    }
+
+    fun clearSpeechUnavailableNotice() {
+        _speechUnavailableNotice.value = null
+    }
+
     private fun stopInstructionalAudioInternal(clearState: Boolean) {
         activeInstructionJob?.cancel()
         activeInstructionJob = null
@@ -526,6 +683,7 @@ class EducationalAudioEngine(
             tts?.stop()
         } catch (_: Exception) {}
         if (clearState) {
+            activeOwnerTag = null
             pausedClipId = null
             pausedSpeechText = null
             pausedRawResId = 0

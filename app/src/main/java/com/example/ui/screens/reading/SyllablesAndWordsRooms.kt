@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.arabicDisplayTextStyle
 import com.example.audio.AudioCatalog
 import com.example.audio.TtsArabicStatus
 import com.example.data.curriculum.ArabicVocabularyCatalog
@@ -527,6 +528,7 @@ fun WordsRoomContent(
                 ) {
                     Text(
                         text = challenge.displayTargetAr,
+                        style = arabicDisplayTextStyle(),
                         fontSize = 34.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = DeepBlue,
@@ -739,7 +741,7 @@ fun WordsRoomContent(
                                         )
                                     }
                                     if (isCorrect) {
-                                        onFeedback("أَحْسَنْتَ! ${challenge.entry.word} — ${challenge.entry.englishTranslation}", MascotMood.CELEBRATING)
+                                        onFeedback("أَحْسَنْتَ! ${challenge.entry.word}", MascotMood.CELEBRATING)
                                         val next = (safeEntryIdx + 1) % wordPool.size
                                         entryIdx = next
                                         callbacks.onSaveSession(ReadingRoomId.WORDS_ROOM, mode.name, next)

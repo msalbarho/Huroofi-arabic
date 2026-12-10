@@ -69,7 +69,7 @@ object ArabicHandwritingCatalog {
             run {
                 val body = GuideStrokeSpec(
                     strokeOrder = 1,
-                    points = listOf(p(0.80f, 0.44f), p(0.77f, 0.62f), p(0.64f, 0.72f), p(0.50f, 0.73f), p(0.36f, 0.72f), p(0.23f, 0.62f), p(0.20f, 0.44f)),
+                    points = ArabicPenPaths.shallowBowl(0.44f),
                     direction = StrokeDirection.RIGHT_TO_LEFT,
                     hintText = "ابْدَأْ مِنَ الْيَمِينِ وَامْشِ فِي طَبَقٍ نَحْوَ الْيَسَارِ"
                 )
@@ -89,7 +89,7 @@ object ArabicHandwritingCatalog {
             run {
                 val body = GuideStrokeSpec(
                     strokeOrder = 1,
-                    points = listOf(p(0.80f, 0.46f), p(0.77f, 0.64f), p(0.64f, 0.74f), p(0.50f, 0.75f), p(0.36f, 0.74f), p(0.23f, 0.64f), p(0.20f, 0.46f)),
+                    points = ArabicPenPaths.shallowBowl(0.46f),
                     direction = StrokeDirection.RIGHT_TO_LEFT,
                     hintText = "ارْسُمِ الطَّبَقَ مِنَ الْيَمِينِ إِلَى الْيَسَارِ"
                 )
@@ -112,7 +112,7 @@ object ArabicHandwritingCatalog {
             run {
                 val body = GuideStrokeSpec(
                     strokeOrder = 1,
-                    points = listOf(p(0.80f, 0.48f), p(0.77f, 0.66f), p(0.64f, 0.76f), p(0.50f, 0.77f), p(0.36f, 0.76f), p(0.23f, 0.66f), p(0.20f, 0.48f)),
+                    points = ArabicPenPaths.shallowBowl(0.48f),
                     direction = StrokeDirection.RIGHT_TO_LEFT,
                     hintText = "ارْسُمِ الطَّبَقَ مِنَ الْيَمِينِ إِلَى الْيَسَارِ"
                 )
@@ -136,13 +136,13 @@ object ArabicHandwritingCatalog {
             run {
                 val head = GuideStrokeSpec(
                     strokeOrder = 1,
-                    points = listOf(p(0.34f, 0.30f), p(0.52f, 0.26f), p(0.72f, 0.31f)),
+                    points = ArabicPenPaths.jeemCrown(),
                     direction = StrokeDirection.LEFT_TO_RIGHT,
                     hintText = "ابْدَأْ بِرَسْمِ الرَّأْسِ مِنَ الْيَسَارِ إِلَى الْيَمِينِ"
                 )
                 val belly = GuideStrokeSpec(
                     strokeOrder = 2,
-                    points = listOf(p(0.72f, 0.31f), p(0.54f, 0.44f), p(0.70f, 0.62f), p(0.56f, 0.78f), p(0.36f, 0.80f), p(0.24f, 0.65f)),
+                    points = ArabicPenPaths.jeemBowl(),
                     direction = StrokeDirection.CURVE_COUNTERCLOCKWISE,
                     hintText = "انْزِلْ بِقَوْسٍ كَبِيرٍ لِتَكْوِينِ الْبَطْنِ"
                 )
@@ -170,13 +170,13 @@ object ArabicHandwritingCatalog {
             run {
                 val head = GuideStrokeSpec(
                     strokeOrder = 1,
-                    points = listOf(p(0.34f, 0.30f), p(0.52f, 0.26f), p(0.72f, 0.31f)),
+                    points = ArabicPenPaths.jeemCrown(),
                     direction = StrokeDirection.LEFT_TO_RIGHT,
                     hintText = "ابْدَأْ بِالرَّأْسِ مِنَ الْيَسَارِ إِلَى الْيَمِينِ"
                 )
                 val belly = GuideStrokeSpec(
                     strokeOrder = 2,
-                    points = listOf(p(0.72f, 0.31f), p(0.54f, 0.44f), p(0.70f, 0.62f), p(0.56f, 0.78f), p(0.36f, 0.80f), p(0.24f, 0.65f)),
+                    points = ArabicPenPaths.jeemBowl(),
                     direction = StrokeDirection.CURVE_COUNTERCLOCKWISE,
                     hintText = "انْزِلْ بِقَوْسٍ كَبِيرٍ دُونَ نِقَاطٍ"
                 )
@@ -201,13 +201,13 @@ object ArabicHandwritingCatalog {
             run {
                 val head = GuideStrokeSpec(
                     strokeOrder = 1,
-                    points = listOf(p(0.34f, 0.32f), p(0.52f, 0.28f), p(0.72f, 0.33f)),
+                    points = ArabicPenPaths.jeemCrown(0.02f),
                     direction = StrokeDirection.LEFT_TO_RIGHT,
                     hintText = "ابْدَأْ بِالرَّأْسِ مِنَ الْيَسَارِ إِلَى الْيَمِينِ"
                 )
                 val belly = GuideStrokeSpec(
                     strokeOrder = 2,
-                    points = listOf(p(0.72f, 0.33f), p(0.54f, 0.46f), p(0.70f, 0.64f), p(0.56f, 0.80f), p(0.36f, 0.82f), p(0.24f, 0.66f)),
+                    points = ArabicPenPaths.jeemBowl(0.02f),
                     direction = StrokeDirection.CURVE_COUNTERCLOCKWISE,
                     hintText = "انْزِلْ بِالْقَوْسِ الْكَبِيرِ"
                 )
@@ -315,11 +315,7 @@ object ArabicHandwritingCatalog {
             run {
                 val body = GuideStrokeSpec(
                     strokeOrder = 1,
-                    points = listOf(
-                        p(0.84f, 0.44f), p(0.78f, 0.57f), p(0.71f, 0.44f),
-                        p(0.64f, 0.57f), p(0.57f, 0.44f), p(0.52f, 0.66f),
-                        p(0.40f, 0.78f), p(0.26f, 0.74f), p(0.18f, 0.54f)
-                    ),
+                    points = ArabicPenPaths.seen(LetterFormType.ISOLATED),
                     direction = StrokeDirection.RIGHT_TO_LEFT,
                     hintText = "ارْسُمْ ثَلَاثَ أَسْنَانٍ ثُمَّ انْزِلْ بِكَأْسٍ عَمِيقٍ"
                 )
@@ -337,11 +333,7 @@ object ArabicHandwritingCatalog {
             run {
                 val body = GuideStrokeSpec(
                     strokeOrder = 1,
-                    points = listOf(
-                        p(0.84f, 0.48f), p(0.78f, 0.60f), p(0.71f, 0.48f),
-                        p(0.64f, 0.60f), p(0.57f, 0.48f), p(0.52f, 0.68f),
-                        p(0.40f, 0.80f), p(0.26f, 0.76f), p(0.18f, 0.56f)
-                    ),
+                    points = ArabicPenPaths.seen(LetterFormType.ISOLATED, drop = 0.025f),
                     direction = StrokeDirection.RIGHT_TO_LEFT,
                     hintText = "ارْسُمِ الْأَسْنَانَ وَالْكَأْسَ ثُمَّ ثَلَاثَ نِقَاطٍ"
                 )
@@ -625,10 +617,7 @@ object ArabicHandwritingCatalog {
             run {
                 val body = GuideStrokeSpec(
                     strokeOrder = 1,
-                    points = listOf(
-                        p(0.58f, 0.46f), p(0.72f, 0.34f), p(0.80f, 0.46f),
-                        p(0.66f, 0.54f), p(0.42f, 0.52f), p(0.32f, 0.66f), p(0.32f, 0.84f)
-                    ),
+                    points = ArabicPenPaths.meem(LetterFormType.ISOLATED),
                     direction = StrokeDirection.CURVE_CLOCKWISE,
                     hintText = "ارْسُمْ دَائِرَةً صَغِيرَةً ثُمَّ انْزِلْ بِذَيْلٍ طَوِيلٍ"
                 )
@@ -666,13 +655,9 @@ object ArabicHandwritingCatalog {
             run {
                 val body = GuideStrokeSpec(
                     strokeOrder = 1,
-                    points = listOf(
-                        p(0.44f, 0.32f), p(0.64f, 0.36f), p(0.74f, 0.54f),
-                        p(0.62f, 0.72f), p(0.40f, 0.72f), p(0.28f, 0.58f),
-                        p(0.42f, 0.44f), p(0.58f, 0.56f), p(0.42f, 0.68f)
-                    ),
+                    points = ArabicPenPaths.isolatedHaa(),
                     direction = StrokeDirection.CURVE_CLOCKWISE,
-                    hintText = "ارْسُمِ الْقُبَّةَ الْكَبِيرَةَ ثُمَّ الدَّائِرَةَ الصَّغِيرَةَ"
+                    hintText = "اصْعَدْ فِي قَوْسٍ، ثُمَّ دُرْ فِي الْحَلْقَةِ وَاخْتِمْ يَسَارًا"
                 )
                 HandwritingLetterSpec(
                     letterId = "هـ",
@@ -734,7 +719,24 @@ object ArabicHandwritingCatalog {
                 )
             }
         )
-        list.associateBy { it.letterId }
+        list.associate { spec ->
+            // These curves are authored above. Alif and the small mark inside kaf
+            // have deliberately straight or angular parts.
+            val refitted = when (spec.letterId) {
+                "أ", "ب", "ت", "ث", "ج", "ح", "خ", "س", "ش", "م", "هـ" -> spec
+                else -> {
+                    fun refit(stroke: GuideStrokeSpec): GuideStrokeSpec =
+                        if (stroke.isDotStroke || (spec.letterId == "ك" && stroke.strokeOrder == 2)) stroke
+                        else stroke.copy(points = ArabicPenPaths.roundJoins(stroke.points))
+
+                    spec.copy(
+                        strokes = spec.strokes.map(::refit),
+                        alternativeStrokePlans = spec.alternativeStrokePlans.map { it.map(::refit) }
+                    )
+                }
+            }
+            spec.letterId to refitted
+        }
     }
 
     val allLettersInOrder: List<HandwritingLetterSpec> = listOf(
@@ -749,8 +751,8 @@ object ArabicHandwritingCatalog {
     fun getSpec(letterId: String, formType: LetterFormType = LetterFormType.ISOLATED): HandwritingLetterSpec {
         val isolated = isolatedSpecs[letterId] ?: isolatedSpecs.getValue("أ")
         if (formType == LetterFormType.ISOLATED) return isolated
-        customConnectedSpecs[letterId to formType]?.let { return it }
-        return deriveConnectedSpec(isolated, formType)
+        customConnectedSpecs[isolated.letterId to formType]?.let { return it }
+        return rightJoiningForm(isolated, formType)
     }
 
     private fun buildConnectedSpecs(): Map<Pair<String, LetterFormType>, HandwritingLetterSpec> {
@@ -766,7 +768,11 @@ object ArabicHandwritingCatalog {
             connectsAfter: Boolean = true
         ) {
             val base = isolatedSpecs.getValue(letterId)
-            val bodyStroke = GuideStrokeSpec(1, bodyPoints, direction, hint)
+            val points = when (letterId) {
+                "س", "ش", "ص", "ض", "ك", "م" -> bodyPoints
+                else -> ArabicPenPaths.roundJoins(bodyPoints)
+            }
+            val bodyStroke = GuideStrokeSpec(1, points, direction, hint)
             result[letterId to form] = base.copy(
                 formType = form,
                 connectsAfter = connectsAfter,
@@ -784,7 +790,14 @@ object ArabicHandwritingCatalog {
             connectsAfter: Boolean = true
         ) {
             val base = isolatedSpecs.getValue(letterId)
-            val reindexedBody = bodyStrokes.mapIndexed { idx, s -> s.copy(strokeOrder = idx + 1) }
+            val reindexedBody = bodyStrokes.mapIndexed { index, stroke ->
+                val points = when {
+                    letterId == "ط" || letterId == "ظ" -> stroke.points
+                    letterId == "ك" && index != 0 -> stroke.points
+                    else -> ArabicPenPaths.roundJoins(stroke.points)
+                }
+                stroke.copy(strokeOrder = index + 1, points = points)
+            }
             val reindexedDots = buildWithDots(reindexedBody.size + 1, dots)
             result[letterId to form] = base.copy(
                 formType = form,
@@ -896,18 +909,9 @@ object ArabicHandwritingCatalog {
         }
 
         // 3) Seen / Sheen initial, medial & final
-        val seenInitPoints = listOf(
-            p(0.82f, 0.46f), p(0.76f, 0.62f), p(0.68f, 0.46f),
-            p(0.60f, 0.62f), p(0.52f, 0.46f), p(0.46f, 0.64f), p(0.20f, 0.64f)
-        )
-        val seenMedialPoints = listOf(
-            p(0.88f, 0.64f), p(0.76f, 0.64f), p(0.72f, 0.46f), p(0.64f, 0.62f),
-            p(0.56f, 0.46f), p(0.48f, 0.62f), p(0.40f, 0.46f), p(0.36f, 0.64f), p(0.18f, 0.64f)
-        )
-        val seenFinalPoints = listOf(
-            p(0.88f, 0.62f), p(0.78f, 0.62f), p(0.74f, 0.46f), p(0.66f, 0.60f),
-            p(0.58f, 0.46f), p(0.50f, 0.60f), p(0.44f, 0.74f), p(0.30f, 0.80f), p(0.20f, 0.68f), p(0.20f, 0.50f)
-        )
+        val seenInitPoints = ArabicPenPaths.seen(LetterFormType.INITIAL)
+        val seenMedialPoints = ArabicPenPaths.seen(LetterFormType.MEDIAL)
+        val seenFinalPoints = ArabicPenPaths.seen(LetterFormType.FINAL)
         listOf(
             "س" to emptyList(),
             "ش" to listOf(
@@ -932,9 +936,9 @@ object ArabicHandwritingCatalog {
         }
 
         // 4) Saad / Daad initial, medial & final
-        val saadInitPoints = listOf(p(0.54f, 0.58f), p(0.68f, 0.42f), p(0.82f, 0.48f), p(0.78f, 0.62f), p(0.54f, 0.62f), p(0.48f, 0.52f), p(0.44f, 0.64f), p(0.20f, 0.64f))
-        val saadMedialPoints = listOf(p(0.88f, 0.62f), p(0.76f, 0.62f), p(0.62f, 0.44f), p(0.74f, 0.48f), p(0.72f, 0.62f), p(0.50f, 0.62f), p(0.44f, 0.52f), p(0.40f, 0.64f), p(0.18f, 0.64f))
-        val saadFinalPoints = listOf(p(0.88f, 0.60f), p(0.78f, 0.60f), p(0.66f, 0.44f), p(0.78f, 0.48f), p(0.74f, 0.62f), p(0.52f, 0.60f), p(0.44f, 0.74f), p(0.30f, 0.80f), p(0.20f, 0.68f), p(0.18f, 0.48f))
+        val saadInitPoints = ArabicPenPaths.closedBowl(LetterFormType.INITIAL, hasTooth = true)
+        val saadMedialPoints = ArabicPenPaths.closedBowl(LetterFormType.MEDIAL, hasTooth = true)
+        val saadFinalPoints = ArabicPenPaths.closedBowl(LetterFormType.FINAL, hasTooth = true)
         listOf(
             "ص" to emptyList(),
             "ض" to listOf(DotSpec(0.66f, 0.26f, DotPlacement.ABOVE))
@@ -946,9 +950,9 @@ object ArabicHandwritingCatalog {
 
         // 5) Taa (emphatic) / Dhaa (emphatic) initial, medial & final (2 strokes: loop + stem)
         val taaStem = GuideStrokeSpec(2, listOf(p(0.52f, 0.22f), p(0.52f, 0.38f), p(0.52f, 0.54f), p(0.52f, 0.66f)), StrokeDirection.TOP_TO_BOTTOM, "انْزِلْ بِالْعَصَا فَوْقَ الْقُبَّةِ")
-        val taaInitLoop = GuideStrokeSpec(1, listOf(p(0.48f, 0.64f), p(0.62f, 0.44f), p(0.78f, 0.48f), p(0.76f, 0.64f), p(0.52f, 0.66f), p(0.20f, 0.66f)), StrokeDirection.CURVE_CLOCKWISE, "ارْسُمِ الْقُبَّةَ ثُمَّ مُدَّ يَسَارًا")
-        val taaMedialLoop = GuideStrokeSpec(1, listOf(p(0.88f, 0.66f), p(0.74f, 0.66f), p(0.60f, 0.44f), p(0.74f, 0.48f), p(0.72f, 0.66f), p(0.48f, 0.66f), p(0.18f, 0.66f)), StrokeDirection.CURVE_CLOCKWISE, "اتَّصِلْ مِنَ الْيَمِينِ ثُمَّ الْقُبَّةُ وَمُدَّ يَسَارًا")
-        val taaFinalLoop = GuideStrokeSpec(1, listOf(p(0.88f, 0.66f), p(0.76f, 0.66f), p(0.60f, 0.46f), p(0.74f, 0.50f), p(0.72f, 0.66f), p(0.48f, 0.68f), p(0.24f, 0.68f)), StrokeDirection.CURVE_CLOCKWISE, "اتَّصِلْ مِنَ الْيَمِينِ ثُمَّ اخْتِمْ بِالطَّاءِ")
+        val taaInitLoop = GuideStrokeSpec(1, ArabicPenPaths.closedBowl(LetterFormType.INITIAL, hasTooth = false), StrokeDirection.CURVE_CLOCKWISE, "ارْسُمِ الْقُبَّةَ ثُمَّ مُدَّ يَسَارًا")
+        val taaMedialLoop = GuideStrokeSpec(1, ArabicPenPaths.closedBowl(LetterFormType.MEDIAL, hasTooth = false), StrokeDirection.CURVE_CLOCKWISE, "اتَّصِلْ مِنَ الْيَمِينِ ثُمَّ الْقُبَّةُ وَمُدَّ يَسَارًا")
+        val taaFinalLoop = GuideStrokeSpec(1, ArabicPenPaths.closedBowl(LetterFormType.FINAL, hasTooth = false), StrokeDirection.CURVE_CLOCKWISE, "اتَّصِلْ مِنَ الْيَمِينِ ثُمَّ اخْتِمْ بِالطَّاءِ")
         listOf(
             "ط" to emptyList(),
             "ظ" to listOf(DotSpec(0.68f, 0.28f, DotPlacement.ABOVE))
@@ -1024,7 +1028,7 @@ object ArabicHandwritingCatalog {
         putForm(
             "م",
             LetterFormType.INITIAL,
-            listOf(p(0.64f, 0.50f), p(0.76f, 0.42f), p(0.78f, 0.58f), p(0.62f, 0.64f), p(0.20f, 0.64f)),
+            ArabicPenPaths.meem(LetterFormType.INITIAL),
             StrokeDirection.RIGHT_TO_LEFT,
             "دَوِّرْ رَأْسَ الْمِيمِ الصَّغِيرَ ثُمَّ مُدَّهُ يَسَارًا",
             emptyList()
@@ -1032,7 +1036,7 @@ object ArabicHandwritingCatalog {
         putForm(
             "م",
             LetterFormType.MEDIAL,
-            listOf(p(0.88f, 0.64f), p(0.64f, 0.64f), p(0.54f, 0.46f), p(0.44f, 0.60f), p(0.58f, 0.64f), p(0.18f, 0.64f)),
+            ArabicPenPaths.meem(LetterFormType.MEDIAL),
             StrokeDirection.RIGHT_TO_LEFT,
             "اتَّصِلْ مِنَ الْيَمِينِ بِدَائِرَةٍ صَغِيرَةٍ وَاسْتَمِرَّ يَسَارًا",
             emptyList()
@@ -1040,7 +1044,7 @@ object ArabicHandwritingCatalog {
         putForm(
             "م",
             LetterFormType.FINAL,
-            listOf(p(0.88f, 0.56f), p(0.66f, 0.56f), p(0.56f, 0.42f), p(0.46f, 0.56f), p(0.36f, 0.68f), p(0.36f, 0.86f)),
+            ArabicPenPaths.meem(LetterFormType.FINAL),
             StrokeDirection.CURVE_CLOCKWISE,
             "دَائِرَةٌ صَغِيرَةٌ ثُمَّ ذَيْلٌ نَازِلٌ لِلْأَسْفَلِ",
             emptyList()
@@ -1075,59 +1079,47 @@ object ArabicHandwritingCatalog {
         return result
     }
 
-    private fun deriveConnectedSpec(
+    private fun rightJoiningForm(
         isolated: HandwritingLetterSpec,
-        formType: LetterFormType
+        form: LetterFormType
     ): HandwritingLetterSpec {
-        // Non-connectors keep ISOLATED when INITIAL; MEDIAL behaves like FINAL (connects only from right).
-        if (!isolated.connectsAfter && formType == LetterFormType.INITIAL) {
-            return isolated.copy(formType = LetterFormType.INITIAL, connectsAfter = false)
-        }
-        val effectiveForm = if (!isolated.connectsAfter && formType == LetterFormType.MEDIAL) {
-            LetterFormType.FINAL
-        } else {
-            formType
+        // These letters receive a connection from the right only. In initial
+        // position the shape stays isolated, even when another letter follows.
+        if (form == LetterFormType.INITIAL) return isolated.copy(formType = form)
+
+        val first = isolated.bodyStrokes.first()
+        if (isolated.letterId == "أ") {
+            val foot = first.points.last()
+            val connector = GuideStrokeSpec(
+                strokeOrder = 2,
+                points = listOf(p(0.86f, foot.y), foot),
+                direction = StrokeDirection.RIGHT_TO_LEFT,
+                hintText = "صِلْ مِنَ الْيَمِينِ إِلَى أَسْفَلِ الْأَلِفِ"
+            )
+            val hamza = isolated.bodyStrokes[1].copy(strokeOrder = 3)
+            return isolated.copy(
+                formType = form,
+                strokes = listOf(first, connector, hamza),
+                alternativeStrokePlans = listOf(
+                    listOf(hamza.copy(strokeOrder = 1), first.copy(strokeOrder = 2), connector.copy(strokeOrder = 3))
+                )
+            )
         }
 
-        val firstBody = isolated.bodyStrokes.firstOrNull() ?: return isolated.copy(formType = effectiveForm)
-        val adjustedBody = when (effectiveForm) {
-            LetterFormType.FINAL -> {
-                // Lead-in connector from the right baseline into the start of the letter
-                val leadIn = p(0.90f, firstBody.points.first().y.coerceIn(0.48f, 0.68f))
-                val updatedPts = if (leadIn.x - firstBody.points.first().x > 0.08f) {
-                    listOf(leadIn) + firstBody.points
-                } else {
-                    firstBody.points
-                }
-                isolated.bodyStrokes.mapIndexed { idx, s ->
-                    if (idx == 0) s.copy(points = updatedPts) else s
-                }
+        val start = first.points.first()
+        val leadIn = p(0.90f, start.y.coerceIn(0.48f, 0.68f))
+        val joined = ArabicPenPaths.roundJoins(listOf(leadIn) + first.points.take(2)) + first.points.drop(2)
+        fun connect(stroke: GuideStrokeSpec): GuideStrokeSpec =
+            if (!stroke.isDotStroke && stroke.points == first.points) {
+                stroke.copy(points = joined, hintText = "اتَّصِلْ مِنَ الْيَمِينِ، ثُمَّ ${stroke.hintText}")
+            } else {
+                stroke
             }
-            LetterFormType.INITIAL -> {
-                // Extend leftward along baseline at end
-                val lastPt = firstBody.points.last()
-                val exitY = lastPt.y.coerceIn(0.56f, 0.70f)
-                val updatedPts = firstBody.points.dropLast(1) + listOf(p(lastPt.x.coerceAtLeast(0.30f), exitY), p(0.18f, exitY))
-                isolated.bodyStrokes.mapIndexed { idx, s ->
-                    if (idx == 0) s.copy(points = updatedPts) else s
-                }
-            }
-            LetterFormType.MEDIAL -> {
-                val leadIn = p(0.90f, 0.64f)
-                val exitPt = p(0.16f, 0.64f)
-                val core = firstBody.points.map { p(0.32f + it.x * 0.42f, it.y) }
-                isolated.bodyStrokes.mapIndexed { idx, s ->
-                    if (idx == 0) s.copy(points = listOf(leadIn) + core + listOf(exitPt)) else s
-                }
-            }
-            LetterFormType.ISOLATED -> isolated.bodyStrokes
-        }
 
-        val reindexedDots = buildWithDots(adjustedBody.size + 1, isolated.dots)
         return isolated.copy(
-            formType = formType,
-            strokes = adjustedBody + reindexedDots,
-            alternativeStrokePlans = dotsFirstAlternative(adjustedBody, isolated.dots)
+            formType = form,
+            strokes = isolated.strokes.map(::connect),
+            alternativeStrokePlans = isolated.alternativeStrokePlans.map { it.map(::connect) }
         )
     }
 }

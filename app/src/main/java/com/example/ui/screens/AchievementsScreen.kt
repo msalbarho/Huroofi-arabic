@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -38,13 +39,12 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.example.R
 import com.example.data.local.LetterProgressEntity
 import com.example.data.model.ArabicCurriculum
@@ -54,17 +54,13 @@ import com.example.game.GameCustomizationState
 import com.example.story.ArabicStoryCatalog
 import com.example.story.StoryProgressState
 import com.example.ui.components.CircularIconButton3D
-import com.example.ui.components.HuroofiAnimatedBackground
-import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiGlossyStarRow
 import com.example.ui.components.HuroofiProgressBar
 import com.example.ui.components.HuroofiRewardChestGraphic
-import com.example.ui.components.HuroofiRewardMedalGraphic
 import com.example.ui.components.HuroofiStarCounter
 import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.ModularRobotCanvas
-import com.example.ui.components.StoryVisualKeyIcon
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.ButtonPurpleBottom
@@ -97,8 +93,17 @@ fun AchievementsScreen(
     val masteredLettersCount = lettersProgress.count { it.masteryPercent >= MasteryCalculator.MASTERY_THRESHOLD }
     val unlockedGameCosmetics = EducationalGameEngine.unlockedCosmeticsFor(stars, masteredLettersCount)
 
+    val screen = LocalConfiguration.current
+    val widePalace = screen.screenWidthDp >= 600 || screen.screenWidthDp > screen.screenHeightDp
     Box(modifier = modifier.fillMaxSize()) {
-        HuroofiAnimatedBackground(variant = HuroofiBackgroundVariant.PALACE_GOLD)
+        Image(
+            painter = painterResource(
+                if (widePalace) R.drawable.reward_palace_bg_tablet else R.drawable.reward_palace_bg_phone
+            ),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
 
         Column(
             modifier = Modifier
@@ -157,19 +162,28 @@ fun AchievementsScreen(
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(contentAlignment = Alignment.BottomEnd) {
-                        AsyncImage(
-                            model = ImageRequest.Builder(LocalContext.current)
-                                .data(R.drawable.huroofi_trophy)
-                                .crossfade(true)
-                                .build(),
-                            contentDescription = "كَأْسُ الْإِنْجَازَاتِ",
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(124.dp)
-                        )
+                    Box(contentAlignment = Alignment.BottomCenter) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Image(
+                                painter = painterResource(R.drawable.reward_hero_trophy_cutout),
+                                contentDescription = "كَأْسُ الْإِنْجَازَاتِ",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.size(108.dp)
+                            )
+                            Image(
+                                painter = painterResource(R.drawable.reward_pedestal),
+                                contentDescription = null,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .width(108.dp)
+                                    .height(36.dp)
+                            )
+                        }
                         HuroofiRewardChestGraphic(
                             isOpen = unlockedCount > 0,
-                            modifier = Modifier.size(54.dp)
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(54.dp)
                         )
                     }
 
@@ -239,6 +253,19 @@ fun AchievementsScreen(
                 )
             }
 
+            val nextAchievement = achievements.firstOrNull { stars < it.requiredStars }
+            if (nextAchievement != null) {
+                Text(
+                    text = "الْإِنْجَازُ التَّالِي: ${nextAchievement.title} — $stars / ${nextAchievement.requiredStars} نَجْمَةً",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DeepBlue,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp)
+                )
+            }
+
             Spacer(modifier = Modifier.height(10.dp))
 
             achievements.forEach { ach ->
@@ -259,24 +286,13 @@ fun AchievementsScreen(
                         modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier.size(60.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            HuroofiRewardMedalGraphic(
-                                badgeColor = if (isUnlocked) ButtonGoldTop else Color(0xFF94A3B8),
-                                isUnlocked = isUnlocked,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                            HuroofiCartoonIllustration(
-                                key = ach.iconType,
-                                contentDescription = ach.title,
-                                modifier = Modifier
-                                    .size(30.dp)
-                                    .padding(bottom = 6.dp),
-                                preferPhoto = false
-                            )
-                        }
+                        Image(
+                            painter = painterResource(achievementRewardArt(ach.id)),
+                            contentDescription = ach.title,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(72.dp),
+                            alpha = if (isUnlocked) 1f else 0.38f
+                        )
 
                         Spacer(modifier = Modifier.width(14.dp))
 
@@ -607,23 +623,13 @@ fun AchievementsScreen(
                         modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier.size(54.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            HuroofiRewardMedalGraphic(
-                                badgeColor = if (isBadgeUnlocked) DeepPurple else Color(0xFF94A3B8),
-                                isUnlocked = isBadgeUnlocked,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                            StoryVisualKeyIcon(
-                                visualKey = badge.iconKey,
-                                contentDescription = badge.titleAr,
-                                modifier = Modifier
-                                    .size(26.dp)
-                                    .padding(bottom = 5.dp)
-                            )
-                        }
+                        Image(
+                            painter = painterResource(storyBadgeRewardArt(badge.id)),
+                            contentDescription = badge.titleAr,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(64.dp),
+                            alpha = if (isBadgeUnlocked) 1f else 0.38f
+                        )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -662,10 +668,11 @@ fun AchievementsScreen(
                     modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    StoryVisualKeyIcon(
-                        visualKey = "book",
+                    Image(
+                        painter = painterResource(R.drawable.reward_decor_book_stack),
                         contentDescription = "دِيكُورَاتُ مَكْتَبَةِ الشَّجَرَةِ",
-                        modifier = Modifier.size(44.dp)
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(48.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
@@ -689,4 +696,24 @@ fun AchievementsScreen(
             Spacer(modifier = Modifier.navigationBarsPadding())
         }
     }
+}
+
+private fun achievementRewardArt(id: String): Int = when (id) {
+    "ach_first_letter" -> R.drawable.reward_ach_first_letter
+    "ach_five_letters" -> R.drawable.reward_ach_five_letters
+    "ach_tracing_pro" -> R.drawable.reward_ach_tracing_pro
+    "ach_game_champion" -> R.drawable.reward_ach_game_champion
+    "ach_balloon_master" -> R.drawable.reward_ach_balloon_master
+    "ach_reading_star" -> R.drawable.reward_ach_reading_star
+    "ach_super_huroofi" -> R.drawable.reward_ach_super_huroofi
+    else -> R.drawable.reward_ach_first_letter
+}
+
+private fun storyBadgeRewardArt(id: String): Int = when (id) {
+    "story_badge_small_reader" -> R.drawable.reward_story_badge_small_reader
+    "story_badge_adventurer" -> R.drawable.reward_story_badge_adventurer
+    "story_badge_hero" -> R.drawable.reward_story_badge_hero
+    "story_badge_comprehension_star" -> R.drawable.reward_story_badge_comprehension_star
+    "story_badge_master_collector" -> R.drawable.reward_story_badge_master_collector
+    else -> R.drawable.reward_story_badge_small_reader
 }

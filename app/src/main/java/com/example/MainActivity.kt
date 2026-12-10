@@ -6,9 +6,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -25,6 +27,7 @@ import com.example.localization.ProvideChildArabicRtl
 import com.example.localization.ProvideParentLocalization
 import com.example.reading.ArabicReadingEngine
 import com.example.ui.components.HuroofiScreenTransition
+import com.example.ui.components.LocalSelectedCompanion
 import com.example.ui.screens.AchievementsScreen
 import com.example.ui.screens.AnimalRescueGameScreen
 import com.example.ui.screens.BalloonPopGameScreen
@@ -38,6 +41,8 @@ import com.example.ui.screens.LetterAdventureGameScreen
 import com.example.ui.screens.LetterFishingGameScreen
 import com.example.ui.screens.LetterLearningScreen
 import com.example.ui.screens.LetterTracingScreen
+import com.example.ui.screens.MotorReadinessScreen
+import com.example.ui.screens.WordWritingScreen
 import com.example.ui.screens.LittleSupermarketGameScreen
 import com.example.ui.screens.MagicMemoryGameScreen
 import com.example.ui.screens.OnboardingScreen
@@ -68,7 +73,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             HuroofiTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { _ ->
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0)
+                ) { _ ->
                     HuroofiApp()
                 }
             }
@@ -150,11 +158,16 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
         }
     }
 
+    val selectedCompanion = CharacterCompanion.values()
+        .firstOrNull { it.id == kidProfile?.companionId }
+        ?: CharacterCompanion.BOY
+
     HuroofiTheme(
         reduceMotion = audioSettings.reduceMotionEnabled,
         animationsActive = isAppForegrounded && !audioSettings.reduceMotionEnabled,
         reduceVisualEffects = audioSettings.reduceVisualEffectsEnabled
     ) {
+        CompositionLocalProvider(LocalSelectedCompanion provides selectedCompanion) {
         Box(modifier = Modifier.fillMaxSize()) {
             HuroofiScreenTransition(
                 targetState = currentScreen,
@@ -421,13 +434,19 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                                     viewModel.navigateTo(AppScreen.PhoneticExercises(letterIdx))
                                 },
                                 onPlayClip = { clipId, fallback -> viewModel.playAudioClip(clipId, fallback) },
-                                onStopAudio = { viewModel.stopInstructionalAudio() },
+                                onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
                                 recommendedAction = recommendedNextAction,
                                 onOpenReadingCastle = { viewModel.navigateTo(AppScreen.ReadingCastle()) },
                                 readingProgressLabel = if (overallReadingPercent > 0) "تَقَدُّمٌ $overallReadingPercent%" else null,
                                 storiesProgressLabel = if (storyProgress.completedStoryIds.isNotEmpty()) "${storyProgress.completedStoryIds.size} / 20" else null,
                                 profilesCount = allChildProfiles.size,
                                 onOpenProfileSwitcher = { viewModel.navigateTo(AppScreen.ProfilePicker) },
+                                allProfiles = allChildProfiles,
+                                activeProfileId = activeProfileId,
+                                onSelectProfile = { profileId ->
+                                    viewModel.switchToProfile(profileId, navigateToDestination = true)
+                                },
+                                onOpenManageProfiles = { viewModel.navigateTo(AppScreen.ManageProfiles) },
                                 isParentPinEnabled = isParentPinEnabled,
                                 onVerifyParentPin = { pin -> viewModel.verifyParentPin(pin) },
                                 onVerifyPinDetailed = { pin -> viewModel.verifyParentPinDetailed(pin) },
@@ -465,27 +484,80 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                             viewModel.navigateTo(AppScreen.PronunciationStudio(idx))
                         },
                         onPlayClip = { clipId, fallback -> viewModel.playAudioClip(clipId, fallback) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
                         lettersProgress = lettersProgress
                     )
                 }
 
                 is AppScreen.LetterTracing -> {
+                    val tracingProfileId = activeProfileId
                     LetterTracingScreen(
-                        letterIndex = selectedLetterIndex,
+                        letterIndex = screen.letterIndex,
                         stars = currentStars,
-                        handwritingAttempts = handwritingAttempts,
+                        handwritingAttempts = handwritingAttempts.filter { it.profileId == tracingProfileId },
+                        useYoungerAgeCriteria = allChildProfiles.any {
+                            it.profileId == tracingProfileId &&
+                                it.ageGroupId == com.example.profile.ChildAgeGroup.AGE_3_4.id
+                        },
                         onNavigateBack = { viewModel.navigateBack() },
                         onRecordHandwritingAttempt = { attemptId, evaluation, assistanceUsed ->
-                            viewModel.recordAdvancedHandwritingAttempt(
-                                attemptId = attemptId,
-                                evaluation = evaluation,
-                                assistanceUsed = assistanceUsed
-                            )
+                            if (viewModel.activeProfileId.value == tracingProfileId) {
+                                viewModel.recordAdvancedHandwritingAttempt(
+                                    attemptId = attemptId,
+                                    evaluation = evaluation,
+                                    assistanceUsed = assistanceUsed
+                                )
+                            }
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlayClip = { clipId, fallback -> viewModel.playAudioClip(clipId, fallback) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() }
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onOpenWordWriting = { viewModel.navigateTo(AppScreen.WordWriting()) },
+                        onOpenMotorReadiness = { viewModel.navigateTo(AppScreen.MotorReadiness) }
+                    )
+                }
+
+                AppScreen.MotorReadiness -> {
+                    val attempts by viewModel.motorAttempts.collectAsStateWithLifecycle()
+                    val motorProfile = activeProfileId
+                    MotorReadinessScreen(
+                        profileId = motorProfile,
+                        history = attempts,
+                        younger = allChildProfiles.any {
+                            it.profileId == motorProfile &&
+                                it.ageGroupId == com.example.profile.ChildAgeGroup.AGE_3_4.id
+                        },
+                        onBack = { viewModel.navigateBack() },
+                        playStartInstruction = { viewModel.playAudioClip("instruction_start_tracing") },
+                        onStop = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onAttempt = { attempt, exercise, stage, result, usedHelp ->
+                            viewModel.recordMotorAttempt(motorProfile, attempt, exercise, stage, result, usedHelp)
+                        }
+                    )
+                }
+
+                is AppScreen.WordWriting -> {
+                    val wordAttempts by viewModel.wordWritingAttempts.collectAsStateWithLifecycle()
+                    val writingProfile = activeProfileId
+                    WordWritingScreen(
+                        profileId = writingProfile,
+                        knownLetters = lettersProgress.filter { it.profileId == writingProfile && it.masteryPercent >= 40 }
+                            .map { it.char }.toSet(),
+                        attempts = wordAttempts,
+                        reviewSkills = skillProgress.filter { it.profileId == writingProfile },
+                        reviewTarget = screen.reviewTarget,
+                        younger = allChildProfiles.any {
+                            it.profileId == writingProfile &&
+                                it.ageGroupId == com.example.profile.ChildAgeGroup.AGE_3_4.id
+                        },
+                        audio = activeAudioState,
+                        onPlay = { viewModel.playAudioClip(it) },
+                        onStop = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onBack = { viewModel.navigateBack() },
+                        onReviewLetters = { viewModel.navigateTo(AppScreen.LetterTracing(selectedLetterIndex)) },
+                        onRecord = { attempt, word, stage, result, independent, dictation ->
+                            viewModel.recordWordWriting(writingProfile, attempt, word, stage, result, independent, dictation)
+                        }
                     )
                 }
 
@@ -500,7 +572,7 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         onSelectLetter = { idx -> viewModel.selectLetter(idx) },
                         onPlayClip = { clipId, fallback -> viewModel.playAudioClip(clipId, fallback) },
                         onSpeakText = { text -> viewModel.speakText(text) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
                         onOpenPhoneticQuiz = { idx ->
                             viewModel.selectLetter(idx)
                             viewModel.navigateTo(AppScreen.PhoneticExercises(idx))
@@ -516,7 +588,7 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         onNavigateBack = { viewModel.navigateBack() },
                         onPlayClip = { clipId, fallback -> viewModel.playAudioClip(clipId, fallback) },
                         onSpeakText = { text -> viewModel.speakText(text) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
                         onRecordAttempt = { attemptId, targetId, skillType, activityType, isCorrect, linkedLetterChar, claimKey ->
                             viewModel.recordAttemptAndMaybeReward(
                                 attemptId = attemptId,
@@ -548,7 +620,7 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                                 starsToAward = if (isCorrect && claimKey != null) 2 else 0
                             )
                         },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
                         onPlayClip = { clipId, fallback -> viewModel.playAudioClip(clipId, fallback) }
                     )
                 }
@@ -570,7 +642,7 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                                 starsToAward = if (isCorrect && claimKey != null) 2 else 0
                             )
                         },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
                         onPlayClip = { clipId, fallback -> viewModel.playAudioClip(clipId, fallback) }
                     )
                 }
@@ -599,7 +671,7 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         onOpenIceCreamShop = { viewModel.navigateTo(AppScreen.GameIceCreamShop) },
                         onOpenRobotLab = { viewModel.navigateTo(AppScreen.GameRobotLab) },
                         onSpeak = { text -> viewModel.speakText(text) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
                         recentGames = recentGames,
                         savedCarSession = savedCarSession,
                         savedBalloonSession = savedBalloonSession,
@@ -637,7 +709,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -673,7 +746,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -707,7 +781,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -742,7 +817,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -777,7 +853,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -809,7 +886,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -844,7 +922,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -888,7 +967,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -924,7 +1004,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -961,7 +1042,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -1003,7 +1085,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -1040,7 +1123,8 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         },
                         onSpeak = { text -> viewModel.speakText(text) },
                         onPlaySfx = { sfx -> viewModel.playSfx(sfx) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
+                        onSpeakSegments = { segments -> viewModel.speakSegments(segments) },
                         lettersProgress = lettersProgress,
                         skillProgress = skillProgress,
                         recentAttempts = recentAttempts,
@@ -1080,7 +1164,7 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                                 starsToAward = if (isCorrect && claimKey != null) 5 else 0
                             )
                         },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
                         startInLibrary = true,
                         storyProgress = storyProgress,
                         lettersProgress = lettersProgress,
@@ -1134,7 +1218,7 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                         onNavigateHome = { viewModel.navigateTo(AppScreen.Home) },
                         onPlayClip = { clipId, fallback -> viewModel.playAudioClip(clipId, fallback) },
                         onSpeakText = { text -> viewModel.speakText(text) },
-                        onStopAudio = { viewModel.stopInstructionalAudio() },
+                        onStopAudio = { viewModel.stopInstructionalAudioOwnedBy(screen) },
                         onSaveRoomSession = { roomId, activityKey, itemIndex ->
                             viewModel.saveReadingSession(roomId, activityKey, itemIndex)
                         },
@@ -1186,6 +1270,7 @@ fun HuroofiApp(viewModel: HuroofiViewModel = viewModel()) {
                     onParentExtendedTime = { viewModel.extendActiveScreenTimeAfterBreakGate() }
                 )
             }
+        }
         }
     }
 }

@@ -37,6 +37,7 @@
     <string name="skill_visual_recognition">Visuele herkenning</string>
     <string name="skill_phonetic_recognition">Klankherkenning</string>
     <string name="skill_writing">Letters schrijven</string>
+    <string name="skill_pre_writing">Voorbereiding op schrijven</string>
     <string name="skill_similar_letters">Vergelijkbare letters</string>
     <string name="skill_letter_forms">Lettervormen per positie</string>
     <string name="skill_harakat">Korte klinkers (Harakat)</string>
@@ -379,7 +380,7 @@
     <string name="profile_age_3_4">3–4 jaar</string>
     <string name="profile_age_5_6">5–6 jaar</string>
     <string name="profile_age_7_plus">7+ jaar</string>
-    <string name="profile_companion_boy">Zaid</string>
+    <string name="profile_companion_boy">Adam</string>
     <string name="profile_companion_girl">Sarah</string>
     <string name="profile_companion_robot">Robo</string>
     <string name="profile_color_sky">Hemelsblauw</string>

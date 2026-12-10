@@ -21,7 +21,8 @@ object MasteryCalculator {
         nowMillis: Long = System.currentTimeMillis(),
         latestScore: Int? = null,
         skillTypeName: String? = null,
-        activitiesSet: Set<String> = emptySet()
+        activitiesSet: Set<String> = emptySet(),
+        minDistinctActivities: Int = MIN_DISTINCT_ACTIVITIES
     ): Int {
         if (attemptsCount <= 0) return 0
 
@@ -65,7 +66,7 @@ object MasteryCalculator {
             else -> 100
         }
 
-        val diversityCap = if (distinctActivityCount < MIN_DISTINCT_ACTIVITIES) 75 else 100
+        val diversityCap = if (distinctActivityCount < minDistinctActivities) 75 else 100
         val assistanceCap = if (avgAssistance >= 1.5f) 74 else 100
         val guidedReadingCap = if (
             skillTypeName == SkillType.READING_COMPREHENSION.name &&

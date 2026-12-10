@@ -17,6 +17,7 @@ import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import androidx.core.content.FileProvider
+import androidx.core.content.res.ResourcesCompat
 import com.example.R
 import com.example.analytics.DashboardTimeRange
 import com.example.analytics.ParentsDashboardSnapshot
@@ -75,32 +76,41 @@ class EducationalReportExporter(private val context: Context) {
         var canvas: Canvas = currentPage.canvas
         var y = margin
 
+        val regularFace = ResourcesCompat.getFont(appContext, R.font.ibm_plex_sans_arabic_regular)
+            ?: Typeface.DEFAULT
+        val semiFace = ResourcesCompat.getFont(appContext, R.font.ibm_plex_sans_arabic_semibold)
+            ?: regularFace
+        val boldFace = ResourcesCompat.getFont(appContext, R.font.ibm_plex_sans_arabic_bold)
+            ?: Typeface.DEFAULT_BOLD
         val headerTitlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             textSize = 18f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            typeface = boldFace
         }
         val headerSubtitlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(224, 242, 254)
             textSize = 10.5f
+            typeface = regularFace
         }
         val sectionTitlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(30, 64, 175)
             textSize = 13.5f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            typeface = semiFace
         }
         val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(30, 41, 59)
             textSize = 10.2f
+            typeface = regularFace
         }
         val boldBodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(15, 23, 42)
             textSize = 10.5f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            typeface = boldFace
         }
         val mutedPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(71, 85, 105)
             textSize = 9.2f
+            typeface = regularFace
         }
         val accentPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -180,7 +190,7 @@ class EducationalReportExporter(private val context: Context) {
         val starEmblemPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(30, 64, 175)
             textSize = 18f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            typeface = boldFace
             textAlign = Paint.Align.CENTER
         }
         canvas.drawText("ح", emblemCenterX, emblemCenterY + 6f, starEmblemPaint)

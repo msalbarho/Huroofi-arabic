@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -60,17 +61,15 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.arabicDisplayTextStyle
+import com.example.ui.components.ArabicExampleWord
 import com.example.audio.AudioCatalog
 import com.example.data.local.LetterProgressEntity
 import com.example.data.model.ArabicCurriculum
-import com.example.data.model.CharacterCompanion
 import com.example.data.model.LetterItem
 import com.example.engine.ActivityType
 import com.example.engine.LearningEngine
@@ -84,6 +83,9 @@ import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiGoldCreamCard
 import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiPoseFigure
+import com.example.ui.components.LearningMoment
+import com.example.ui.components.LocalSelectedCompanion
 import com.example.ui.components.HuroofiStarCounter
 import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
@@ -258,7 +260,12 @@ fun LetterLearningScreen(
                                                 imageBounce.animateTo(1f, tween(140))
                                             }
                                         }
-                                        onSpeak("${letter.word}... ${letter.englishTranslation}")
+                                        // Explicit recorded example-word clip (e.g. letter_alif_word_1 for أَسَد)
+                                        if (bundle != null) {
+                                            onPlayClip(bundle.word1ClipId, letter.word)
+                                        } else {
+                                            onSpeak(letter.word)
+                                        }
                                     },
                                 shape = RoundedCornerShape(26.dp),
                                 color = CreamCardTop,
@@ -273,22 +280,6 @@ fun LetterLearningScreen(
                                             .padding(if (letter.drawableResName.isBlank()) 16.dp else 0.dp),
                                         preferPhoto = true
                                     )
-
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = CardWhite.copy(alpha = 0.90f),
-                                        modifier = Modifier
-                                            .align(Alignment.BottomCenter)
-                                            .padding(bottom = 6.dp)
-                                    ) {
-                                        Text(
-                                            text = letter.englishTranslation,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = DeepBlue,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                        )
-                                    }
                                 }
                             }
 
@@ -296,7 +287,7 @@ fun LetterLearningScreen(
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(156.dp)
+                                    .heightIn(min = 156.dp)
                                     .clip(RoundedCornerShape(26.dp))
                                     .border(
                                         width = 2.5.dp,
@@ -304,7 +295,11 @@ fun LetterLearningScreen(
                                         shape = RoundedCornerShape(26.dp)
                                     )
                                     .clickable {
-                                        onSpeak("${letter.char}... ${letter.name}")
+                                        if (bundle != null) {
+                                            onPlayClip(bundle.nameClipId, "${letter.char}... ${letter.name}")
+                                        } else {
+                                            onSpeak("${letter.char}... ${letter.name}")
+                                        }
                                     }
                                     .testTag("letter_big_card"),
                                 shape = RoundedCornerShape(26.dp),
@@ -313,7 +308,7 @@ fun LetterLearningScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .fillMaxSize()
+                                        .fillMaxWidth()
                                         .background(
                                             Brush.verticalGradient(
                                                 listOf(
@@ -353,7 +348,8 @@ fun LetterLearningScreen(
                                     }
 
                                     Text(
-                                        text = letter.char,
+                                        text = letter.shapes.isolated,
+                                        style = arabicDisplayTextStyle(),
                                         fontSize = 74.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = CheerfulRed,
@@ -381,41 +377,24 @@ fun LetterLearningScreen(
                                 .fillMaxWidth(0.90f)
                                 .clip(RoundedCornerShape(24.dp))
                                 .border(2.5.dp, GoldBevelMid, RoundedCornerShape(24.dp))
-                                .clickable { onSpeak(letter.word) },
+                                .clickable {
+                                    if (bundle != null) {
+                                        onPlayClip(bundle.word1ClipId, letter.word)
+                                    } else {
+                                        onSpeak(letter.word)
+                                    }
+                                },
                             shape = RoundedCornerShape(24.dp),
                             color = CreamCardTop,
                             shadowElevation = 4.dp
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                val annotatedString = buildAnnotatedString {
-                                    val wordText = letter.word
-                                    val targetChar = letter.char
-                                    val index = wordText.indexOf(targetChar)
-                                    if (index >= 0) {
-                                        append(wordText.substring(0, index))
-                                        withStyle(style = SpanStyle(color = CheerfulRed, fontWeight = FontWeight.ExtraBold)) {
-                                            append(targetChar)
-                                        }
-                                        append(wordText.substring(index + targetChar.length))
-                                    } else {
-                                        append(wordText)
-                                    }
-                                }
-
-                                Text(
-                                    text = annotatedString,
-                                    fontSize = 34.sp,
-                                    lineHeight = 46.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = TextDark,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
+                            ArabicExampleWord(
+                                word = letter.word,
+                                target = letter.char,
+                                color = TextDark,
+                                highlight = CheerfulRed,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)
+                            )
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -441,7 +420,13 @@ fun LetterLearningScreen(
                                 color = LilacLight,
                                 modifier = Modifier
                                     .border(1.5.dp, ButtonPurpleBottom.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
-                                    .clickable { onSpeak(letter.name) }
+                                    .clickable {
+                                        if (bundle != null) {
+                                            onPlayClip(bundle.nameClipId, letter.name)
+                                        } else {
+                                            onSpeak(letter.name)
+                                        }
+                                    }
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -449,7 +434,7 @@ fun LetterLearningScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     HuroofiMascot(
-                                        companion = CharacterCompanion.ROBOT,
+                                        companion = LocalSelectedCompanion.current,
                                         mood = MascotMood.TALKING,
                                         size = 32.dp
                                     )
@@ -508,7 +493,7 @@ fun LetterLearningScreen(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(62.dp)
+                                        .heightIn(min = 62.dp)
                                         .clip(RoundedCornerShape(16.dp))
                                         .background(if (isSelected) FreshGreen else SkyBlueLight.copy(alpha = 0.45f))
                                         .border(
@@ -524,10 +509,11 @@ fun LetterLearningScreen(
                                                 2 -> bundle?.kasraClipId
                                                 else -> bundle?.sukunExampleClipId
                                             }
+                                            val cue = if (idx == 3) harakatItem.example else harakatItem.phonetic
                                             if (harakatClip != null) {
-                                                onPlayClip(harakatClip, "${harakatItem.phonetic}... ${harakatItem.exampleWord}")
+                                                onPlayClip(harakatClip, "$cue... ${harakatItem.exampleWord}")
                                             } else {
-                                                onSpeak("${harakatItem.phonetic}... ${harakatItem.name}... ${harakatItem.example}")
+                                                onSpeak("$cue... ${harakatItem.name}... ${harakatItem.exampleWord}")
                                             }
                                         }
                                         .testTag("harakat_tab_$idx"),
@@ -536,12 +522,14 @@ fun LetterLearningScreen(
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(
                                             text = harakatItem.phonetic,
+                                            style = arabicDisplayTextStyle(),
                                             fontSize = 21.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = if (isSelected) CardWhite else DeepBlue
                                         )
                                         Text(
                                             text = harakatItem.name,
+                                            style = arabicDisplayTextStyle(),
                                             fontSize = 10.sp,
                                             color = if (isSelected) CardWhite else TextDark,
                                             fontWeight = FontWeight.Bold
@@ -684,9 +672,9 @@ fun LetterLearningScreen(
                     claimKey
                 )
                 if (isCorrect) {
-                    onSpeak("مُمْتَازٌ يَا بَطَلُ! إِجَابَةٌ صَحِيحَةٌ!")
+                    onPlayClip("feedback_excellent", "مُمْتَازٌ يَا بَطَلُ! إِجَابَةٌ صَحِيحَةٌ!")
                 } else {
-                    onSpeak("حَاوِلْ مَرَّةً أُخْرَى!")
+                    onPlayClip("feedback_try_again", "حَاوِلْ مَرَّةً أُخْرَى!")
                 }
             }
         )
@@ -735,7 +723,7 @@ fun LetterQuizModal(
                     .filter { it.char != targetLetter.char && it.char !in similarChars }
                     .shuffled()
                 (similarItems + fill).take(2).let { (it + targetLetter).shuffled() }
-                    .map { it.char to (it.char == targetLetter.char) }
+                    .map { it.shapes.isolated to (it.char == targetLetter.char) }
             }
             LetterQuizMode.LETTER_FORMS -> {
                 val correctForm = targetLetter.shapes.initial
@@ -752,7 +740,7 @@ fun LetterQuizModal(
                     .shuffled()
                     .take(2)
                 (others + targetLetter).shuffled()
-                    .map { it.char to (it.char == targetLetter.char) }
+                    .map { it.shapes.isolated to (it.char == targetLetter.char) }
             }
         }
     }
@@ -791,14 +779,14 @@ fun LetterQuizModal(
                 modifier = Modifier.padding(22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                HuroofiMascot(
-                    companion = CharacterCompanion.ROBOT,
+                HuroofiPoseFigure(
+                    moment = LearningMoment.EXERCISE,
                     mood = when (answeredCorrectly) {
                         true -> MascotMood.CELEBRATING
                         false -> MascotMood.ENCOURAGING
-                        null -> MascotMood.HAPPY
+                        null -> MascotMood.THINKING
                     },
-                    size = 64.dp
+                    height = 112.dp
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -865,6 +853,7 @@ fun LetterQuizModal(
                         ) {
                             Text(
                                 text = displayLabel,
+                                style = arabicDisplayTextStyle(),
                                 fontSize = 34.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = if (isWinner) DarkGreen else CheerfulRed

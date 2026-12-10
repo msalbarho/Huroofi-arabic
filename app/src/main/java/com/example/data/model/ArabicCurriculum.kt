@@ -206,7 +206,7 @@ object ArabicCurriculum {
                 HarakatPhoneme("َ", "فَتْحَة", "سَ", "سَ - سَمَكَة", "سَمَكَةٌ"),
                 HarakatPhoneme("ُ", "ضَمَّة", "سُ", "سُ - سُلَحْفَاة", "سُلَحْفَاةٌ"),
                 HarakatPhoneme("ِ", "كَسْرَة", "سِ", "سِ - سِتَار", "سِتَارٌ"),
-                HarakatPhoneme("ْ", "سُكُون", "سْ", "شَمْ - شَمْس", "شَمْسٌ")
+                HarakatPhoneme("ْ", "سُكُون", "سْ", "جِسْ - جِسْر", "جِسْرٌ")
             ),
             tracingStrokes = generateTracingPathForLetter("س")
         ),
@@ -425,7 +425,7 @@ object ArabicCurriculum {
             word = "هُدْهُد",
             englishTranslation = "Hoopoe",
             accentColor = 0xFF8B5CF6,
-            shapes = LetterShapes(isolated = "هـ", initial = "هـ", medial = "ـهـ", final = "ـه"),
+            shapes = LetterShapes(isolated = "ه", initial = "هـ", medial = "ـهـ", final = "ـه"),
             harakat = listOf(
                 HarakatPhoneme("َ", "فَتْحَة", "هَ", "هَ - هَدِيَّة", "هَدِيَّةٌ"),
                 HarakatPhoneme("ُ", "ضَمَّة", "هُ", "هُ - هُدْهُد", "هُدْهُدٌ"),
@@ -461,7 +461,7 @@ object ArabicCurriculum {
             harakat = listOf(
                 HarakatPhoneme("َ", "فَتْحَة", "يَ", "يَ - يَد", "يَدٌ"),
                 HarakatPhoneme("ُ", "ضَمَّة", "يُ", "يُ - يُوسُفِيّ", "يُوسُفِيٌّ"),
-                HarakatPhoneme("ِ", "كَسْرَة", "يِ", "يِ - يَنَابِيع", "يَنَابِيعٌ"),
+                HarakatPhoneme("ِ", "كَسْرَة", "يِ", "يِ - يَنَابِيع", "يَنَابِيعُ"),
                 HarakatPhoneme("ْ", "سُكُون", "يْ", "بَيْ - بَيْت", "بَيْتٌ")
             ),
             tracingStrokes = generateTracingPathForLetter("ي")

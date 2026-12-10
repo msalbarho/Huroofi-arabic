@@ -29,6 +29,7 @@ object ParentStringResources {
         SkillType.VISUAL_RECOGNITION -> R.string.skill_visual_recognition
         SkillType.PHONETIC_RECOGNITION -> R.string.skill_phonetic_recognition
         SkillType.WRITING -> R.string.skill_writing
+        SkillType.PRE_WRITING -> R.string.skill_pre_writing
         SkillType.SIMILAR_LETTERS_DISCRIMINATION -> R.string.skill_similar_letters
         SkillType.LETTER_FORMS -> R.string.skill_letter_forms
         SkillType.HARAKAT -> R.string.skill_harakat

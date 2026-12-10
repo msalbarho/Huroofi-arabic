@@ -12,10 +12,10 @@ enum class CharacterCompanion(
 ) {
     BOY(
         id = "boy_zaid",
-        arabicName = "زَيْد",
-        englishName = "Zaid",
+        arabicName = "آدَم",
+        englishName = "Adam",
         roleTitle = "المُغَامِرُ الشُّجَاع",
-        greeting = "مَرْحَبًا! أَنَا زَيْد، هَيَّا نَبْدَأُ رِحْلَتَنَا الْمُمْتِعَة فِي تَعَلُّمِ الْحُرُوفِ!",
+        greeting = "مَرْحَبًا! أَنَا آدَم، هَيَّا نَبْدَأُ رِحْلَتَنَا الْمُمْتِعَة فِي تَعَلُّمِ الْحُرُوفِ!",
         themeColor = 0xFF65C832
     ),
     GIRL(

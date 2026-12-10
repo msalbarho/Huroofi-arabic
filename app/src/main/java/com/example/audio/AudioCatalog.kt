@@ -478,7 +478,7 @@ object AudioCatalog {
         instructionClip("instruction_story_read_myself", "وَضْعُ أَقْرَأُ بِنَفْسِي: اقْرَأِ الصَّفْحَةَ بِنَفْسِكَ ثُمَّ أَجِبْ عَنِ الْأَسْئِلَةِ!"),
         instructionClip("instruction_story_comprehension", "هَيَّا نَتَأَكَّدُ مِنْ فَهْمِ الْقِصَّةِ بِأَسْئِلَةٍ مُمْتِعَةٍ!"),
         // Companion greetings & gentle feedback (P2)
-        characterClip("companion_boy_zaid", AudioVoiceType.CHARACTER_ZAID, "مَرْحَبًا! أَنَا زَيْد، هَيَّا نَبْدَأُ رِحْلَتَنَا الْمُمْتِعَة فِي تَعَلُّمِ الْحُرُوفِ!"),
+        characterClip("companion_boy_zaid", AudioVoiceType.CHARACTER_ZAID, "مَرْحَبًا! أَنَا آدَم، هَيَّا نَبْدَأُ رِحْلَتَنَا الْمُمْتِعَة فِي تَعَلُّمِ الْحُرُوفِ!"),
         characterClip("companion_girl_sarah", AudioVoiceType.CHARACTER_SARAH, "أَهْلًا بِكَ يَا صَدِيقِي! أَنَا سَارَة، سَنَتَعَلَّمُ الْقِرَاءَةَ وَالْكِتَابَةَ مَعًا!"),
         characterClip("companion_robot_robo", AudioVoiceType.CHARACTER_ROBO, "بِيبْ بُوبْ! أَنَا رَوْبُو، مُسْتَعِدٌّ لِمُسَاعَدَتِكَ فِي حَلِّ كُلِّ الْأَلْعَابِ!"),
         characterClip("feedback_try_again", AudioVoiceType.CHARACTER_ROBO, "حَاوِلْ مَرَّةً أُخْرَى، أَنْتَ تَتَقَدَّمُ فِي كُلِّ مُحَاوَلَةٍ!"),
@@ -937,6 +937,143 @@ object AudioCatalog {
         exactWordToClipId[cleaned]?.let { return it }
         val stripped = stripArabicDiacritics(cleaned)
         return strippedWordToClipId[stripped] ?: "story_word_unknown"
+    }
+
+    // ---------------------------------------------------------------------
+    // Central text -> local clip resolution (Phase 01 audio routing repair).
+    //
+    // Used by EducationalAudioEngine.speakInstructionText when the caller did
+    // not pass an explicit clip id. Rules:
+    //  * Level 1 (EXACT): identical text after harmless normalisation only
+    //    (Unicode NFC so mark order is canonical, tatweel removed, whitespace
+    //    collapsed, outer punctuation trimmed via cleanWordDisplay).
+    //  * Level 2 (FINAL_TANWEEN): additionally drops word-final tanween marks,
+    //    e.g. "أَسَد" == "أَسَدٌ". Applied only to word/sentence/instruction
+    //    style clips; all candidates are then the same word by construction.
+    //  * No fuzzy matching, no full diacritic stripping (حَبّ / حُبّ stay distinct).
+    //  * Context restricts which clip categories may answer (a letter name is
+    //    never answered by a letter-sound or haraka clip, and vice versa).
+    //  * Playing a clip never implies anything about the child's pronunciation.
+    // ---------------------------------------------------------------------
+
+    enum class SpeechTextMatchLevel { EXACT, FINAL_TANWEEN }
+
+    data class SpeechClipResolution(
+        val clipId: String,
+        val matchLevel: SpeechTextMatchLevel
+    )
+
+    private val speechWhitespaceRegex = Regex("\\s+")
+    private val finalTanweenRegex = Regex("[\\u064B-\\u064D](?=[\\u064B-\\u0652]*(?:\\s|$))")
+
+    internal fun normalizeSpeechTextExact(raw: String): String {
+        val nfc = java.text.Normalizer.normalize(raw, java.text.Normalizer.Form.NFC)
+        return cleanWordDisplay(nfc.replace("\u0640", ""))
+            .replace(speechWhitespaceRegex, " ")
+            .trim()
+    }
+
+    internal fun normalizeSpeechTextFinalTanween(raw: String): String =
+        normalizeSpeechTextExact(raw).replace(finalTanweenRegex, "")
+
+    private fun categoriesFor(context: SpeechTextContext): Set<AudioCategory> = when (context) {
+        SpeechTextContext.LETTER_NAME -> setOf(AudioCategory.LETTER_NAME)
+        SpeechTextContext.LETTER_SOUND -> setOf(AudioCategory.LETTER_ISOLATED, AudioCategory.LETTER_SUKUN_EXAMPLE)
+        SpeechTextContext.HARAKA -> setOf(
+            AudioCategory.LETTER_HARAKAT, AudioCategory.SYLLABLE, AudioCategory.SHADDAH,
+            AudioCategory.TANWEEN, AudioCategory.MADD
+        )
+        SpeechTextContext.WORD -> setOf(AudioCategory.WORD)
+        SpeechTextContext.SENTENCE -> setOf(AudioCategory.SENTENCE, AudioCategory.STORY)
+        SpeechTextContext.INSTRUCTION -> setOf(
+            AudioCategory.INSTRUCTION, AudioCategory.GAME_PROMPT, AudioCategory.ROBOT_FEEDBACK
+        )
+        SpeechTextContext.ANY -> AudioCategory.values().filter {
+            it != AudioCategory.SFX && it != AudioCategory.MUSIC
+        }.toSet()
+    }
+
+    private val tanweenSafeCategories: Set<AudioCategory> = setOf(
+        AudioCategory.WORD, AudioCategory.SENTENCE, AudioCategory.STORY,
+        AudioCategory.INSTRUCTION, AudioCategory.GAME_PROMPT, AudioCategory.ROBOT_FEEDBACK
+    )
+
+    private class SpeechIndexEntry(val clip: AudioClipSpec, val exactText: String)
+
+    private val speechExactIndex: Map<String, List<SpeechIndexEntry>> by lazy {
+        allClips.asSequence()
+            .filter { it.isSpeechAsset && it.arabicScriptWithTashkeel.isNotBlank() }
+            .map { SpeechIndexEntry(it, normalizeSpeechTextExact(it.arabicScriptWithTashkeel)) }
+            .filter { it.exactText.isNotBlank() }
+            .groupBy { it.exactText }
+    }
+
+    private val speechTanweenIndex: Map<String, List<SpeechIndexEntry>> by lazy {
+        speechExactIndex.values.asSequence().flatten()
+            .filter { it.clip.category in tanweenSafeCategories }
+            .groupBy { normalizeSpeechTextFinalTanween(it.exactText) }
+    }
+
+    /**
+     * Returns the local clip that speaks exactly [text] in the given [context], or null.
+     * [isPlayable] lets the engine require a bundled raw file (it receives the clip id).
+     */
+    fun resolveSpeechClipForText(
+        text: String,
+        context: SpeechTextContext = SpeechTextContext.ANY,
+        isPlayable: (String) -> Boolean = { true }
+    ): SpeechClipResolution? {
+        val exact = normalizeSpeechTextExact(text)
+        if (exact.isBlank()) return null
+        val allowed = categoriesFor(context)
+
+        // Level 1: exact text. For words, reuse the existing word index first so story,
+        // letter and vocabulary words keep resolving to the same clip ids as before.
+        if (context == SpeechTextContext.WORD || context == SpeechTextContext.ANY) {
+            val legacyCleaned = cleanWordDisplay(text)
+            exactWordToClipId[legacyCleaned]?.let { id ->
+                val clip = clipsById[id]
+                if (clip != null && clip.category in allowed && isPlayable(id)) {
+                    return SpeechClipResolution(id, SpeechTextMatchLevel.EXACT)
+                }
+            }
+        }
+        pickUnique(speechExactIndex[exact].orEmpty(), allowed, context, isPlayable)?.let {
+            return SpeechClipResolution(it, SpeechTextMatchLevel.EXACT)
+        }
+
+        // Level 2: word-final tanween only, and only when the match is unique.
+        if (allowed.none { it in tanweenSafeCategories }) return null
+        val tanweenKey = normalizeSpeechTextFinalTanween(text)
+        if (tanweenKey.isBlank()) return null
+        pickUnique(speechTanweenIndex[tanweenKey].orEmpty(), allowed, context, isPlayable)?.let {
+            return SpeechClipResolution(it, SpeechTextMatchLevel.FINAL_TANWEEN)
+        }
+        return null
+    }
+
+    private fun pickUnique(
+        entries: List<SpeechIndexEntry>,
+        allowed: Set<AudioCategory>,
+        context: SpeechTextContext,
+        isPlayable: (String) -> Boolean
+    ): String? {
+        val candidates = entries.filter { it.clip.category in allowed }
+        if (candidates.isEmpty()) return null
+        // Uniqueness: every candidate shares one canonical spoken form - identical text at
+        // level 1, or identical text up to word-final tanween at level 2 (e.g. أَسَد / أَسَدٌ,
+        // the same word). Candidates differing in anything else never share a key, so there
+        // is no guessing between different words.
+        val playable = candidates.filter { isPlayable(it.clip.id) }
+        if (playable.isEmpty()) return null
+        val preferredOrder = when (context) {
+            SpeechTextContext.WORD, SpeechTextContext.ANY -> listOf(AudioCategory.WORD)
+            else -> emptyList()
+        }
+        return playable.sortedBy { entry ->
+            val idx = preferredOrder.indexOf(entry.clip.category)
+            if (idx < 0) preferredOrder.size else idx
+        }.first().clip.id
     }
 
     fun companionGreetingClipId(companionId: String?): String = when (companionId) {

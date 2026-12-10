@@ -2448,7 +2448,7 @@ object AdaptiveChallengeGenerator {
         }
         val customerName = when (index % 4) {
             0 -> "الْأَرْنَبُ السَّعِيدُ"
-            1 -> "زَيْدٌ"
+            1 -> "آدَم"
             2 -> "الْقِطَّةُ اللَّطِيفَةُ"
             else -> "سَارَةُ"
         }

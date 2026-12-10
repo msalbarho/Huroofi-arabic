@@ -19,6 +19,27 @@ enum class AudioCategory(val arabicLabel: String) {
     MUSIC("مُوسِيقَى خَلْفِيَّةٌ")
 }
 
+/** What kind of speech a free-text request represents; used to pick a matching local clip. */
+enum class SpeechTextContext {
+    ANY,
+    LETTER_NAME,
+    LETTER_SOUND,
+    HARAKA,
+    WORD,
+    SENTENCE,
+    INSTRUCTION
+}
+
+/**
+ * One part of a spoken prompt. [clipId] (when set and known) is played as-is; otherwise
+ * [text] goes through the central clip resolution and only then to offline TTS.
+ */
+data class SpeechSegment(
+    val text: String,
+    val clipId: String? = null,
+    val context: SpeechTextContext = SpeechTextContext.ANY
+)
+
 enum class AudioChannel {
     INSTRUCTIONAL,
     CHARACTER,

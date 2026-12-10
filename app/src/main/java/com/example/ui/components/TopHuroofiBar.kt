@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.FamilyRestroom
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.VolumeOff
@@ -72,6 +73,11 @@ fun TopHuroofiBar(
     avatarColorId: String? = null,
     outfitStyleId: String? = null,
     avatarAccessoryId: String? = null,
+    adventureChrome: Boolean = false,
+    onMascotClick: (() -> Unit)? = null,
+    includeStatusPadding: Boolean = true,
+    /** G12: when set, the child's avatar + name act as the profile switcher. */
+    onIdentityClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var lastSoundClick by remember { mutableLongStateOf(-10_000L) }
@@ -80,12 +86,16 @@ fun TopHuroofiBar(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .statusBarsPadding()
+            .then(if (includeStatusPadding) Modifier.statusBarsPadding() else Modifier)
             .padding(horizontal = 12.dp, vertical = 6.dp)
-            .shadow(6.dp, RoundedCornerShape(28.dp))
-            .border(2.dp, CardWhite, RoundedCornerShape(28.dp)),
-        shape = RoundedCornerShape(28.dp),
-        color = CardWhite.copy(alpha = 0.96f),
+            .shadow(if (adventureChrome) 2.dp else 6.dp, RoundedCornerShape(if (adventureChrome) 22.dp else 28.dp))
+            .border(
+                if (adventureChrome) 1.dp else 2.dp,
+                CardWhite.copy(alpha = if (adventureChrome) 0.75f else 1f),
+                RoundedCornerShape(if (adventureChrome) 22.dp else 28.dp)
+            ),
+        shape = RoundedCornerShape(if (adventureChrome) 22.dp else 28.dp),
+        color = CardWhite.copy(alpha = if (adventureChrome) 0.9f else 0.96f),
         shadowElevation = 0.dp
     ) {
         Column(
@@ -129,13 +139,24 @@ fun TopHuroofiBar(
                         Spacer(modifier = Modifier.width(6.dp))
                     }
 
+                    Row(
+                        modifier = if (onIdentityClick != null) {
+                            Modifier
+                                .clip(RoundedCornerShape(18.dp))
+                                .clickable(role = Role.Button) { onIdentityClick() }
+                                .testTag("home_profile_switcher")
+                                .semantics { contentDescription = "تَبْدِيلُ الطِّفْلِ: $kidName" }
+                        } else Modifier,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                     HuroofiMascot(
                         companion = companion,
                         mood = MascotMood.IDLE,
                         size = 46.dp,
                         avatarColorTheme = avatarColorId?.let { AvatarColorTheme.fromId(it) },
                         avatarOutfitStyle = outfitStyleId?.let { AvatarOutfitStyle.fromId(it) },
-                        avatarAccessoryStyle = avatarAccessoryId?.let { AvatarAccessoryStyle.fromId(it) }
+                        avatarAccessoryStyle = avatarAccessoryId?.let { AvatarAccessoryStyle.fromId(it) },
+                        onClick = onIdentityClick ?: onMascotClick
                     )
 
                     Spacer(modifier = Modifier.width(8.dp))
@@ -156,6 +177,15 @@ fun TopHuroofiBar(
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
+                    }
+                    if (onIdentityClick != null) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowDropDown,
+                            contentDescription = null,
+                            tint = DeepBlue,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                     }
                 }
 

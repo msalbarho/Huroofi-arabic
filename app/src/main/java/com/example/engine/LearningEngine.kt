@@ -5,6 +5,7 @@ import com.example.data.local.LearningAttemptEntity
 import com.example.data.local.LetterProgressEntity
 import com.example.data.local.SkillProgressEntity
 import com.example.data.model.ArabicCurriculum
+import com.example.handwriting.WordHandwriting
 import kotlin.math.roundToInt
 
 object LearningEngine {
@@ -147,7 +148,7 @@ object LearningEngine {
         // 1. Check due spaced-repetition items (prioritizing mistakes/confused targets first)
         val dueSkills = skillProgressList
             .filter {
-                it.attemptsCount > 0 &&
+                it.skillType != SkillType.PRE_WRITING.name && it.attemptsCount > 0 &&
                     it.masteryPercent < MasteryCalculator.MASTERY_THRESHOLD &&
                     SpacedRepetitionEngine.isDueForReview(it.nextReviewTimestamp, it.attemptsCount, nowMillis)
             }
@@ -167,7 +168,9 @@ object LearningEngine {
                         ?: ActivityType.LETTER_QUIZ
                 )
             return RecommendedNextAction(
-                destination = routeForActivity(suggestedActivity),
+                destination = if (priorityDue.targetId.startsWith(WordHandwriting.COPY_PREFIX) ||
+                    priorityDue.targetId.startsWith(WordHandwriting.DICTATION_PREFIX)) "word_writing"
+                    else routeForActivity(suggestedActivity),
                 letterIndex = letterIndex,
                 targetId = priorityDue.targetId,
                 recommendedActivity = suggestedActivity,

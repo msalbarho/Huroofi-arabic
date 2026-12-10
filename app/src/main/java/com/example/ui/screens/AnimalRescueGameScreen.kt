@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -60,8 +61,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -69,9 +70,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
@@ -81,11 +84,11 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.audio.AudioCatalog
 import com.example.audio.SoundEffectType
+import com.example.audio.SpeechSegment
 import com.example.data.local.GameRecordEntity
 import com.example.data.local.LearningAttemptEntity
 import com.example.data.local.LetterProgressEntity
 import com.example.data.local.SkillProgressEntity
-import com.example.data.model.CharacterCompanion
 import com.example.engine.MasteryCalculator
 import com.example.engine.SkillType
 import com.example.game.ArabicWordUtils
@@ -108,27 +111,20 @@ import com.example.handwriting.HandwritingStage
 import com.example.handwriting.LetterFormType
 import com.example.handwriting.NormalizedPoint
 import com.example.ui.components.ButtonStyle3D
+import com.example.ui.components.CharacterPose
+import com.example.ui.components.LocalSelectedCompanion
+import com.example.ui.components.characterPoseDrawable
 import com.example.ui.components.Huroofi3DButton
-import com.example.ui.components.HuroofiAnimatedBackground
-import com.example.ui.components.HuroofiBackgroundVariant
-import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiCelebrationOverlay
 import com.example.ui.components.HuroofiGameHUD
 import com.example.ui.components.HuroofiPauseDialog
-import com.example.ui.components.RescueAnimalCharacterCanvas
-import com.example.ui.components.RescueBridgeAndBrookCanvas
-import com.example.ui.components.RescueDoorCanvas
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
-import com.example.ui.theme.CreamCardBottom
-import com.example.ui.theme.CreamCardTop
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
-import com.example.ui.theme.GoldBevelDark
-import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
@@ -138,6 +134,7 @@ import com.example.ui.theme.WarmOrange
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
+import kotlin.math.sin
 
 @Composable
 fun AnimalRescueGameScreen(
@@ -148,6 +145,9 @@ fun AnimalRescueGameScreen(
     onSpeak: (String) -> Unit,
     onPlaySfx: (SoundEffectType) -> Unit = {},
     onStopAudio: () -> Unit = {},
+    onSpeakSegments: (List<SpeechSegment>) -> Unit = { segments ->
+        onSpeak(segments.joinToString(" ") { it.text }.trim())
+    },
     lettersProgress: List<LetterProgressEntity> = emptyList(),
     skillProgress: List<SkillProgressEntity> = emptyList(),
     recentAttempts: List<LearningAttemptEntity> = emptyList(),
@@ -222,12 +222,12 @@ fun AnimalRescueGameScreen(
         if (activeChallenge != null && session.pauseState == GamePauseState.RUNNING) {
             roundResolved = false
             feedbackBanner = null
-            onSpeak(
-                if (session.currentChallengeIndex == 0) {
-                    (AudioCatalog.getClip("instruction_animal_rescue")?.arabicScriptWithTashkeel ?: "") +
-                        " " + activeChallenge.target.spokenPromptArabic
-                } else {
-                    activeChallenge.target.spokenPromptArabic
+            onSpeakSegments(
+                buildList {
+                    if (session.currentChallengeIndex == 0) {
+                        AudioCatalog.getClip("instruction_animal_rescue")?.let { add(SpeechSegment(it.arabicScriptWithTashkeel, it.id)) }
+                    }
+                    add(SpeechSegment(activeChallenge.target.spokenPromptArabic))
                 }
             )
         }
@@ -387,29 +387,27 @@ fun AnimalRescueGameScreen(
         }
     }
 
-    val selectedEnv = customization.selectedRescueEnvironment
+    val companion = LocalSelectedCompanion.current
+    val screen = LocalConfiguration.current
+    val animalSize = when {
+        screen.screenWidthDp >= 840 -> 148.dp
+        screen.screenWidthDp >= 600 -> 128.dp
+        screen.screenWidthDp > screen.screenHeightDp -> 86.dp
+        else -> 118.dp
+    }
+    val choiceSize = when {
+        screen.screenWidthDp >= 840 -> 108.dp
+        screen.screenWidthDp >= 600 -> 96.dp
+        screen.screenWidthDp > screen.screenHeightDp -> 72.dp
+        else -> if ((activeChallenge?.options?.size ?: 0) >= 5) 68.dp else 86.dp
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
-        HuroofiAnimatedBackground(variant = HuroofiBackgroundVariant.MEADOW_ISLAND)
         Image(
-            painter = painterResource(id = R.drawable.img_animal_rescue_bg),
+            painter = painterResource(id = R.drawable.ar_bg),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .alpha(0.24f)
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color(selectedEnv.skyHex).copy(alpha = 0.22f),
-                            Color(selectedEnv.grassHex).copy(alpha = 0.14f)
-                        )
-                    )
-                )
+            modifier = Modifier.fillMaxSize()
         )
 
         Column(
@@ -417,8 +415,7 @@ fun AnimalRescueGameScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(horizontal = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             HuroofiGameHUD(
@@ -515,16 +512,14 @@ fun AnimalRescueGameScreen(
             if (activeChallenge != null) {
                 // Prompt Banner
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = CreamCardTop,
-                    shadowElevation = 7.dp,
-                    border = BorderStroke(2.5.dp, GoldBevelMid),
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.White.copy(alpha = 0.9f),
+                    shadowElevation = 2.dp,
+                    border = BorderStroke(1.dp, Color.White),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier
-                            .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
-                            .padding(14.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
@@ -547,96 +542,135 @@ fun AnimalRescueGameScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Visual Rescue Stage Card
-                Surface(
-                    shape = RoundedCornerShape(26.dp),
-                    color = CreamCardTop.copy(alpha = 0.96f),
-                    shadowElevation = 7.dp,
-                    border = BorderStroke(2.5.dp, GoldBevelMid),
-                    modifier = Modifier.fillMaxWidth()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .testTag("rescue_stage")
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    val bob = if (animationsActive) (sin(walkPhase * 6.28318f) * 6f).dp else 0.dp
+                    val walkX = when {
+                        roundResolved -> 78.dp
+                        activeChallenge.kind == GameChallengeKind.RESCUE_DUCK_BRIDGE -> (placedPlankCount * 26).dp
+                        else -> 0.dp
+                    }
+                    val prop = if (screen.screenWidthDp >= 600) 118.dp else 92.dp
+                    Image(
+                        painter = painterResource(R.drawable.ar_pond),
+                        contentDescription = null,
+                        modifier = Modifier.align(Alignment.CenterStart).size(prop)
+                    )
+                    Image(
+                        painter = painterResource(R.drawable.ar_fence),
+                        contentDescription = null,
+                        modifier = Modifier.align(Alignment.CenterEnd).size(prop)
+                    )
+                    Image(
+                        painter = painterResource(R.drawable.ar_bush),
+                        contentDescription = null,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(top = 6.dp).size(76.dp)
+                    )
+                    Image(
+                        painter = painterResource(R.drawable.ar_hay),
+                        contentDescription = null,
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 8.dp, end = 8.dp).size(70.dp)
+                    )
+                    Image(
+                        painter = painterResource(
+                            if (roundResolved || openedDoorId != null) R.drawable.ar_house_open else R.drawable.ar_house_closed
+                        ),
+                        contentDescription = "بَيْتُ الْحَيَوَانِ",
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 2.dp)
+                            .size(if (screen.screenWidthDp >= 600) 128.dp else 104.dp)
+                    )
+                    if (activeChallenge.kind == GameChallengeKind.RESCUE_DUCK_BRIDGE ||
+                        activeChallenge.kind == GameChallengeKind.RESCUE_TURTLE_PATH
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            RescueAnimalCharacterCanvas(
-                                species = currentAnimal,
-                                walkPhase = walkPhase,
-                                isHappy = roundResolved,
-                                modifier = Modifier.size(112.dp)
-                            )
-
-                            if (activeChallenge.kind == GameChallengeKind.RESCUE_DUCK_BRIDGE) {
-                                Spacer(modifier = Modifier.width(12.dp))
-                                RescueBridgeAndBrookCanvas(
-                                    planksPlaced = placedPlankCount,
-                                    requiredPlanks = activeChallenge.requiredCorrectCount,
-                                    environment = selectedEnv,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(106.dp)
-                                )
-                            } else if (activeChallenge.kind == GameChallengeKind.RESCUE_BIRD_NEST_RTL) {
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text(
-                                        text = "عُشُّ الْعُصْفُورِ (مِنَ الْيَمِينِ لِلْيَسَارِ):",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = DeepPurple
-                                    )
-                                    Spacer(modifier = Modifier.height(6.dp))
-                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            for (slotIdx in activeChallenge.sequencePartsRightToLeft.indices) {
-                                                val filled = nestPlacedTokens.getOrNull(slotIdx)
-                                                Surface(
-                                                    shape = RoundedCornerShape(14.dp),
-                                                    color = if (filled != null) MintLight else SkyBlueLight.copy(alpha = 0.55f),
-                                                    border = BorderStroke(2.dp, if (filled != null) FreshGreen else SkyBlue),
-                                                    modifier = Modifier.size(48.dp)
-                                                ) {
-                                                    Box(contentAlignment = Alignment.Center) {
-                                                        Text(
-                                                            text = filled ?: "؟",
-                                                            fontSize = 20.sp,
-                                                            fontWeight = FontWeight.ExtraBold,
-                                                            color = if (filled != null) DarkGreen else DeepBlue
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
+                        Image(
+                            painter = painterResource(R.drawable.ar_bridge),
+                            contentDescription = "الْجِسْرُ",
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .size(if (screen.screenWidthDp > screen.screenHeightDp) 120.dp else 160.dp)
+                        )
+                    }
+                    if (activeChallenge.kind == GameChallengeKind.RESCUE_BIRD_NEST_RTL) {
+                        Image(
+                            painter = painterResource(R.drawable.ar_nest),
+                            contentDescription = "الْعُشُّ",
+                            modifier = Modifier.align(Alignment.Center).size(116.dp)
+                        )
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            Row(
+                                modifier = Modifier.align(Alignment.Center).offset(y = (-62).dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                for (slotIdx in activeChallenge.sequencePartsRightToLeft.indices) {
+                                    val filled = nestPlacedTokens.getOrNull(slotIdx)
+                                    Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                                        Image(
+                                            painter = painterResource(rescueStones[slotIdx % rescueStones.size]),
+                                            contentDescription = null,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                        Text(
+                                            text = filled ?: "؟",
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = DeepBlue
+                                        )
                                     }
                                 }
                             }
                         }
-
-                        if (!feedbackBanner.isNullOrBlank()) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (roundResolved) MintLight else ButtonGoldTop.copy(alpha = 0.22f)
-                            ) {
-                                Text(
-                                    text = feedbackBanner!!,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (roundResolved) DarkGreen else DeepBlue,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                )
-                            }
-                        }
                     }
+                    if (activeChallenge.kind == GameChallengeKind.RESCUE_ANIMAL_FEEDING && roundResolved) {
+                        Image(
+                            painter = painterResource(R.drawable.ar_bowl),
+                            contentDescription = "طَعَامٌ",
+                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 36.dp).size(68.dp)
+                        )
+                    }
+                    Image(
+                        painter = painterResource(rescueAnimalArt(currentAnimal)),
+                        contentDescription = currentAnimal.arabicName,
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(start = 12.dp)
+                            .offset(x = walkX, y = bob)
+                            .size(animalSize)
+                            .testTag("rescue_animal")
+                    )
+                    Image(
+                        painter = painterResource(
+                            characterPoseDrawable(
+                                companion,
+                                if (roundResolved) CharacterPose.SUCCESS else CharacterPose.HELPING
+                            )
+                        ),
+                        contentDescription = companion.arabicName,
+                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 4.dp, bottom = 4.dp).size(58.dp)
+                    )
+                    if (!feedbackBanner.isNullOrBlank()) {
+                        Text(
+                            text = feedbackBanner!!,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (roundResolved) DarkGreen else DeepBlue,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 6.dp, start = 64.dp, end = 8.dp)
+                                .background(Color.White.copy(alpha = 0.88f), RoundedCornerShape(14.dp))
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -649,16 +683,14 @@ fun AnimalRescueGameScreen(
                             ?: ArabicHandwritingCatalog.getSpec("ب", LetterFormType.ISOLATED)!!
                     }
                     Surface(
-                        shape = RoundedCornerShape(26.dp),
-                        color = CreamCardTop,
-                        shadowElevation = 7.dp,
-                        border = BorderStroke(2.5.dp, GoldBevelMid),
+                        shape = RoundedCornerShape(22.dp),
+                        color = Color.White.copy(alpha = 0.55f),
+                        shadowElevation = 0.dp,
+                        border = BorderStroke(1.5.dp, FreshGreen.copy(alpha = 0.45f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier
-                                .background(Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom)))
-                                .padding(14.dp),
+                            modifier = Modifier.padding(10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
@@ -803,115 +835,54 @@ fun AnimalRescueGameScreen(
                         }
                     }
                 } else {
-                    // Choice Cards for Tasks 1..4
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         activeChallenge.options.forEachIndexed { idx, opt ->
                             val isUsed = opt.id in usedOptionIds
-                            Surface(
-                                shape = RoundedCornerShape(22.dp),
-                                color = when {
-                                    isUsed -> MintLight
-                                    openedDoorId == opt.id -> ButtonGoldTop.copy(alpha = 0.25f)
-                                    else -> CreamCardTop
-                                },
-                                shadowElevation = 7.dp,
-                                border = BorderStroke(
-                                    2.5.dp,
-                                    if (isUsed) FreshGreen else GoldBevelMid
-                                ),
+                            val hinted = session.currentChallengeHintLevel > 0 && opt.isCorrect
+                            val art = if (activeChallenge.kind == GameChallengeKind.RESCUE_BUNNY_DOOR) {
+                                if (openedDoorId == opt.id) R.drawable.ar_house_open else R.drawable.ar_house_closed
+                            } else {
+                                rescueStones[idx % rescueStones.size]
+                            }
+                            Box(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .height(132.dp)
+                                    .size(choiceSize)
+                                    .alpha(if (isUsed) 0.55f else 1f)
+                                    .border(
+                                        width = if (hinted) 3.dp else 0.dp,
+                                        color = if (hinted) ButtonGoldTop else Color.Transparent,
+                                        shape = CircleShape
+                                    )
                                     .clickable(enabled = !isUsed && !roundResolved) {
                                         handleOptionSelection(opt)
                                     }
-                                    .testTag("rescue_opt_$idx")
+                                    .testTag("rescue_opt_$idx"),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(
-                                            Brush.verticalGradient(
-                                                if (isUsed) listOf(MintLight, FreshGreen.copy(alpha = 0.16f))
-                                                else listOf(CreamCardTop, CreamCardBottom)
-                                            )
-                                        )
-                                        .padding(8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    when (activeChallenge.kind) {
-                                        GameChallengeKind.RESCUE_BUNNY_DOOR -> {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                RescueDoorCanvas(
-                                                    label = opt.displayText,
-                                                    isOpen = openedDoorId == opt.id,
-                                                    isHighlighted = session.currentChallengeHintLevel > 0 && opt.isCorrect,
-                                                    modifier = Modifier.fillMaxSize()
-                                                )
-                                                Surface(
-                                                    shape = CircleShape,
-                                                    color = CardWhite.copy(alpha = 0.94f),
-                                                    shadowElevation = 2.dp
-                                                ) {
-                                                    Text(
-                                                        text = opt.displayText,
-                                                        fontSize = 26.sp,
-                                                        fontWeight = FontWeight.ExtraBold,
-                                                        color = DeepBlue,
-                                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        GameChallengeKind.RESCUE_ANIMAL_FEEDING -> {
-                                            Column(
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                verticalArrangement = Arrangement.Center
-                                            ) {
-                                                HuroofiCartoonIllustration(
-                                                    key = opt.illustrationKey ?: opt.displayText,
-                                                    contentDescription = opt.displayText,
-                                                    modifier = Modifier.size(58.dp),
-                                                    preferPhoto = false
-                                                )
-                                                Spacer(modifier = Modifier.height(6.dp))
-                                                Text(
-                                                    text = opt.displayText,
-                                                    fontSize = 15.sp,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    color = DeepBlue,
-                                                    textAlign = TextAlign.Center
-                                                )
-                                            }
-                                        }
-                                        else -> {
-                                            Column(
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                verticalArrangement = Arrangement.Center
-                                            ) {
-                                                Text(
-                                                    text = opt.displayText,
-                                                    fontSize = 32.sp,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    color = if (isUsed) DarkGreen else DeepBlue
-                                                )
-                                                if (activeChallenge.kind == GameChallengeKind.RESCUE_DUCK_BRIDGE) {
-                                                    Text(
-                                                        text = if (isUsed) "وُضِعَ!" else "لَوْحُ جِسْرٍ",
-                                                        fontSize = 10.sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = if (isUsed) DarkGreen else AmberDark
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                Image(
+                                    painter = painterResource(art),
+                                    contentDescription = opt.displayText,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Fit
+                                )
+                                Text(
+                                    text = opt.displayText,
+                                    fontSize = if (opt.displayText.length > 2) 12.sp else 26.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = if (isUsed) DarkGreen else Color(0xFF1E3A5F),
+                                    textAlign = TextAlign.Center,
+                                    style = TextStyle(shadow = Shadow(color = Color.White, blurRadius = 10f))
+                                )
                             }
                         }
+                    }
                     }
                 }
             }
@@ -960,7 +931,7 @@ fun AnimalRescueGameScreen(
             title = "بَطَلُ إِنْقَاذِ الْحَيَوَانَاتِ!",
             subtitle = "أَنْقَذْتَ الْحَيَوَانَاتِ اللَّطِيفَةَ وَتَعَلَّمْتَ الْحُرُوفَ!",
             earnedStars = completionResult?.earnedStars ?: 0,
-            companion = CharacterCompanion.BOY,
+            companion = companion,
             unlockedBadges = completionResult?.rewardEvent?.unlockedCosmetics?.map { it.titleArabic } ?: emptyList(),
             onPlayAgain = {
                 onClearSession()
@@ -1090,9 +1061,9 @@ private fun AnimalRescueAlbumAndEnvDialog(
                                     modifier = Modifier.padding(8.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    RescueAnimalCharacterCanvas(
-                                        species = animal,
-                                        isHappy = rescued,
+                                    Image(
+                                        painter = painterResource(rescueAnimalArt(animal)),
+                                        contentDescription = animal.arabicName,
                                         modifier = Modifier
                                             .size(54.dp)
                                             .alpha(if (rescued) 1f else 0.35f)
@@ -1129,3 +1100,20 @@ private fun AnimalRescueAlbumAndEnvDialog(
         }
     }
 }
+
+private fun rescueAnimalArt(species: RescueAnimalSpecies): Int = when (species) {
+    RescueAnimalSpecies.DUCK -> R.drawable.ar_duck
+    RescueAnimalSpecies.BUNNY -> R.drawable.ar_bunny
+    RescueAnimalSpecies.CAT -> R.drawable.ar_cat
+    RescueAnimalSpecies.BIRD -> R.drawable.ar_bird
+    RescueAnimalSpecies.TURTLE -> R.drawable.ar_turtle
+    RescueAnimalSpecies.ELEPHANT -> R.drawable.ar_elephant
+    RescueAnimalSpecies.SHEEP -> R.drawable.ar_sheep
+    RescueAnimalSpecies.MONKEY -> R.drawable.ar_monkey
+}
+
+private val rescueStones = listOf(
+    R.drawable.ar_stone_green,
+    R.drawable.ar_stone_peach,
+    R.drawable.ar_stone_lavender
+)

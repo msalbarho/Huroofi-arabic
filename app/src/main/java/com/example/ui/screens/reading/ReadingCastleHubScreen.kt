@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.audio.AudioCatalog
 import com.example.audio.TtsArabicStatus
-import com.example.data.model.CharacterCompanion
 import com.example.reading.ReadingRoomId
 import com.example.reading.RoomReadinessSummary
 import com.example.ui.components.ButtonStyle3D
@@ -57,7 +56,9 @@ import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.Huroofi3DButton
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
-import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiPoseFigure
+import com.example.ui.components.LearningMoment
+import com.example.ui.components.LocalSelectedCompanion
 import com.example.ui.components.HuroofiStarCounter
 import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
@@ -201,10 +202,10 @@ fun ReadingCastleHubScreen(
                         modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        HuroofiMascot(
-                            companion = CharacterCompanion.ROBOT,
-                            mood = MascotMood.ENCOURAGING,
-                            size = 54.dp,
+                        HuroofiPoseFigure(
+                            moment = LearningMoment.READING,
+                            mood = MascotMood.HAPPY,
+                            height = 104.dp,
                             onClick = {
                                 onPlayClip(
                                     "instruction_reading_castle",
@@ -215,7 +216,7 @@ fun ReadingCastleHubScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "رُوبُو مُرْشِدُ الْقَلْعَةِ",
+                                text = "${LocalSelectedCompanion.current.arabicName} يُرْشِدُكَ فِي الْقَلْعَةِ",
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 14.sp,
                                 color = DeepPurple

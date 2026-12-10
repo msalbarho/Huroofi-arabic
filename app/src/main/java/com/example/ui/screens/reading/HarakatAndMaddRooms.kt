@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.arabicDisplayTextStyle
 import com.example.audio.AudioCatalog
 import com.example.audio.TtsArabicStatus
 import com.example.data.model.ArabicCurriculum
@@ -176,7 +179,8 @@ fun HarakatRoomContent(
 
                     Box(
                         modifier = Modifier
-                            .size(136.dp)
+                            .widthIn(min = 136.dp)
+                            .heightIn(min = 136.dp)
                             .clip(RoundedCornerShape(26.dp))
                             .background(Color(activeKind.colorHex).copy(alpha = 0.12f))
                             .border(2.dp, Color(activeKind.colorHex), RoundedCornerShape(26.dp))
@@ -195,6 +199,7 @@ fun HarakatRoomContent(
                     ) {
                         Text(
                             text = displayForm,
+                            style = arabicDisplayTextStyle(),
                             fontSize = if (activeKind == HarakaKind.SUKUN_IN_CONTEXT) 34.sp else 58.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color(activeKind.colorHex),
@@ -241,6 +246,7 @@ fun HarakatRoomContent(
                                 ) {
                                     Text(
                                         text = hk.markDisplay,
+                                        style = arabicDisplayTextStyle(),
                                         fontSize = 24.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = if (active) CardWhite else Color(hk.colorHex)
@@ -370,13 +376,15 @@ fun HarakatRoomContent(
                     } else {
                         Box(
                             modifier = Modifier
-                                .size(110.dp)
+                                .widthIn(min = 110.dp)
+                                .heightIn(min = 110.dp)
                                 .clip(RoundedCornerShape(22.dp))
                                 .background(WarmOrange.copy(alpha = 0.12f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = if (mode == HarakatRoomMode.DISCRIMINATE_MARK) targetSyllable else "${letter.char} ؟",
+                                style = arabicDisplayTextStyle(),
                                 fontSize = 48.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = WarmOrange
@@ -692,6 +700,7 @@ fun MaddRoomContent(
                             ) {
                                 Text(
                                     text = textOpt,
+                                    style = arabicDisplayTextStyle(),
                                     fontSize = 30.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = DeepBlue,
@@ -717,6 +726,7 @@ fun MaddRoomContent(
                     )
                     Text(
                         text = if (mode == MaddRoomMode.ATTACH_MADD) "${pair.shortSyllable} + ؟" else pair.exampleWord,
+                        style = arabicDisplayTextStyle(),
                         fontSize = 42.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = accent
@@ -769,6 +779,7 @@ fun MaddRoomContent(
                                 ) {
                                     Text(
                                         text = mk.maddLetter,
+                                        style = arabicDisplayTextStyle(),
                                         fontSize = 30.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = Color(mk.colorHex)

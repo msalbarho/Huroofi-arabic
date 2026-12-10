@@ -121,7 +121,8 @@ object ParentRecommendationEngine {
         // 4. Weakest practiced skill below threshold
         val weakSkill = skills
             .filter {
-                it.attemptsCount >= MasteryCalculator.MIN_ATTEMPTS_FOR_MASTERY &&
+                it.skillType != SkillType.PRE_WRITING &&
+                    it.attemptsCount >= MasteryCalculator.MIN_ATTEMPTS_FOR_MASTERY &&
                     (it.status == SkillStatus.NEEDS_REVIEW || it.masteryPercent < 65)
             }
             .minByOrNull { it.masteryPercent }

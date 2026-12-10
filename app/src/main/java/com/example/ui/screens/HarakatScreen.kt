@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -61,7 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.data.model.CharacterCompanion
+import com.example.ui.components.arabicDisplayTextStyle
 import com.example.engine.ActivityType
 import com.example.ui.components.ButtonStyle3D
 import com.example.ui.components.CircularIconButton3D
@@ -69,6 +70,9 @@ import com.example.ui.components.Huroofi3DButton
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiPoseFigure
+import com.example.ui.components.LearningMoment
+import com.example.ui.components.LocalSelectedCompanion
 import com.example.ui.components.HuroofiStarCounter
 import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
@@ -120,10 +124,10 @@ fun HarakatScreen(
 ) {
     val reduceMotion = LocalReduceMotion.current
     val harakatList = listOf(
-        HarakatItem("الْفَتْحَة", "َ", "فَتْحَة (ـَ)", "بَ", "بَـطَّةٌ", FreshGreen, "letter_baa_fatha"),
-        HarakatItem("الضَّمَّة", "ُ", "ضَمَّة (ـُ)", "بُ", "بُـرْتُقَالٌ", WarmOrange, "letter_baa_damma"),
-        HarakatItem("الْكَسْرَة", "ِ", "كَسْرَة (ـِ)", "بِ", "بِـطِّيخٌ", SkyBlue, "letter_baa_kasra"),
-        HarakatItem("السُّكُون", "ْ", "سُكُون (ـْ)", "بْ", "حَـبْـلٌ", DeepPurple, "letter_baa_sukun_example"),
+        HarakatItem("الْفَتْحَة", "َ", "فَتْحَة (ـَ)", "بَ", "بَطَّةٌ", FreshGreen, "letter_baa_fatha"),
+        HarakatItem("الضَّمَّة", "ُ", "ضَمَّة (ـُ)", "بُ", "بُرْتُقَالٌ", WarmOrange, "letter_baa_damma"),
+        HarakatItem("الْكَسْرَة", "ِ", "كَسْرَة (ـِ)", "بِ", "بِطِّيخٌ", SkyBlue, "letter_baa_kasra"),
+        HarakatItem("السُّكُون", "ْ", "سُكُون (ـْ)", "بْ", "حَبْلٌ", DeepPurple, "letter_baa_sukun_example"),
         HarakatItem("مَدٌّ بِالْأَلِف", "ـَا", "بَا", "بَا", "بَابٌ", Color(0xFFE11D48), "madd_alif_baa"),
         HarakatItem("مَدٌّ بِالْوَاو", "ـُو", "بُو", "بُو", "بُومَةٌ", Color(0xFFD97706), "madd_waw_baa"),
         HarakatItem("مَدٌّ بِالْيَاء", "ـِي", "بِي", "بِي", "طَبِيبٌ", Color(0xFF2563EB), "madd_yaa_baa")
@@ -201,14 +205,13 @@ fun HarakatScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(292.dp)
                     .shadow(10.dp, RoundedCornerShape(32.dp))
                     .clip(RoundedCornerShape(32.dp))
                     .border(3.dp, GoldBevelMid, RoundedCornerShape(32.dp)),
                 shape = RoundedCornerShape(32.dp),
                 color = CreamCardTop
             ) {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxWidth()) {
                     // Subtle Rainbow Bridge Arch Artwork behind showcase
                     Canvas(modifier = Modifier.matchParentSize()) {
                         val bands = listOf(
@@ -234,7 +237,7 @@ fun HarakatScreen(
 
                     // Companion Mascot in Top Start
                     HuroofiMascot(
-                        companion = CharacterCompanion.GIRL,
+                        companion = LocalSelectedCompanion.current,
                         mood = MascotMood.HAPPY,
                         size = 52.dp,
                         modifier = Modifier
@@ -270,13 +273,15 @@ fun HarakatScreen(
 
                     Column(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .fillMaxWidth()
+                            .heightIn(min = 292.dp)
                             .padding(18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
                             text = currentHarakat.exampleWithBaa,
+                            style = arabicDisplayTextStyle(),
                             fontSize = 96.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = currentHarakat.color,
@@ -292,6 +297,7 @@ fun HarakatScreen(
                         ) {
                             Text(
                                 text = currentHarakat.name,
+                                style = arabicDisplayTextStyle(),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = currentHarakat.color,
@@ -303,6 +309,7 @@ fun HarakatScreen(
 
                         Text(
                             text = "مِثْلُ كَلِمَةِ: ${currentHarakat.wordExample}",
+                            style = arabicDisplayTextStyle(),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = DeepBlue
@@ -338,7 +345,7 @@ fun HarakatScreen(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .height(68.dp)
+                                .heightIn(min = 68.dp)
                                 .shadow(if (isSelected) 6.dp else 2.dp, RoundedCornerShape(20.dp))
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(
@@ -360,12 +367,14 @@ fun HarakatScreen(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = item.exampleWithBaa,
+                                    style = arabicDisplayTextStyle(),
                                     fontSize = 23.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (isSelected) CardWhite else item.color
                                 )
                                 Text(
                                     text = item.name,
+                                    style = arabicDisplayTextStyle(),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSelected) CardWhite else TextDark
@@ -386,7 +395,7 @@ fun HarakatScreen(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .height(64.dp)
+                                .heightIn(min = 64.dp)
                                 .shadow(if (isSelected) 6.dp else 2.dp, RoundedCornerShape(20.dp))
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(
@@ -408,12 +417,14 @@ fun HarakatScreen(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = item.exampleWithBaa,
+                                    style = arabicDisplayTextStyle(),
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (isSelected) CardWhite else item.color
                                 )
                                 Text(
                                     text = item.name,
+                                    style = arabicDisplayTextStyle(),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSelected) CardWhite else TextDark
@@ -498,10 +509,14 @@ private fun HarakatQuizModal(
                 modifier = Modifier.padding(22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                HuroofiMascot(
-                    companion = CharacterCompanion.GIRL,
-                    mood = if (answeredCorrectly == true) MascotMood.CELEBRATING else MascotMood.HAPPY,
-                    size = 64.dp
+                HuroofiPoseFigure(
+                    moment = LearningMoment.EXERCISE,
+                    mood = when (answeredCorrectly) {
+                        true -> MascotMood.CELEBRATING
+                        false -> MascotMood.ENCOURAGING
+                        null -> MascotMood.THINKING
+                    },
+                    height = 112.dp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
@@ -551,7 +566,7 @@ private fun HarakatQuizModal(
                         Surface(
                             modifier = Modifier
                                 .weight(1f)
-                                .height(82.dp)
+                                .heightIn(min = 82.dp)
                                 .clip(RoundedCornerShape(20.dp))
                                 .border(
                                     width = if (isHighlight) 3.dp else 2.dp,
@@ -587,18 +602,20 @@ private fun HarakatQuizModal(
                             color = if (isHighlight) MintLight else SkyBlueLight.copy(alpha = 0.45f)
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
                                 Text(
                                     text = opt.exampleWithBaa,
+                                    style = arabicDisplayTextStyle(),
                                     fontSize = 26.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = opt.color
                                 )
                                 Text(
                                     text = opt.name,
+                                    style = arabicDisplayTextStyle(),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = TextDark

@@ -7,7 +7,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,8 +32,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CheckCircle
@@ -48,6 +47,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,19 +64,25 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.displayGraphemeCount
 import com.example.R
 import com.example.audio.AudioCatalog
 import com.example.audio.SoundEffectType
+import com.example.audio.SpeechSegment
 import com.example.data.local.GameRecordEntity
 import com.example.data.local.LearningAttemptEntity
 import com.example.data.local.LetterProgressEntity
@@ -97,17 +103,12 @@ import com.example.game.SpaceshipStyle
 import com.example.ui.components.ButtonStyle3D
 import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.Huroofi3DButton
-import com.example.ui.components.HuroofiAnimatedBackground
-import com.example.ui.components.HuroofiBackgroundVariant
-import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiCelebrationOverlay
 import com.example.ui.components.HuroofiGameHUD
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiPauseDialog
+import com.example.ui.components.LocalSelectedCompanion
 import com.example.ui.components.MascotMood
-import com.example.ui.components.drawCustomizableSpaceshipArt
-import com.example.ui.components.drawFriendlyCartoonMeteor
-import com.example.ui.components.drawSpaceWorldBackdrop
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
@@ -128,6 +129,25 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+private fun Modifier.spaceAt(
+    centerX: Float,
+    topY: Float,
+    width: androidx.compose.ui.unit.Dp,
+    height: androidx.compose.ui.unit.Dp,
+    stageWidthPx: Float,
+    stageHeightPx: Float,
+    density: androidx.compose.ui.unit.Density
+): Modifier {
+    val wPx = with(density) { width.toPx() }
+    val hPx = with(density) { height.toPx() }
+    return this.offset {
+        IntOffset(
+            (stageWidthPx * centerX - wPx / 2f).roundToInt(),
+            (stageHeightPx * topY).roundToInt()
+        )
+    }.size(width, height)
+}
 
 private data class SpaceNodeMotion(
     var x: Float,
@@ -151,6 +171,9 @@ fun SpaceAdventureGameScreen(
     onSpeak: (String) -> Unit,
     onPlaySfx: (SoundEffectType) -> Unit = {},
     onStopAudio: () -> Unit = {},
+    onSpeakSegments: (List<SpeechSegment>) -> Unit = { segments ->
+        onSpeak(segments.joinToString(" ") { it.text }.trim())
+    },
     lettersProgress: List<LetterProgressEntity> = emptyList(),
     skillProgress: List<SkillProgressEntity> = emptyList(),
     recentAttempts: List<LearningAttemptEntity> = emptyList(),
@@ -170,6 +193,7 @@ fun SpaceAdventureGameScreen(
     modifier: Modifier = Modifier
 ) {
     val animationsActive = LocalAnimationsActive.current
+    val companion = LocalSelectedCompanion.current
     val scope = rememberCoroutineScope()
     val masteredCount = remember(lettersProgress) {
         lettersProgress.count { it.masteryPercent >= MasteryCalculator.MASTERY_THRESHOLD }
@@ -328,16 +352,24 @@ fun SpaceAdventureGameScreen(
                 SpaceNodeMotion(0.78f, 0.38f, 0.0020f, -0.0020f)
             )
             onSaveSession(session)
-            val intro = if (session.currentChallengeIndex == 0) {
-                (AudioCatalog.getClip("instruction_space_adventure")?.arabicScriptWithTashkeel ?: "") + " "
-            } else ""
-            onSpeak("$intro${ch.target.spokenPromptArabic}")
+            onSpeakSegments(
+                buildList {
+                    if (session.currentChallengeIndex == 0) {
+                        AudioCatalog.getClip("instruction_space_adventure")?.let { add(SpeechSegment(it.arabicScriptWithTashkeel, it.id)) }
+                    }
+                    add(SpeechSegment(ch.target.spokenPromptArabic))
+                }
+            )
         }
     }
 
     // Gentle floating capsules + cartoon meteor nudge (ZERO health loss / ZERO speed penalty)
-    LaunchedEffect(session.sessionId, session.currentChallengeIndex, isPaused, isRoundTransitioning, session.isCompleted) {
-        while (!isPaused && !isRoundTransitioning && !session.isCompleted) {
+    LaunchedEffect(session.sessionId, session.currentChallengeIndex, session.isCompleted) {
+        while (!session.isCompleted) {
+            if (isPaused || isRoundTransitioning) {
+                delay(48L)
+                continue
+            }
             delay(42L)
             val updated = nodeMotions.map { m ->
                 var nx = m.x + m.vx
@@ -408,7 +440,12 @@ fun SpaceAdventureGameScreen(
     } else 0.5f
 
     Box(modifier = modifier.fillMaxSize()) {
-        HuroofiAnimatedBackground(variant = HuroofiBackgroundVariant.MEADOW_ISLAND)
+        Image(
+            painter = painterResource(R.drawable.sp_bg),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
 
         Column(
             modifier = Modifier
@@ -453,7 +490,7 @@ fun SpaceAdventureGameScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        HuroofiMascot(companion = CharacterCompanion.ROBOT, mood = roboMood, size = 44.dp)
+                        HuroofiMascot(companion = companion, mood = roboMood, size = 44.dp)
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
@@ -523,24 +560,28 @@ fun SpaceAdventureGameScreen(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Space Stage with Touch Drag + Meteors + Capsules + Ship
-            Surface(
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .shadow(10.dp, RoundedCornerShape(30.dp))
-                    .clip(RoundedCornerShape(30.dp))
-                    .border(3.5.dp, GoldBevelMid, RoundedCornerShape(30.dp)),
-                shape = RoundedCornerShape(30.dp),
-                color = Color(0xFF0F172A)
+                    .testTag("space_stage")
             ) {
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .testTag("space_stage")
-                ) {
-                    val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
-                    val heightPx = with(LocalDensity.current) { maxHeight.toPx() }
+                    val density = LocalDensity.current
+                    val widthPx = with(density) { maxWidth.toPx() }
+                    val heightPx = with(density) { maxHeight.toPx() }
+                    val screen = LocalConfiguration.current
+                    val shipSize = when {
+                        screen.screenWidthDp >= 840 -> 118.dp
+                        screen.screenWidthDp >= 600 -> 100.dp
+                        screen.screenWidthDp > screen.screenHeightDp -> 68.dp
+                        else -> 86.dp
+                    }
+                    val shipArt = if (customization.selectedSpaceshipStyle == SpaceshipStyle.CRESCENT_CRUISER) {
+                        R.drawable.sp_saucer
+                    } else {
+                        R.drawable.sp_rocket
+                    }
 
                     Box(
                         modifier = Modifier
@@ -553,24 +594,45 @@ fun SpaceAdventureGameScreen(
                             }
                     ) {
                         Image(
-                            painter = painterResource(id = R.drawable.img_space_adventure_bg),
+                            painter = painterResource(R.drawable.sp_moon),
                             contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .alpha(0.38f)
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.spaceAt(0.16f, 0.02f, 72.dp, 72.dp, widthPx, heightPx, density)
                         )
-
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            drawSpaceWorldBackdrop(
-                                twinklePhase = twinklePhase,
-                                portalUnlocked = portalUnlocked
-                            )
-                            drawFriendlyCartoonMeteor(
-                                center = Offset(size.width * meteorPos.x, size.height * meteorPos.y),
-                                radius = size.minDimension * 0.048f
-                            )
-                        }
+                        Image(
+                            painter = painterResource(R.drawable.sp_planet_ring),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.spaceAt(0.82f, 0.08f, 92.dp, 64.dp, widthPx, heightPx, density)
+                        )
+                        Image(
+                            painter = painterResource(R.drawable.sp_planet_pink),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.spaceAt(0.12f, 0.58f, 70.dp, 70.dp, widthPx, heightPx, density)
+                        )
+                        Image(
+                            painter = painterResource(R.drawable.sp_star),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .spaceAt(0.70f, 0.16f, 36.dp, 36.dp, widthPx, heightPx, density)
+                                .alpha(0.72f + twinklePhase * 0.18f)
+                        )
+                        Image(
+                            painter = painterResource(R.drawable.sp_station),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .spaceAt(0.86f, 0.46f, 78.dp, 78.dp, widthPx, heightPx, density)
+                                .alpha(if (portalUnlocked) 1f else 0.72f)
+                        )
+                        Image(
+                            painter = painterResource(R.drawable.sp_asteroid),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.spaceAt(meteorPos.x, meteorPos.y, 54.dp, 54.dp, widthPx, heightPx, density)
+                        )
 
                         // Floating Educational Space Capsules
                         val nodeSizeDp = 74.dp
@@ -579,7 +641,7 @@ fun SpaceAdventureGameScreen(
                             val motion = nodeMotions.getOrNull(idx) ?: return@forEachIndexed
                             val isWrong = opt.id in wrongCapsuleIds
                             val isHintHighlight = session.currentChallengeHintLevel >= 2 && opt.isCorrect
-                            Surface(
+                            Box(
                                 modifier = Modifier
                                     .offset {
                                         IntOffset(
@@ -588,68 +650,44 @@ fun SpaceAdventureGameScreen(
                                         )
                                     }
                                     .size(nodeSizeDp)
-                                    .shadow(if (isWrong) 2.dp else 8.dp, CircleShape)
+                                    .alpha(if (isWrong) 0.4f else 1f)
                                     .clickable(enabled = !isPaused && !isRoundTransitioning && !isWrong) {
                                         autopilotTargetIdx = idx
                                         scope.launch { evaluateCapsuleCollision(opt) }
                                     }
                                     .testTag("space_node_$idx"),
-                                shape = CircleShape,
-                                color = when {
-                                    isWrong -> Color(0xFF334155).copy(alpha = 0.72f)
-                                    isHintHighlight -> MintLight
-                                    else -> CreamCardTop
-                                },
-                                border = BorderStroke(
-                                    width = if (isHintHighlight) 3.5.dp else 2.5.dp,
-                                    color = if (isHintHighlight) FreshGreen else GoldBevelMid
-                                )
+                                contentAlignment = Alignment.Center
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(
-                                            when {
-                                                isWrong -> Brush.verticalGradient(listOf(Color(0xFF334155), Color(0xFF1E293B)))
-                                                isHintHighlight -> Brush.verticalGradient(listOf(MintLight, FreshGreen.copy(alpha = 0.2f)))
-                                                else -> Brush.verticalGradient(listOf(CreamCardTop, CreamCardBottom))
-                                            }
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (!opt.illustrationKey.isNullOrBlank()) {
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            HuroofiCartoonIllustration(
-                                                key = opt.illustrationKey,
-                                                contentDescription = opt.displayText,
-                                                modifier = Modifier.size(34.dp),
-                                                preferPhoto = false
-                                            )
-                                            Text(
-                                                text = opt.displayText,
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = if (isWrong) CardWhite else DeepPurple,
-                                                maxLines = 1
-                                            )
-                                        }
-                                    } else {
-                                        Text(
-                                            text = opt.displayText,
-                                            fontSize = if (opt.displayText.length > 2) 20.sp else 28.sp,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = if (isWrong) CardWhite.copy(alpha = 0.5f) else DeepPurple,
-                                            textAlign = TextAlign.Center
-                                        )
-                                    }
+                                if (isHintHighlight) {
+                                    Image(
+                                        painter = painterResource(R.drawable.sp_star),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(nodeSizeDp).alpha(0.9f)
+                                    )
                                 }
+                                Image(
+                                    painter = painterResource(R.drawable.sp_capsule),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                Text(
+                                    text = opt.displayText,
+                                    fontSize = if (displayGraphemeCount(opt.displayText) > 2) 16.sp else 26.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = DeepPurple,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1
+                                )
                             }
                         }
 
                         // Customizable Animated Spaceship
-                        val shipSizeDp = 78.dp
-                        val shipHalfPx = with(LocalDensity.current) { (shipSizeDp / 2).toPx() }
-                        Canvas(
+                        val shipHalfPx = with(density) { (shipSize / 2).toPx() }
+                        Image(
+                            painter = painterResource(shipArt),
+                            contentDescription = customization.selectedSpaceshipStyle.arabicName,
+                            contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .offset {
                                     IntOffset(
@@ -657,15 +695,10 @@ fun SpaceAdventureGameScreen(
                                         (heightPx * shipY - shipHalfPx).roundToInt()
                                     )
                                 }
-                                .size(shipSizeDp)
+                                .size(shipSize)
+                                .graphicsLayer { rotationZ = ((shipX - 0.5f) * 18f).coerceIn(-12f, 12f) }
                                 .testTag("space_ship_canvas")
-                        ) {
-                            drawCustomizableSpaceshipArt(
-                                style = customization.selectedSpaceshipStyle,
-                                colorStyle = customization.selectedSpaceshipColor,
-                                thrustPulse = twinklePhase
-                            )
-                        }
+                        )
 
                         if (feedbackMessage.isNotEmpty() && !showCelebration) {
                             Surface(
@@ -692,7 +725,7 @@ fun SpaceAdventureGameScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Big ≥64dp D-Pad Steering Row + Touch Hint
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -701,7 +734,7 @@ fun SpaceAdventureGameScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CircularIconButton3D(
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    icon = Icons.Filled.ArrowBack,
                     onClick = { steerShip(-0.10f, 0f) },
                     size = 64.dp,
                     backgroundColor = DeepBlue,
@@ -728,7 +761,7 @@ fun SpaceAdventureGameScreen(
                     testTag = "space_down"
                 )
                 CircularIconButton3D(
-                    icon = Icons.AutoMirrored.Filled.ArrowForward,
+                    icon = Icons.Filled.ArrowForward,
                     onClick = { steerShip(0.10f, 0f) },
                     size = 64.dp,
                     backgroundColor = DeepBlue,
@@ -736,6 +769,7 @@ fun SpaceAdventureGameScreen(
                     contentDescription = "تَحَرَّكْ يَمِينًا",
                     testTag = "space_right"
                 )
+            }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -774,7 +808,7 @@ fun SpaceAdventureGameScreen(
             title = "رَائِدُ فَضَاءٍ بَطَلٌ!",
             subtitle = "اسْتَكْشَفْتَ ${finalRes?.correctCount ?: 0} كَوَاكِبَ بِمَجْمُوعِ ${finalRes?.score ?: 0} نُقْطَةً",
             earnedStars = finalRes?.earnedStars ?: 0,
-            companion = CharacterCompanion.ROBOT,
+            companion = companion,
             unlockedBadges = finalRes?.rewardEvent?.unlockedCosmetics?.map { it.titleArabic } ?: emptyList(),
             primaryButtonText = "تَابِعِ الْمُغَامَرَةَ",
             onPlayAgain = { startFreshSession() },

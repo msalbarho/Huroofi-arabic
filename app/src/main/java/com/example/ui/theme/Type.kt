@@ -22,60 +22,70 @@ val TajawalFontFamily = FontFamily(
     Font(R.font.tajawal, FontWeight.Bold)
 )
 
-// Generous line heights ensure Arabic Tashkeel (فتحة، ضمة، كسرة، شدة) never clips vertically
+// IBM Plex Sans Arabic 1.101 is bundled under the SIL Open Font License 1.1.
+// The license text is in assets/licenses/IBMPlexSansArabic-OFL.txt.
+val HuroofiFontFamily = FontFamily(
+    Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_arabic_regular, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_arabic_semibold, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_sans_arabic_bold, FontWeight.Bold),
+    Font(R.font.ibm_plex_sans_arabic_bold, FontWeight.ExtraBold)
+)
+
+// Generous line heights keep Arabic tashkeel from clipping above or below the letters.
 val Typography = Typography(
     displayLarge = TextStyle(
-        fontFamily = CairoFontFamily,
-        fontWeight = FontWeight.ExtraBold,
+        fontFamily = HuroofiFontFamily,
+        fontWeight = FontWeight.Bold,
         fontSize = 48.sp,
-        lineHeight = 66.sp
+        lineHeight = 68.sp
     ),
     displayMedium = TextStyle(
-        fontFamily = CairoFontFamily,
+        fontFamily = HuroofiFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
-        lineHeight = 50.sp
+        lineHeight = 52.sp
     ),
     headlineLarge = TextStyle(
-        fontFamily = CairoFontFamily,
+        fontFamily = HuroofiFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 28.sp,
-        lineHeight = 40.sp
+        lineHeight = 42.sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = CairoFontFamily,
+        fontFamily = HuroofiFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
-        lineHeight = 32.sp
+        lineHeight = 34.sp
     ),
     titleLarge = TextStyle(
-        fontFamily = CairoFontFamily,
+        fontFamily = HuroofiFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
-        lineHeight = 29.sp
+        lineHeight = 32.sp
     ),
     titleMedium = TextStyle(
-        fontFamily = CairoFontFamily,
+        fontFamily = HuroofiFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 17.sp,
-        lineHeight = 26.sp
+        lineHeight = 28.sp
     ),
     bodyLarge = TextStyle(
-        fontFamily = TajawalFontFamily,
-        fontWeight = FontWeight.Medium,
+        fontFamily = HuroofiFontFamily,
+        fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
-        lineHeight = 25.sp
+        lineHeight = 28.sp
     ),
     bodyMedium = TextStyle(
-        fontFamily = TajawalFontFamily,
+        fontFamily = HuroofiFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
-        lineHeight = 22.sp
+        lineHeight = 24.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = CairoFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontFamily = HuroofiFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 15.sp,
-        lineHeight = 22.sp
+        lineHeight = 24.sp
     )
 )

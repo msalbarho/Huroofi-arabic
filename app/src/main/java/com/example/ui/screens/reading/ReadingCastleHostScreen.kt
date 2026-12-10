@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.sp
 import com.example.audio.TtsArabicStatus
 import com.example.data.local.LetterProgressEntity
 import com.example.data.local.SkillProgressEntity
-import com.example.data.model.CharacterCompanion
 import com.example.engine.ActivityType
 import com.example.engine.SkillType
 import com.example.reading.ArabicReadingEngine
@@ -62,7 +61,8 @@ import com.example.reading.ReadingRoomId
 import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
-import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiPoseFigure
+import com.example.ui.components.LearningMoment
 import com.example.ui.components.MascotMood
 import com.example.ui.theme.ButtonGoldShadow
 import com.example.ui.theme.ButtonGoldTop
@@ -354,10 +354,10 @@ private fun ReadingRoomShell(
                         modifier = Modifier.padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        HuroofiMascot(
-                            companion = CharacterCompanion.ROBOT,
+                        HuroofiPoseFigure(
+                            moment = LearningMoment.READING,
                             mood = roboMood,
-                            size = 46.dp,
+                            height = 88.dp,
                             onClick = { onSpeakGuide(roboMessage) }
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -382,7 +382,7 @@ private fun ReadingRoomShell(
                             backgroundColor = ButtonGoldTop,
                             shadowColor = ButtonGoldShadow,
                             iconTint = TextDark,
-                            contentDescription = "تَلْمِيحٌ مِن رُوبُو",
+                            contentDescription = "تَلْمِيحٌ",
                             testTag = "reading_room_hint_button"
                         )
                         Spacer(modifier = Modifier.width(6.dp))

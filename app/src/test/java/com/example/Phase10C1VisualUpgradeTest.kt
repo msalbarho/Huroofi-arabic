@@ -42,7 +42,42 @@ class Phase10C1VisualUpgradeTest {
     val composeRule = createComposeRule()
 
     private val expectedWebpDrawables = listOf(
-        "huroofi_characters",
+        "img_zaid_welcome_full",
+        "img_zaid_explaining",
+        "img_zaid_encouraging",
+        "img_zaid_success",
+        "img_zaid_reading",
+        "img_zaid_writing",
+        "img_zaid_thinking",
+        "img_zaid_helping",
+        "img_sara_welcome_full",
+        "img_sara_thinking",
+        "img_sara_explaining",
+        "img_sara_encouraging",
+        "img_sara_success",
+        "img_sara_helping",
+        "img_sara_reading",
+        "img_sara_writing",
+        "img_robo_welcome_full",
+        "img_robo_thinking",
+        "img_robo_encouraging",
+        "img_robo_success",
+        "img_robo_reading",
+        "img_robo_explaining",
+        "img_robo_helping",
+        "img_robo_writing",
+        "world_letters",
+        "world_writing",
+        "world_words",
+        "world_pronunciation",
+        "world_games",
+        "world_reading",
+        "world_stories",
+        "world_achievements",
+        "world_harakat",
+        "world_sound_discrimination",
+        "world_map_background_01",
+        "world_map_background_02",
         "img_zaid_portrait",
         "img_sara_portrait",
         "img_robo_portrait",
@@ -66,10 +101,10 @@ class Phase10C1VisualUpgradeTest {
     )
 
     @Test
-    fun all21WebpDrawablesAndBundledIconLoadCleanly_andZeroJpgOrReferenceSheetsInRes() {
+    fun allWebpDrawablesAndBundledIconLoadCleanly_andZeroJpgOrReferenceSheetsInRes() {
         val context = ApplicationProvider.getApplicationContext<Context>()
 
-        assertEquals(21, expectedWebpDrawables.size)
+        assertEquals(56, expectedWebpDrawables.size)
         expectedWebpDrawables.forEach { resName ->
             val resId = context.resources.getIdentifier(resName, "drawable", context.packageName)
             assertNotEquals("Missing drawable resource: $resName", 0, resId)
@@ -203,7 +238,7 @@ class Phase10C1VisualUpgradeTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("world_letters").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("world_games").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("home_continue_adventure_button").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("home_continue_adventure_button").assertIsDisplayed()
     }
 
     @Test

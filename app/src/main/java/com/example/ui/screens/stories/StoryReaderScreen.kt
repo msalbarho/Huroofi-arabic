@@ -72,7 +72,6 @@ import androidx.compose.ui.unit.sp
 import com.example.audio.ActiveAudioState
 import com.example.audio.AudioCatalog
 import com.example.audio.TtsArabicStatus
-import com.example.data.model.CharacterCompanion
 import com.example.engine.ActivityType
 import com.example.engine.SkillType
 import com.example.reading.ArabicReadingEngine
@@ -85,7 +84,8 @@ import com.example.ui.components.Huroofi3DButton
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiGlossyStarRow
-import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiPoseFigure
+import com.example.ui.components.LearningMoment
 import com.example.ui.components.HuroofiRewardChestGraphic
 import com.example.ui.components.HuroofiStarCounter
 import com.example.ui.components.HuroofiWoodHeaderBanner
@@ -656,10 +656,10 @@ fun StoryReaderScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    HuroofiMascot(
-                                        companion = CharacterCompanion.GIRL,
+                                    HuroofiPoseFigure(
+                                        moment = LearningMoment.ACHIEVEMENT,
                                         mood = MascotMood.CELEBRATING,
-                                        size = 70.dp
+                                        height = 108.dp
                                     )
                                     HuroofiRewardChestGraphic(
                                         isOpen = true,
@@ -733,10 +733,10 @@ fun StoryReaderScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        HuroofiMascot(
-                                            companion = CharacterCompanion.GIRL,
-                                            mood = if (questionAnsweredCorrect) MascotMood.CELEBRATING else MascotMood.HAPPY,
-                                            size = 48.dp
+                                        HuroofiPoseFigure(
+                                            moment = LearningMoment.EXERCISE,
+                                            mood = if (questionAnsweredCorrect) MascotMood.CELEBRATING else MascotMood.THINKING,
+                                            height = 88.dp
                                         )
                                         Column {
                                             Text(

@@ -1,11 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -62,26 +56,33 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.displayGraphemeCount
 import com.example.R
 import com.example.audio.AudioCatalog
 import com.example.audio.SoundEffectType
+import com.example.audio.SpeechSegment
 import com.example.data.local.GameRecordEntity
 import com.example.data.local.LearningAttemptEntity
 import com.example.data.local.LetterProgressEntity
 import com.example.data.local.SkillProgressEntity
-import com.example.data.model.CharacterCompanion
 import com.example.engine.MasteryCalculator
 import com.example.engine.SkillType
 import com.example.game.ArabicWordUtils
@@ -99,17 +100,14 @@ import com.example.game.GameResult
 import com.example.game.GameSessionState
 import com.example.game.GameType
 import com.example.ui.components.ButtonStyle3D
-import com.example.ui.components.FishingBoatCanvas
-import com.example.ui.components.FishingFishCanvas
-import com.example.ui.components.FishingLakeWaterCanvas
+import com.example.ui.components.CharacterPose
+import com.example.ui.components.LocalSelectedCompanion
+import com.example.ui.components.characterPoseDrawable
 import com.example.ui.components.Huroofi3DButton
-import com.example.ui.components.HuroofiAnimatedBackground
-import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiCelebrationOverlay
 import com.example.ui.components.HuroofiGameHUD
 import com.example.ui.components.HuroofiPauseDialog
-import com.example.ui.components.drawFishingRodOverlay
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
@@ -119,7 +117,6 @@ import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepBlue
 import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
-import com.example.ui.theme.GoldBevelDark
 import com.example.ui.theme.GoldBevelMid
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
@@ -140,6 +137,9 @@ fun LetterFishingGameScreen(
     onSpeak: (String) -> Unit,
     onPlaySfx: (SoundEffectType) -> Unit = {},
     onStopAudio: () -> Unit = {},
+    onSpeakSegments: (List<SpeechSegment>) -> Unit = { segments ->
+        onSpeak(segments.joinToString(" ") { it.text }.trim())
+    },
     lettersProgress: List<LetterProgressEntity> = emptyList(),
     skillProgress: List<SkillProgressEntity> = emptyList(),
     recentAttempts: List<LearningAttemptEntity> = emptyList(),
@@ -197,17 +197,6 @@ fun LetterFishingGameScreen(
     val activeChallenge = session.currentChallenge
     val animationsActive = LocalAnimationsActive.current
 
-    val wavePhase = if (animationsActive && session.pauseState == GamePauseState.RUNNING) {
-        val inf = rememberInfiniteTransition(label = "fishing_wave")
-        val v by inf.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart),
-            label = "fishing_wave_phase"
-        )
-        v
-    } else 0f
-
     // Gentle continuous swim loop — paused cleanly when game paused or reduced motion enabled
     LaunchedEffect(session.pauseState, animationsActive, session.currentChallengeIndex) {
         if (session.pauseState == GamePauseState.RUNNING && animationsActive) {
@@ -227,12 +216,12 @@ fun LetterFishingGameScreen(
     LaunchedEffect(session.currentChallengeIndex, session.sessionId) {
         if (activeChallenge != null && session.pauseState == GamePauseState.RUNNING) {
             feedbackBanner = null
-            onSpeak(
-                if (session.currentChallengeIndex == 0) {
-                    (AudioCatalog.getClip("instruction_letter_fishing")?.arabicScriptWithTashkeel ?: "") +
-                        " " + activeChallenge.target.spokenPromptArabic
-                } else {
-                    activeChallenge.target.spokenPromptArabic
+            onSpeakSegments(
+                buildList {
+                    if (session.currentChallengeIndex == 0) {
+                        AudioCatalog.getClip("instruction_letter_fishing")?.let { add(SpeechSegment(it.arabicScriptWithTashkeel, it.id)) }
+                    }
+                    add(SpeechSegment(activeChallenge.target.spokenPromptArabic))
                 }
             )
         }
@@ -356,19 +345,22 @@ fun LetterFishingGameScreen(
         }
     }
 
-    val lake = customization.selectedFishingLake
-    val boat = customization.selectedFishingBoat
-    val rod = customization.selectedFishingRod
+    val companion = LocalSelectedCompanion.current
+    val screen = LocalConfiguration.current
+    val fishWidth = when {
+        screen.screenWidthDp >= 840 -> 136.dp
+        screen.screenWidthDp >= 600 -> 120.dp
+        screen.screenWidthDp > screen.screenHeightDp -> 92.dp
+        else -> 112.dp
+    }
+    val fishHeight = fishWidth * 0.62f
 
     Box(modifier = modifier.fillMaxSize()) {
-        HuroofiAnimatedBackground(variant = HuroofiBackgroundVariant.MEADOW_ISLAND)
         Image(
             painter = painterResource(id = R.drawable.img_letter_fishing_bg),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .alpha(0.24f)
+            modifier = Modifier.fillMaxSize()
         )
 
         Column(
@@ -532,14 +524,15 @@ fun LetterFishingGameScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Interactive Animated Fishing Pond
-                BoxWithConstraints(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = GoldBevelDark.copy(alpha = 0.25f))
-                        .clip(RoundedCornerShape(28.dp))
-                        .border(3.5.dp, GoldBevelMid, RoundedCornerShape(28.dp))
+                ) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .fillMaxSize()
                         .pointerInput(activeChallenge.challengeId) {
                             detectDragGestures { change, _ ->
                                 change.consume()
@@ -562,77 +555,119 @@ fun LetterFishingGameScreen(
                     val pondH = maxHeight
                     val density = LocalDensity.current
 
-                    FishingLakeWaterCanvas(
-                        lake = lake,
-                        wavePhase = wavePhase,
-                        modifier = Modifier.fillMaxSize()
+                    Image(
+                        painter = painterResource(R.drawable.lf_lily),
+                        contentDescription = null,
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp).size(72.dp)
                     )
-
-                    // Floating Boat on top water crest
-                    FishingBoatCanvas(
-                        boat = boat,
+                    Image(
+                        painter = painterResource(R.drawable.lf_plant),
+                        contentDescription = null,
+                        modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp).size(78.dp)
+                    )
+                    Image(
+                        painter = painterResource(R.drawable.lf_boat),
+                        contentDescription = "الْقَارِبُ",
                         modifier = Modifier
-                            .size(width = 112.dp, height = 68.dp)
                             .align(Alignment.TopCenter)
-                            .offset(y = 2.dp)
+                            .padding(top = 4.dp)
+                            .size(width = if (screen.screenWidthDp >= 600) 150.dp else 124.dp, height = 78.dp)
+                    )
+                    Image(
+                        painter = painterResource(R.drawable.lf_rod),
+                        contentDescription = "الصَّنَّارَةُ",
+                        modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 36.dp).size(86.dp)
+                    )
+                    Image(
+                        painter = painterResource(
+                            characterPoseDrawable(
+                                companion,
+                                if (roundResolved) CharacterPose.SUCCESS else CharacterPose.HELPING
+                            )
+                        ),
+                        contentDescription = companion.arabicName,
+                        modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).size(64.dp)
+                    )
+                    Image(
+                        painter = painterResource(R.drawable.lf_bucket),
+                        contentDescription = "سَلَّةُ الصَّيْدِ",
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).size(72.dp).testTag("fishing_bucket")
                     )
 
-                    // Fish swimming in distinct non-overlapping horizontal lanes
                     activeChallenge.options.forEachIndexed { idx, opt ->
-                        val (xNorm, yNorm) = fishLaneNorm(idx, activeChallenge.options.size, activeChallenge.difficulty.speedMultiplier)
+                        val (laneX, laneY) = fishLaneNorm(idx, activeChallenge.options.size, activeChallenge.difficulty.speedMultiplier)
                         val isCaught = opt.id in caughtFishIds
                         val isFled = opt.id in gentlyFledFishIds
                         val species = FishingFishSpecies.fromId(opt.animalId)
                         val facingRight = idx % 2 == 0
                         val hintHighlight = session.currentChallengeHintLevel > 0 && opt.isCorrect
-
-                        val fishWidth = 104.dp
-                        val fishHeight = 58.dp
-                        val fishPxX = with(density) { (pondW * xNorm - fishWidth / 2).toPx() }.roundToInt()
-                        val fishPxY = with(density) { (pondH * yNorm - fishHeight / 2).toPx() }.roundToInt()
+                        val xNorm = if (isCaught) 0.78f else laneX
+                        val yNorm = if (isCaught) 0.78f else laneY
+                        val shownW = if (isCaught) 52.dp else fishWidth
+                        val shownH = if (isCaught) 34.dp else fishHeight
+                        val fishPxX = with(density) { (pondW * xNorm - shownW / 2).toPx() }.roundToInt()
+                        val fishPxY = with(density) { (pondH * yNorm - shownH / 2).toPx() }.roundToInt()
 
                         Box(
                             modifier = Modifier
                                 .offset { IntOffset(fishPxX, fishPxY) }
-                                .size(width = fishWidth, height = fishHeight)
-                                .alpha(if (isCaught || isFled) 0.24f else 1f)
+                                .size(width = shownW, height = shownH)
+                                .alpha(if (isFled) 0.28f else 1f)
+                                .border(
+                                    width = if (hintHighlight && !isCaught) 3.dp else 0.dp,
+                                    color = if (hintHighlight) ButtonGoldTop else Color.Transparent,
+                                    shape = RoundedCornerShape(18.dp)
+                                )
                                 .clickable(enabled = !isCaught && !isFled && !roundResolved) {
-                                    handleCatchAttempt(opt, Offset(xNorm, yNorm))
+                                    handleCatchAttempt(opt, Offset(laneX, laneY))
                                 }
                                 .testTag("fishing_fish_$idx"),
                             contentAlignment = Alignment.Center
                         ) {
-                            FishingFishCanvas(
-                                species = species,
-                                facingRight = facingRight,
-                                swimPhase = (wavePhase + idx * 0.22f) % 1f,
-                                modifier = Modifier.fillMaxSize()
+                            Image(
+                                painter = painterResource(fishingArt(species)),
+                                contentDescription = species.arabicName,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer { scaleX = if (facingRight) -1f else 1f },
+                                contentScale = ContentScale.Fit
                             )
-                            Surface(
-                                shape = CircleShape,
-                                color = if (hintHighlight) ButtonGoldTop else CardWhite.copy(alpha = 0.94f),
-                                shadowElevation = 2.dp,
-                                border = BorderStroke(1.5.dp, if (hintHighlight) FreshGreen else DeepBlue.copy(alpha = 0.25f))
-                            ) {
+                            if (!isCaught) {
                                 Text(
                                     text = opt.displayText,
-                                    fontSize = if (opt.displayText.length <= 3) 18.sp else 12.sp,
+                                    fontSize = if (displayGraphemeCount(opt.displayText) <= 2) 22.sp else 13.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = DeepBlue,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    color = Color(0xFF1E3A5F),
+                                    textAlign = TextAlign.Center,
+                                    style = TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.White, blurRadius = 8f))
                                 )
                             }
                         }
                     }
 
-                    // Interactive Fishing Rod + Curved Line + Lure/Net Overlay
+                    val bobberX = with(density) { (pondW * lureX - 18.dp).toPx() }.roundToInt()
+                    val bobberY = with(density) { (pondH * lureY - 18.dp).toPx() }.roundToInt()
+                    Image(
+                        painter = painterResource(R.drawable.lf_bobber),
+                        contentDescription = "الطُّعْمُ",
+                        modifier = Modifier.offset { IntOffset(bobberX, bobberY) }.size(36.dp)
+                    )
+
                     Canvas(modifier = Modifier.fillMaxSize()) {
-                        drawFishingRodOverlay(
-                            rodStyle = rod,
-                            anchorNormalized = Offset(0.56f, 0.14f),
-                            lureNormalized = Offset(lureX, lureY)
+                        val start = Offset(size.width * 0.20f, size.height * 0.16f)
+                        val end = Offset(size.width * lureX, size.height * lureY)
+                        val line = Path().apply {
+                            moveTo(start.x, start.y)
+                            quadraticTo((start.x + end.x) * 0.5f, (start.y + end.y) * 0.35f, end.x, end.y)
+                        }
+                        drawPath(
+                            path = line,
+                            color = Color.White.copy(alpha = 0.85f),
+                            style = Stroke(width = 3f, cap = StrokeCap.Round)
                         )
                     }
+                }
+                }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -682,7 +717,7 @@ fun LetterFishingGameScreen(
             title = "صَيَّادُ الْحُرُوفِ الْمَاهِرُ!",
             subtitle = "اصْطَدْتَ الْأَسْمَاكَ الصَّحِيحَةَ وَجَمَعْتَ أَنْوَاعًا جَدِيدَةً!",
             earnedStars = completionResult?.earnedStars ?: 0,
-            companion = CharacterCompanion.ROBOT,
+            companion = companion,
             unlockedBadges = completionResult?.rewardEvent?.unlockedCosmetics?.map { it.titleArabic } ?: emptyList(),
             onPlayAgain = {
                 onClearSession()
@@ -776,7 +811,11 @@ private fun LetterFishingCustomizeDialog(
                             .testTag("fishing_boat_${boat.id}")
                     ) {
                         Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            FishingBoatCanvas(boat = boat, modifier = Modifier.size(48.dp, 32.dp))
+                            Image(
+                                painter = painterResource(R.drawable.lf_boat),
+                                contentDescription = boat.arabicName,
+                                modifier = Modifier.size(48.dp, 32.dp)
+                            )
                             Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(boat.arabicName, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = DeepBlue)
@@ -823,10 +862,9 @@ private fun LetterFishingCustomizeDialog(
                             modifier = Modifier.weight(1f)
                         ) {
                             Column(modifier = Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                FishingFishCanvas(
-                                    species = species,
-                                    facingRight = true,
-                                    swimPhase = 0f,
+                                Image(
+                                    painter = painterResource(fishingArt(species)),
+                                    contentDescription = species.arabicName,
                                     modifier = Modifier
                                         .size(40.dp, 26.dp)
                                         .alpha(if (caught) 1f else 0.3f)
@@ -849,4 +887,12 @@ private fun LetterFishingCustomizeDialog(
             }
         }
     }
+}
+
+private fun fishingArt(species: FishingFishSpecies): Int = when (species) {
+    FishingFishSpecies.SUNFISH -> R.drawable.lf_sunfish
+    FishingFishSpecies.CORAL_FIN -> R.drawable.lf_coral
+    FishingFishSpecies.AZURE_SWIMMER -> R.drawable.lf_azure
+    FishingFishSpecies.EMERALD_KOI -> R.drawable.lf_koi
+    FishingFishSpecies.GOLDEN_STARFISH_FIN -> R.drawable.lf_golden
 }

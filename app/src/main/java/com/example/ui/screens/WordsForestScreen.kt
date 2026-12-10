@@ -85,14 +85,14 @@ import com.example.audio.AudioCatalog
 import com.example.data.curriculum.ArabicVocabularyCatalog
 import com.example.data.curriculum.VocabularyCategory
 import com.example.data.curriculum.VocabularyEntry
-import com.example.data.model.CharacterCompanion
 import com.example.ui.components.ButtonStyle3D
 import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.Huroofi3DButton
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
-import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiPoseFigure
+import com.example.ui.components.LearningMoment
 import com.example.ui.components.HuroofiStarCounter
 import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
@@ -477,6 +477,12 @@ private fun WordsChallengeModal(
                 Spacer(modifier = Modifier.height(14.dp))
                 if (answeredCorrectly == true) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        HuroofiPoseFigure(
+                            moment = LearningMoment.ACHIEVEMENT,
+                            mood = MascotMood.CELEBRATING,
+                            height = 84.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
@@ -516,10 +522,10 @@ private fun WordsChallengeModal(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        HuroofiMascot(
-                            companion = CharacterCompanion.BOY,
+                        HuroofiPoseFigure(
+                            moment = LearningMoment.RETRY,
                             mood = MascotMood.ENCOURAGING,
-                            size = 42.dp
+                            height = 84.dp
                         )
                         Text(
                             text = "حَاوِلْ مَرَّةً أُخْرَى!",

@@ -460,7 +460,8 @@ object ArabicVocabularyCatalog {
                 }
             }.distinct()
             val clipId = seed.existingAudioClipId ?: "vocab_${seed.id}"
-            val hasVerifiedArt = HuroofiArtworkRegistry.hasDedicatedIllustration(seed.word)
+            val artworkKey = seed.id.takeIf { HuroofiArtworkRegistry.vocabularyDrawable(it) != null }
+                ?: seed.word.takeIf(HuroofiArtworkRegistry::hasDedicatedIllustration)
             val distractors = idsByCategory[seed.category]
                 .orEmpty()
                 .filter { it != seed.id }
@@ -476,8 +477,8 @@ object ArabicVocabularyCatalog {
                 targetLetters = letters,
                 primaryLetter = seed.primaryLetter,
                 audioClipId = clipId,
-                visualAssetKey = if (hasVerifiedArt) seed.word else null,
-                hasVerifiedVisualAsset = hasVerifiedArt,
+                visualAssetKey = artworkKey,
+                hasVerifiedVisualAsset = artworkKey != null,
                 linkedActivities = defaultActivities,
                 distractorIds = distractors
             )

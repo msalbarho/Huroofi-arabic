@@ -7,7 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,12 +28,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,22 +56,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.audio.AudioCatalog
 import com.example.audio.SoundEffectType
+import com.example.audio.SpeechSegment
 import com.example.data.local.GameRecordEntity
 import com.example.data.local.LearningAttemptEntity
 import com.example.data.local.LetterProgressEntity
 import com.example.data.local.SkillProgressEntity
-import com.example.data.model.CharacterCompanion
 import com.example.engine.MasteryCalculator
 import com.example.engine.SkillType
 import com.example.game.ArabicWordUtils
@@ -82,15 +89,15 @@ import com.example.game.GamePauseState
 import com.example.game.GameResult
 import com.example.game.GameSessionState
 import com.example.game.GameType
-import com.example.ui.components.HuroofiAnimatedBackground
-import com.example.ui.components.HuroofiBackgroundVariant
-import com.example.ui.components.HuroofiBalloonVisual
+import com.example.ui.components.Huroofi3DButton
+import com.example.ui.components.HuroofiCartoonIllustration
 import com.example.ui.components.HuroofiCelebrationOverlay
 import com.example.ui.components.HuroofiGameHUD
 import com.example.ui.components.HuroofiMascot
 import com.example.ui.components.HuroofiPauseDialog
+import com.example.ui.components.LocalSelectedCompanion
 import com.example.ui.components.MascotMood
-import com.example.ui.components.SimpleCosmeticPickerDialog
+import com.example.ui.components.ButtonStyle3D
 import com.example.ui.theme.AmberDark
 import com.example.ui.theme.ButtonGoldTop
 import com.example.ui.theme.CardWhite
@@ -103,7 +110,6 @@ import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.FreshGreen
 import com.example.ui.theme.GoldBevelDark
 import com.example.ui.theme.GoldBevelMid
-import com.example.ui.theme.GoldenYellow
 import com.example.ui.theme.LocalAnimationsActive
 import com.example.ui.theme.MintLight
 import com.example.ui.theme.SkyBlue
@@ -125,6 +131,52 @@ private data class BalloonNodeUi(
     val phaseSeed: Float
 )
 
+private fun balloonPaletteKey(color: Color): String {
+    val r = color.red
+    val g = color.green
+    val b = color.blue
+    return when {
+        g > r && g > b -> "green"
+        b > r && b > g + 0.08f -> "blue"
+        r > 0.72f && g > 0.55f && b < 0.35f -> "gold"
+        r > 0.70f && g > 0.38f && b < 0.42f -> "peach"
+        r > 0.35f && b > 0.45f && g < 0.45f -> "lavender"
+        else -> "pink"
+    }
+}
+
+private fun balloonArt(shape: BalloonShapeStyle, color: Color): Int {
+    val key = balloonPaletteKey(color)
+    return when (shape) {
+        BalloonShapeStyle.ROUND -> when (key) {
+            "green" -> R.drawable.bp_round_green
+            "blue" -> R.drawable.bp_round_blue
+            "gold" -> R.drawable.bp_round_gold
+            "peach" -> R.drawable.bp_round_peach
+            "lavender" -> R.drawable.bp_round_lavender
+            else -> R.drawable.bp_round_pink
+        }
+        BalloonShapeStyle.STAR -> if (key == "blue" || key == "lavender") {
+            R.drawable.bp_star_lavender
+        } else {
+            R.drawable.bp_star_pink
+        }
+        BalloonShapeStyle.HEART -> when (key) {
+            "blue" -> R.drawable.bp_heart_blue
+            "peach", "gold" -> R.drawable.bp_heart_peach
+            else -> R.drawable.bp_heart_pink
+        }
+        BalloonShapeStyle.CLOUD -> R.drawable.bp_cloud
+    }
+}
+
+private fun balloonPreviewArt(shape: BalloonShapeStyle): Int = when (shape) {
+    BalloonShapeStyle.ROUND -> R.drawable.bp_round_pink
+    BalloonShapeStyle.STAR -> R.drawable.bp_star_pink
+    BalloonShapeStyle.HEART -> R.drawable.bp_heart_blue
+    BalloonShapeStyle.CLOUD -> R.drawable.bp_cloud
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BalloonPopGameScreen(
@@ -141,6 +193,9 @@ fun BalloonPopGameScreen(
     onSpeak: (String) -> Unit,
     onPlaySfx: (SoundEffectType) -> Unit = {},
     onStopAudio: () -> Unit = {},
+    onSpeakSegments: (List<SpeechSegment>) -> Unit = { segments ->
+        onSpeak(segments.joinToString(" ") { it.text }.trim())
+    },
     lettersProgress: List<LetterProgressEntity> = emptyList(),
     skillProgress: List<SkillProgressEntity> = emptyList(),
     recentAttempts: List<LearningAttemptEntity> = emptyList(),
@@ -159,6 +214,7 @@ fun BalloonPopGameScreen(
     modifier: Modifier = Modifier
 ) {
     val animationsActive = LocalAnimationsActive.current
+    val companion = LocalSelectedCompanion.current
     val scope = rememberCoroutineScope()
     val masteredCount = remember(lettersProgress) {
         lettersProgress.count { it.masteryPercent >= MasteryCalculator.MASTERY_THRESHOLD }
@@ -250,7 +306,14 @@ fun BalloonPopGameScreen(
             mascotMood = MascotMood.HAPPY
             isRoundTransitioning = false
             onSaveSession(session)
-            onSpeak(ch.target.spokenPromptArabic)
+            onSpeakSegments(
+                buildList {
+                    if (session.currentChallengeIndex == 0) {
+                        AudioCatalog.getClip("instruction_balloon_pop")?.let { add(SpeechSegment(it.arabicScriptWithTashkeel, it.id)) }
+                    }
+                    add(SpeechSegment(ch.target.spokenPromptArabic))
+                }
+            )
         }
     }
 
@@ -370,7 +433,40 @@ fun BalloonPopGameScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        HuroofiAnimatedBackground(variant = HuroofiBackgroundVariant.DEFAULT_SKY)
+        Image(
+            painter = painterResource(R.drawable.bp_bg_sky),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Image(
+            painter = painterResource(R.drawable.bp_cloud_decor),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 8.dp, top = 92.dp)
+                .width(92.dp)
+        )
+        Image(
+            painter = painterResource(R.drawable.bp_cloud),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 4.dp, bottom = 78.dp)
+                .width(78.dp)
+        )
+        Image(
+            painter = painterResource(R.drawable.bp_bunting),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 6.dp)
+                .fillMaxWidth()
+                .height(42.dp)
+        )
 
         Column(
             modifier = Modifier
@@ -421,7 +517,7 @@ fun BalloonPopGameScreen(
                         modifier = Modifier.weight(1f)
                     ) {
                         HuroofiMascot(
-                            companion = CharacterCompanion.GIRL,
+                            companion = companion,
                             mood = mascotMood,
                             size = 46.dp
                         )
@@ -558,22 +654,11 @@ fun BalloonPopGameScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Balloon Sky Stage (gentle bounded float so answers never escape off-screen)
-            Surface(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .shadow(9.dp, RoundedCornerShape(30.dp))
-                    .clip(RoundedCornerShape(30.dp))
-                    .border(3.5.dp, GoldBevelMid, RoundedCornerShape(30.dp)),
-                shape = RoundedCornerShape(30.dp),
-                color = CardWhite.copy(alpha = 0.44f)
             ) {
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(12.dp)
-                ) {
                     val driftAmplitude = when (session.difficulty) {
                         GameDifficulty.BEGINNER -> 6f
                         GameDifficulty.DEVELOPING -> 10f
@@ -599,8 +684,8 @@ fun BalloonPopGameScreen(
 
                             Box(
                                 modifier = Modifier
-                                    .width(102.dp)
-                                    .height(126.dp)
+                                    .width(118.dp)
+                                    .height(148.dp)
                                     .offset(x = dx.dp, y = dy.dp)
                                     .clickable(enabled = !isPopped && !isPaused && !session.isCompleted) {
                                         onBalloonTapped(node)
@@ -609,28 +694,20 @@ fun BalloonPopGameScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (!isPopped) {
-                                    HuroofiBalloonVisual(
+                                    PremiumBalloon(
                                         shapeStyle = customization.selectedBalloonShape,
                                         color = node.color,
                                         label = node.option.displayText,
                                         illustrationKey = node.option.illustrationKey,
-                                        sizeDp = node.sizeDp
+                                        sizeDp = node.sizeDp + 28
                                     )
                                 } else {
-                                    // Vector Starburst Pop Animation
-                                    Canvas(modifier = Modifier.size(68.dp)) {
-                                        val cx = size.width * 0.5f
-                                        val cy = size.height * 0.5f
-                                        val r = size.minDimension * 0.42f
-                                        for (k in 0 until 8) {
-                                            val ang = k * (2f * PI.toFloat() / 8f)
-                                            drawCircle(
-                                                color = if (k % 2 == 0) node.color else GoldenYellow,
-                                                radius = 5.5f,
-                                                center = Offset(cx + cos(ang) * r, cy + sin(ang) * r)
-                                            )
-                                        }
-                                    }
+                                    Image(
+                                        painter = painterResource(R.drawable.bp_pop),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier.size(78.dp)
+                                    )
                                 }
                             }
                         }
@@ -656,26 +733,18 @@ fun BalloonPopGameScreen(
                             )
                         }
                     }
-                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
             Spacer(modifier = Modifier.navigationBarsPadding())
         }
 
-        SimpleCosmeticPickerDialog(
+        BalloonShapePickerDialog(
             visible = showStylePicker,
-            title = "اخْتَرْ شَكْلَ الْبَالُونِ",
-            items = BalloonShapeStyle.values().map { shape ->
-                Triple(
-                    shape.id,
-                    "${shape.arabicName}|${shape.unlockRequirementLabel}",
-                    EducationalGameEngine.isBalloonShapeUnlocked(shape, stars, masteredCount)
-                )
-            },
-            selectedId = customization.selectedBalloonShape.id,
-            accentColor = DeepPurple,
-            onSelect = { id -> onSelectBalloonShape(BalloonShapeStyle.fromId(id)) },
+            selected = customization.selectedBalloonShape,
+            stars = stars,
+            masteredCount = masteredCount,
+            onSelect = { onSelectBalloonShape(it) },
             onDismiss = { showStylePicker = false }
         )
 
@@ -702,7 +771,7 @@ fun BalloonPopGameScreen(
             title = "قَنَّاصُ الْبَالُونَاتِ!",
             subtitle = "أَنْهَيْتَ ${finalRes?.correctCount ?: 0} جَوْلَاتٍ بِمَجْمُوعِ ${finalRes?.score ?: 0} نُقْطَةً",
             earnedStars = finalRes?.earnedStars ?: 0,
-            companion = CharacterCompanion.GIRL,
+            companion = companion,
             unlockedBadges = finalRes?.rewardEvent?.unlockedCosmetics?.map { it.titleArabic } ?: emptyList(),
             primaryButtonText = "تَابِعِ الْمُغَامَرَةَ",
             onPlayAgain = { startFreshSession() },
@@ -711,5 +780,144 @@ fun BalloonPopGameScreen(
                 onNavigateBack()
             }
         )
+    }
+}
+
+@Composable
+private fun PremiumBalloon(
+    shapeStyle: BalloonShapeStyle,
+    color: Color,
+    label: String,
+    illustrationKey: String?,
+    sizeDp: Int
+) {
+    Box(
+        modifier = Modifier.size(width = (sizeDp * 0.92f).dp, height = sizeDp.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(balloonArt(shapeStyle, color)),
+            contentDescription = label,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = (-10).dp)
+                .size((sizeDp * 0.38f).dp)
+                .clip(CircleShape)
+                .background(CardWhite.copy(alpha = 0.92f))
+                .border(1.5.dp, GoldBevelMid, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            if (!illustrationKey.isNullOrBlank()) {
+                HuroofiCartoonIllustration(
+                    key = illustrationKey,
+                    contentDescription = label,
+                    modifier = Modifier.size((sizeDp * 0.28f).dp),
+                    preferPhoto = true
+                )
+            } else {
+                Text(
+                    text = label,
+                    fontSize = if (label.length > 2) 18.sp else 26.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = DeepBlue,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BalloonShapePickerDialog(
+    visible: Boolean,
+    selected: BalloonShapeStyle,
+    stars: Int,
+    masteredCount: Int,
+    onSelect: (BalloonShapeStyle) -> Unit,
+    onDismiss: () -> Unit
+) {
+    if (!visible) return
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("cosmetic_picker_dialog"),
+            shape = RoundedCornerShape(28.dp),
+            color = CardWhite,
+            shadowElevation = 12.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(18.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "اخْتَرْ شَكْلَ الْبَالُونِ",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = DeepBlue
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                BalloonShapeStyle.values().forEach { shape ->
+                    val unlocked = EducationalGameEngine.isBalloonShapeUnlocked(shape, stars, masteredCount)
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable(enabled = unlocked) { onSelect(shape) }
+                            .testTag("cosmetic_option_${shape.id}"),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (shape == selected) DeepPurple.copy(alpha = 0.12f) else Color(0xFFF8FAFC),
+                        border = BorderStroke(
+                            if (shape == selected) 2.dp else 1.dp,
+                            if (shape == selected) DeepPurple else SkyBlueLight
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Image(
+                                painter = painterResource(balloonPreviewArt(shape)),
+                                contentDescription = null,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.size(56.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = shape.arabicName,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = if (unlocked) DeepBlue else Color(0xFF94A3B8),
+                                    fontSize = 14.sp
+                                )
+                                Text(
+                                    text = shape.unlockRequirementLabel,
+                                    fontSize = 11.sp,
+                                    color = DeepPurple
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Huroofi3DButton(
+                    text = "تَمَّ",
+                    onClick = onDismiss,
+                    style = ButtonStyle3D.GREEN,
+                    height = 48.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "cosmetic_done_button"
+                )
+            }
+        }
     }
 }

@@ -65,6 +65,7 @@
     <string name="skill_visual_recognition">التعرف البصري</string>
     <string name="skill_phonetic_recognition">التعرف الصوتي</string>
     <string name="skill_writing">كتابة الحرف</string>
+    <string name="skill_pre_writing">التَّهْيِئَةُ لِلْكِتَابَةِ</string>
     <string name="skill_similar_letters">تمييز الحروف المتشابهة</string>
     <string name="skill_letter_forms">أشكال الحرف ومواضعه</string>
     <string name="skill_harakat">الحركات والتشكيل</string>
@@ -425,7 +426,7 @@
     <string name="profile_age_3_4">٣ - ٤ سنوات</string>
     <string name="profile_age_5_6">٥ - ٦ سنوات</string>
     <string name="profile_age_7_plus">٧+ سنوات</string>
-    <string name="profile_companion_boy">زيد</string>
+    <string name="profile_companion_boy">آدَم</string>
     <string name="profile_companion_girl">سارة</string>
     <string name="profile_companion_robot">روبو</string>
     <string name="profile_color_sky">أزرق السماء</string>

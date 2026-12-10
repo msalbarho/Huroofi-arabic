@@ -15,6 +15,8 @@ import com.example.analytics.RecommendationLaunchTarget
 import com.example.audio.ActiveAudioState
 import com.example.audio.AudioCatalog
 import com.example.audio.AudioChannel
+import com.example.audio.SpeechSegment
+import com.example.audio.SpeechTextContext
 import com.example.audio.AudioPreferencesRepository
 import com.example.audio.AudioSettingsState
 import com.example.audio.EducationalAudioEngine
@@ -120,6 +122,8 @@ sealed class AppScreen {
     object Home : AppScreen()
     data class LetterLearning(val letterIndex: Int = 0) : AppScreen()
     data class LetterTracing(val letterIndex: Int = 0) : AppScreen()
+    data object MotorReadiness : AppScreen()
+    data class WordWriting(val reviewTarget: String? = null) : AppScreen()
     data class PronunciationStudio(val letterIndex: Int = 0) : AppScreen()
     data class PhoneticExercises(val letterIndex: Int = 0) : AppScreen()
     object HarakatValley : AppScreen()
@@ -364,6 +368,12 @@ class HuroofiViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private val _screenStack = MutableStateFlow<List<AppScreen>>(listOf(AppScreen.Splash))
+
+    init {
+        // Playback ownership: audio started while a screen is on top belongs to that screen,
+        // so the screen fading out of a Crossfade cannot stop the incoming screen's clip.
+        audioEngine.ownerTagProvider = { _screenStack.value.lastOrNull() }
+    }
     val currentScreen: StateFlow<AppScreen> = MutableStateFlow<AppScreen>(AppScreen.Splash).also { state ->
         viewModelScope.launch {
             _screenStack.collect { stack ->
@@ -384,6 +394,12 @@ class HuroofiViewModel(application: Application) : AndroidViewModel(application)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val recentAttempts: StateFlow<List<LearningAttemptEntity>> = repository.recentAttemptsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val wordWritingAttempts = activeProfileId.flatMapLatest(repository::wordWritingAttemptsFor)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val motorAttempts = activeProfileId.flatMapLatest(repository::motorAttemptsFor)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val allHandwritingAttempts: StateFlow<List<HandwritingAttemptEntity>> = repository.allHandwritingAttemptsFlow
@@ -865,6 +881,8 @@ class HuroofiViewModel(application: Application) : AndroidViewModel(application)
         val (category, route, target) = when (screen) {
             is AppScreen.LetterLearning -> Triple("LETTERS", "letter_learning", ArabicCurriculum.letters.getOrNull(screen.letterIndex)?.char.orEmpty())
             is AppScreen.LetterTracing -> Triple("WRITING", "letter_tracing", ArabicCurriculum.letters.getOrNull(screen.letterIndex)?.char.orEmpty())
+            AppScreen.MotorReadiness -> Triple("WRITING", "motor_readiness", "")
+            is AppScreen.WordWriting -> Triple("WRITING", "word_writing", screen.reviewTarget.orEmpty())
             is AppScreen.PronunciationStudio -> Triple("PRONUNCIATION", "pronunciation_studio", ArabicCurriculum.letters.getOrNull(screen.letterIndex)?.char.orEmpty())
             is AppScreen.PhoneticExercises -> Triple("PHONETICS", "phonetic_exercises", ArabicCurriculum.letters.getOrNull(screen.letterIndex)?.char.orEmpty())
             is AppScreen.HarakatValley -> Triple("HARAKAT", "harakat", "")
@@ -994,6 +1012,7 @@ class HuroofiViewModel(application: Application) : AndroidViewModel(application)
                     selectLetter(targetIdx)
                     navigateTo(AppScreen.LetterTracing(targetIdx))
                 }
+                action.destination == "word_writing" -> navigateTo(AppScreen.WordWriting(action.targetId))
                 action.destination == "pronunciation_studio" -> {
                     selectLetter(targetIdx)
                     navigateTo(AppScreen.PronunciationStudio(targetIdx))
@@ -1089,6 +1108,11 @@ class HuroofiViewModel(application: Application) : AndroidViewModel(application)
         audioEngine.speakInstructionText(text, channel = AudioChannel.INSTRUCTIONAL)
     }
 
+    /** Free text with a known meaning (word, letter name, haraka...) so a matching local clip is preferred. */
+    fun speakText(text: String, context: SpeechTextContext) {
+        audioEngine.speakInstructionText(text, channel = AudioChannel.INSTRUCTIONAL, context = context)
+    }
+
     fun speakRoboPrompt(clipId: String, fallbackText: String? = null) {
         val spec = AudioCatalog.getClip(clipId)
         if (spec != null) {
@@ -1108,6 +1132,16 @@ class HuroofiViewModel(application: Application) : AndroidViewModel(application)
 
     fun stopInstructionalAudio() {
         audioEngine.stopInstructionalAudio()
+    }
+
+    /** Ordered parts (recorded clip + dynamic text); each part prefers a local clip. */
+    fun speakSegments(segments: List<SpeechSegment>) {
+        audioEngine.speakSegments(segments, channel = AudioChannel.INSTRUCTIONAL)
+    }
+
+    /** onDispose-safe stop: only stops audio that [screen] itself started (see ownerTagProvider). */
+    fun stopInstructionalAudioOwnedBy(screen: AppScreen) {
+        audioEngine.stopInstructionalAudioIfOwnedBy(screen)
     }
 
     fun playSfx(type: SoundEffectType) {
@@ -1243,6 +1277,49 @@ class HuroofiViewModel(application: Application) : AndroidViewModel(application)
             repository.updateKidProfile(profile.copy(companionId = companion.id))
             if (repository.currentActiveProfileId == targetPid) {
                 audioEngine.playClip(AudioCatalog.companionGreetingClipId(companion.id), companion.greeting)
+            }
+        }
+    }
+
+    internal fun recordMotorAttempt(
+        profileId: String,
+        attemptId: String,
+        exerciseId: String,
+        stage: com.example.handwriting.HandwritingStage,
+        result: com.example.handwriting.MotorAssessment,
+        usedHelp: Boolean
+    ) {
+        viewModelScope.launch {
+            val (recorded, rewarded) = repository.recordMotorAttempt(
+                attemptId, exerciseId, stage, result, usedHelp, profileId
+            )
+            if (recorded && repository.currentActiveProfileId == profileId) {
+                if (rewarded) audioEngine.playSfx(SoundEffectType.STAR_EARNED)
+                notifyChallengeFinished(profileId)
+            }
+        }
+    }
+
+    internal fun recordWordWriting(
+        profileId: String,
+        attemptId: String,
+        wordId: String,
+        stage: com.example.handwriting.HandwritingStage,
+        result: com.example.handwriting.WordWritingResult,
+        independent: Boolean,
+        dictation: Boolean
+    ) {
+        viewModelScope.launch {
+            val (recorded, rewarded) = repository.recordWordWriting(
+                attemptId, wordId, stage, result, independent, dictation, profileId
+            )
+            if (recorded && repository.currentActiveProfileId == profileId) {
+                audioEngine.playSfx(when {
+                    rewarded -> SoundEffectType.STAR_EARNED
+                    result.passed -> SoundEffectType.CORRECT
+                    else -> SoundEffectType.GENTLE_RETRY
+                })
+                notifyChallengeFinished(profileId)
             }
         }
     }

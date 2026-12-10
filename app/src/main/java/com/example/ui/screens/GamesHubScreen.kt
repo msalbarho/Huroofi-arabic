@@ -66,7 +66,6 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.audio.AudioCatalog
 import com.example.data.local.GameRecordEntity
-import com.example.data.model.CharacterCompanion
 import com.example.game.GameDifficulty
 import com.example.game.GameRecommendation
 import com.example.game.GameSessionState
@@ -75,7 +74,8 @@ import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
-import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiPoseFigure
+import com.example.ui.components.LearningMoment
 import com.example.ui.components.HuroofiSpeechBubble
 import com.example.ui.components.HuroofiStarCounter
 import com.example.ui.components.HuroofiWoodHeaderBanner
@@ -265,10 +265,10 @@ fun GamesHubScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                HuroofiMascot(
-                    companion = CharacterCompanion.BOY,
+                HuroofiPoseFigure(
+                    moment = LearningMoment.INSTRUCTION,
                     mood = MascotMood.HAPPY,
-                    size = 62.dp
+                    height = 104.dp
                 )
                 HuroofiSpeechBubble(
                     message = "مَرْحَبًا يَا بَطَلُ! اخْتَرْ لُعْبَتَكَ الْمُفَضَّلَةَ وَارْبَحِ النُّجُومَ!",

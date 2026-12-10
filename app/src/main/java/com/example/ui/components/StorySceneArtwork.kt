@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -40,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
@@ -51,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,6 +102,124 @@ fun storyBackdropDrawableRes(backdrop: StoryBackdropKind): Int = when (backdrop)
     StoryBackdropKind.ICE_CREAM_PARLOR -> R.drawable.img_ice_cream_shop_bg
     StoryBackdropKind.ROBOT_WORKSHOP -> R.drawable.img_robot_lab_bg
     StoryBackdropKind.ADVENTURE_ISLAND -> R.drawable.img_letter_adventure_bg
+}
+
+/** Dedicated per-page story illustrations (Phase 03). Null -> legacy backdrop + character layers. */
+fun storyPageSceneDrawable(pageId: String): Int? = when (pageId) {
+    "story_1_p1" -> R.drawable.img_story_lion_mouse
+    "story_1_p2" -> R.drawable.img_story_s1_p2
+    "story_1_p3" -> R.drawable.img_story_s1_p3
+    "story_2_p1" -> R.drawable.img_story_duck_lake
+    "story_2_p2" -> R.drawable.img_story_s2_p2
+    "story_2_p3" -> R.drawable.img_story_s2_p3
+    "story_3_p1" -> R.drawable.img_story_s3_p1
+    "story_3_p2" -> R.drawable.img_story_s3_p2
+    "story_3_p3" -> R.drawable.img_story_s3_p3
+    "story_3_p4" -> R.drawable.img_story_s3_p4
+    "story_4_p1" -> R.drawable.img_story_s4_p1
+    "story_4_p2" -> R.drawable.img_story_s4_p2
+    "story_4_p3" -> R.drawable.img_story_s4_p3
+    "story_4_p4" -> R.drawable.img_story_s4_p4
+    "story_5_p1" -> R.drawable.img_story_s5_p1
+    "story_5_p2" -> R.drawable.img_story_s5_p2
+    "story_5_p3" -> R.drawable.img_story_s5_p3
+    "story_5_p4" -> R.drawable.img_story_s5_p4
+    "story_6_p1" -> R.drawable.img_story_s6_p1
+    "story_6_p2" -> R.drawable.img_story_s6_p2
+    "story_6_p3" -> R.drawable.img_story_s6_p3
+    "story_6_p4" -> R.drawable.img_story_s6_p4
+    "story_7_p1" -> R.drawable.img_story_s7_p1
+    "story_7_p2" -> R.drawable.img_story_s7_p2
+    "story_7_p3" -> R.drawable.img_story_s7_p3
+    "story_7_p4" -> R.drawable.img_story_s7_p4
+    "story_8_p1" -> R.drawable.img_story_s8_p1
+    "story_8_p2" -> R.drawable.img_story_s8_p2
+    "story_8_p3" -> R.drawable.img_story_s8_p3
+    "story_8_p4" -> R.drawable.img_story_s8_p4
+    "story_9_p1" -> R.drawable.img_story_s9_p1
+    "story_9_p2" -> R.drawable.img_story_s9_p2
+    "story_9_p3" -> R.drawable.img_story_s9_p3
+    "story_9_p4" -> R.drawable.img_story_s9_p4
+    "story_9_p5" -> R.drawable.img_story_s9_p5
+    "story_10_p1" -> R.drawable.img_story_s10_p1
+    "story_10_p2" -> R.drawable.img_story_s10_p2
+    "story_10_p3" -> R.drawable.img_story_s10_p3
+    "story_10_p4" -> R.drawable.img_story_s10_p4
+    "story_11_p1" -> R.drawable.img_story_s11_p1
+    "story_11_p2" -> R.drawable.img_story_s11_p2
+    "story_11_p3" -> R.drawable.img_story_s11_p3
+    "story_11_p4" -> R.drawable.img_story_s11_p4
+    "story_12_p1" -> R.drawable.img_story_s12_p1
+    "story_12_p2" -> R.drawable.img_story_s12_p2
+    "story_12_p3" -> R.drawable.img_story_s12_p3
+    "story_12_p4" -> R.drawable.img_story_s12_p4
+    "story_12_p5" -> R.drawable.img_story_s12_p5
+    "story_13_p1" -> R.drawable.img_story_s13_p1
+    "story_13_p2" -> R.drawable.img_story_s13_p2
+    "story_13_p3" -> R.drawable.img_story_s13_p3
+    "story_13_p4" -> R.drawable.img_story_s13_p4
+    "story_14_p1" -> R.drawable.img_story_s14_p1
+    "story_14_p2" -> R.drawable.img_story_s14_p2
+    "story_14_p3" -> R.drawable.img_story_s14_p3
+    "story_14_p4" -> R.drawable.img_story_s14_p4
+    "story_15_p1" -> R.drawable.img_story_s15_p1
+    "story_15_p2" -> R.drawable.img_story_s15_p2
+    "story_15_p3" -> R.drawable.img_story_s15_p3
+    "story_15_p4" -> R.drawable.img_story_s15_p4
+    "story_16_p1" -> R.drawable.img_story_s16_p1
+    "story_16_p2" -> R.drawable.img_story_s16_p2
+    "story_16_p3" -> R.drawable.img_story_s16_p3
+    "story_16_p4" -> R.drawable.img_story_s16_p4
+    "story_16_p5" -> R.drawable.img_story_s16_p5
+    "story_16_p6" -> R.drawable.img_story_s16_p6
+    "story_17_p1" -> R.drawable.img_story_s17_p1
+    "story_17_p2" -> R.drawable.img_story_s17_p2
+    "story_17_p3" -> R.drawable.img_story_s17_p3
+    "story_17_p4" -> R.drawable.img_story_s17_p4
+    "story_17_p5" -> R.drawable.img_story_s17_p5
+    "story_18_p1" -> R.drawable.img_story_s18_p1
+    "story_18_p2" -> R.drawable.img_story_s18_p2
+    "story_18_p3" -> R.drawable.img_story_s18_p3
+    "story_18_p4" -> R.drawable.img_story_s18_p4
+    "story_18_p5" -> R.drawable.img_story_s18_p5
+    "story_19_p1" -> R.drawable.img_story_s19_p1
+    "story_19_p2" -> R.drawable.img_story_s19_p2
+    "story_19_p3" -> R.drawable.img_story_s19_p3
+    "story_19_p4" -> R.drawable.img_story_s19_p4
+    "story_19_p5" -> R.drawable.img_story_s19_p5
+    "story_19_p6" -> R.drawable.img_story_s19_p6
+    "story_20_p1" -> R.drawable.img_story_s20_p1
+    "story_20_p2" -> R.drawable.img_story_s20_p2
+    "story_20_p3" -> R.drawable.img_story_s20_p3
+    "story_20_p4" -> R.drawable.img_story_s20_p4
+    "story_20_p5" -> R.drawable.img_story_s20_p5
+    "story_20_p6" -> R.drawable.img_story_s20_p6
+    else -> null
+}
+
+/** Dedicated story cover illustrations (Phase 03). Null -> legacy backdrop + medallion. */
+fun storyCoverDrawable(storyId: String): Int? = when (storyId) {
+    "story_1" -> R.drawable.img_story_cover_s1
+    "story_2" -> R.drawable.img_story_cover_s2
+    "story_3" -> R.drawable.img_story_cover_s3
+    "story_4" -> R.drawable.img_story_cover_s4
+    "story_5" -> R.drawable.img_story_cover_s5
+    "story_6" -> R.drawable.img_story_cover_s6
+    "story_7" -> R.drawable.img_story_cover_s7
+    "story_8" -> R.drawable.img_story_cover_s8
+    "story_9" -> R.drawable.img_story_cover_s9
+    "story_10" -> R.drawable.img_story_cover_s10
+    "story_11" -> R.drawable.img_story_cover_s11
+    "story_12" -> R.drawable.img_story_cover_s12
+    "story_13" -> R.drawable.img_story_cover_s13
+    "story_14" -> R.drawable.img_story_cover_s14
+    "story_15" -> R.drawable.img_story_cover_s15
+    "story_16" -> R.drawable.img_story_cover_s16
+    "story_17" -> R.drawable.img_story_cover_s17
+    "story_18" -> R.drawable.img_story_cover_s18
+    "story_19" -> R.drawable.img_story_cover_s19
+    "story_20" -> R.drawable.img_story_cover_s20
+    else -> null
 }
 
 @Composable
@@ -184,11 +307,19 @@ fun StoryPageSceneStage(
         label = "story_prop_rot"
     )
 
+    val pageArtRes = storyPageSceneDrawable(page.id)
+
     Column(modifier = modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(216.dp)
+                .align(Alignment.CenterHorizontally)
+                .then(
+                    if (pageArtRes != null) {
+                        Modifier.widthIn(max = 560.dp).fillMaxWidth().aspectRatio(16f / 9f)
+                    } else {
+                        Modifier.fillMaxWidth().height(216.dp)
+                    }
+                )
                 .shadow(8.dp, RoundedCornerShape(24.dp))
                 .clip(RoundedCornerShape(24.dp))
                 .border(
@@ -202,7 +333,7 @@ fun StoryPageSceneStage(
             // Layer 1: Backdrop illustration
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data(storyBackdropDrawableRes(scene.backdrop))
+                    .data(pageArtRes ?: storyBackdropDrawableRes(scene.backdrop))
                     .crossfade(!reduceMotion)
                     .build(),
                 contentDescription = storyTitle,
@@ -210,8 +341,8 @@ fun StoryPageSceneStage(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Layer 2: Soft lighting tint & ground depth
-            Box(
+            // Layer 2: Soft lighting tint & ground depth (legacy backdrops only)
+            if (pageArtRes == null) Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
@@ -244,8 +375,8 @@ fun StoryPageSceneStage(
                 }
             }
 
-            // Layer 3: Characters stage row (foreground)
-            Row(
+            // Layer 3: Characters stage row (foreground; legacy backdrops only)
+            if (pageArtRes == null) Row(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(start = 14.dp, bottom = 14.dp),
@@ -417,6 +548,7 @@ fun StoryBookCover3DCard(
     modifier: Modifier = Modifier
 ) {
     val accent = Color(story.themeColorHex)
+    val coverArtRes = storyCoverDrawable(story.id)
     val levelLabel = when (story.level) {
         StoryLevel.LEVEL_1 -> "مُسْتَوَى ١"
         StoryLevel.LEVEL_2 -> "مُسْتَوَى ٢"
@@ -470,21 +602,22 @@ fun StoryBookCover3DCard(
                     ) {
                         AsyncImage(
                             model = ImageRequest.Builder(LocalContext.current)
-                                .data(storyBackdropDrawableRes(story.coverBackdrop))
+                                .data(coverArtRes ?: storyBackdropDrawableRes(story.coverBackdrop))
                                 .crossfade(true)
                                 .build(),
                             contentDescription = story.titleAr,
                             contentScale = ContentScale.Crop,
+                            alignment = if (coverArtRes != null) BiasAlignment(0f, -0.3f) else Alignment.Center,
                             modifier = Modifier.fillMaxSize()
                         )
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color(0x330F172A))
+                                .background(if (coverArtRes != null) Color(0x140F172A) else Color(0x330F172A))
                         )
 
-                        // Center Cover Medallion
-                        Surface(
+                        // Center Cover Medallion (legacy covers only)
+                        if (coverArtRes == null) Surface(
                             shape = CircleShape,
                             color = CardWhite.copy(alpha = 0.94f),
                             shadowElevation = 4.dp,
@@ -756,10 +889,11 @@ fun MagicalTreehouseLibraryBanner(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
-                                    StoryVisualKeyIcon(
-                                        visualKey = decor.visualKey,
+                                    Image(
+                                        painter = painterResource(libraryDecorArt(decor.id)),
                                         contentDescription = decor.titleAr,
-                                        modifier = Modifier.size(22.dp)
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier.size(36.dp)
                                     )
                                     Text(
                                         text = decor.titleAr,
@@ -775,4 +909,16 @@ fun MagicalTreehouseLibraryBanner(
             }
         }
     }
+}
+
+private fun libraryDecorArt(id: String): Int = when (id) {
+    "decor_lantern" -> R.drawable.reward_decor_lantern
+    "decor_cushion" -> R.drawable.reward_decor_cushion
+    "decor_plant" -> R.drawable.reward_decor_plant
+    "decor_butterfly" -> R.drawable.reward_decor_butterfly
+    "decor_robo_lamp" -> R.drawable.reward_decor_robo_lamp
+    "decor_book_stack" -> R.drawable.reward_decor_book_stack
+    "decor_star_garland" -> R.drawable.reward_decor_star_garland
+    "decor_crown_pillow" -> R.drawable.reward_decor_crown_pillow
+    else -> R.drawable.reward_decor_lantern
 }

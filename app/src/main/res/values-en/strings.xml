@@ -37,6 +37,7 @@
     <string name="skill_visual_recognition">Visual Recognition</string>
     <string name="skill_phonetic_recognition">Phonetic Recognition</string>
     <string name="skill_writing">Letter Writing</string>
+    <string name="skill_pre_writing">Pre-writing readiness</string>
     <string name="skill_similar_letters">Similar Letters Discrimination</string>
     <string name="skill_letter_forms">Letter Positional Forms</string>
     <string name="skill_harakat">Harakat &amp; Diacritics</string>
@@ -379,7 +380,7 @@
     <string name="profile_age_3_4">3–4 years</string>
     <string name="profile_age_5_6">5–6 years</string>
     <string name="profile_age_7_plus">7+ years</string>
-    <string name="profile_companion_boy">Zaid</string>
+    <string name="profile_companion_boy">Adam</string>
     <string name="profile_companion_girl">Sarah</string>
     <string name="profile_companion_robot">Robo</string>
     <string name="profile_color_sky">Sky Blue</string>

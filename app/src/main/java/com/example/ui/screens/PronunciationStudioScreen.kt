@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -67,13 +68,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.example.ui.components.arabicDisplayTextStyle
 import com.example.audio.ActiveAudioState
 import com.example.audio.AudioCatalog
 import com.example.audio.AudioSettingsState
 import com.example.audio.LocalVoiceRecorder
 import com.example.audio.VoicePracticeRecorderState
 import com.example.data.model.ArabicCurriculum
-import com.example.data.model.CharacterCompanion
 import com.example.ui.components.ButtonStyle3D
 import com.example.ui.components.CircularIconButton3D
 import com.example.ui.components.Huroofi3DButton
@@ -81,7 +82,9 @@ import com.example.ui.components.HuroofiAdventureCard
 import com.example.ui.components.HuroofiAnimatedBackground
 import com.example.ui.components.HuroofiBackgroundVariant
 import com.example.ui.components.HuroofiCartoonIllustration
-import com.example.ui.components.HuroofiMascot
+import com.example.ui.components.HuroofiPoseFigure
+import com.example.ui.components.LearningMoment
+import com.example.ui.components.LocalSelectedCompanion
 import com.example.ui.components.HuroofiStarCounter
 import com.example.ui.components.HuroofiWoodHeaderBanner
 import com.example.ui.components.MascotMood
@@ -261,11 +264,10 @@ fun PronunciationStudioScreen(
                         modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        HuroofiMascot(
-                            companion = CharacterCompanion.ROBOT,
-                            mood = if (activeAudioState.isPlayingInstruction) MascotMood.TALKING else MascotMood.HAPPY,
-                            size = 54.dp,
-                            isSpeaking = activeAudioState.isPlayingInstruction,
+                        HuroofiPoseFigure(
+                            moment = LearningMoment.INSTRUCTION,
+                            mood = if (activeAudioState.isPlayingInstruction) MascotMood.TALKING else MascotMood.ENCOURAGING,
+                            height = 104.dp,
                             modifier = Modifier.testTag("pronunciation_robo_guide"),
                             onClick = {
                                 onPlayClip(
@@ -277,7 +279,7 @@ fun PronunciationStudioScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "رُوبُو يَقُولُ: اضْغَطْ لِتَسْمَعَ اسْمَ الْحَرْفِ ثُمَّ صَوْتَهُ مَعَ الْحَرَكَاتِ!",
+                                text = "${LocalSelectedCompanion.current.arabicName}: اضْغَطْ لِتَسْمَعَ اسْمَ الْحَرْفِ ثُمَّ صَوْتَهُ مَعَ الْحَرَكَاتِ!",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = DeepBlue
@@ -328,7 +330,8 @@ fun PronunciationStudioScreen(
 
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = letter.char,
+                                    text = letter.shapes.isolated,
+                                    style = arabicDisplayTextStyle(),
                                     fontSize = 74.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = CheerfulRed
@@ -459,33 +462,35 @@ fun PronunciationStudioScreen(
                                     color = SkyBlueLight.copy(alpha = 0.55f),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(74.dp)
+                                        .heightIn(min = 74.dp)
                                         .border(1.5.dp, SkyBlue, RoundedCornerShape(16.dp))
                                         .clip(RoundedCornerShape(16.dp))
                                         .clickable {
+                                            val cue = if (idx == 3) h.example else "${h.phonetic} ... ${h.exampleWord}"
                                             if (clipId != null) {
-                                                onPlayClip(clipId, "${h.phonetic} ... ${h.exampleWord}")
+                                                onPlayClip(clipId, cue)
                                             } else {
-                                                onSpeakText("${h.phonetic} ... ${h.exampleWord}")
+                                                onSpeakText(cue)
                                             }
                                         }
                                         .testTag("pronunciation_harakat_$idx")
                                 ) {
                                     Column(
                                         modifier = Modifier
-                                            .fillMaxSize()
                                             .padding(4.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
                                         Text(
                                             text = displayTop,
+                                            style = arabicDisplayTextStyle(),
                                             fontSize = 22.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = DeepBlue
                                         )
                                         Text(
                                             text = h.name,
+                                            style = arabicDisplayTextStyle(),
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = TextDark
@@ -511,7 +516,7 @@ fun PronunciationStudioScreen(
                                         color = MintLight.copy(alpha = 0.65f),
                                         modifier = Modifier
                                             .weight(1f)
-                                            .height(68.dp)
+                                            .heightIn(min = 68.dp)
                                             .border(1.5.dp, FreshGreen.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
                                             .clip(RoundedCornerShape(18.dp))
                                             .clickable { onPlayClip(wordClip, wordTxt) }
@@ -519,7 +524,7 @@ fun PronunciationStudioScreen(
                                     ) {
                                         Row(
                                             modifier = Modifier
-                                                .fillMaxSize()
+                                                .fillMaxWidth()
                                                 .padding(horizontal = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.SpaceBetween
@@ -534,6 +539,7 @@ fun PronunciationStudioScreen(
                                             }
                                             Text(
                                                 text = wordTxt,
+                                                style = arabicDisplayTextStyle(),
                                                 fontSize = 18.sp,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 color = DeepBlue
